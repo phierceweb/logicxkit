@@ -11,7 +11,8 @@ from pw_foundation.utils.io import atomic_write_bytes
 
 from ._edit import CommandError, edit_copy, first_project_data, owner_by_label, pairs
 from .services.arrange.project_copy import find_project
-from .services.mixer.transplant import remove_slots, set_bypass, transplant
+from .services.mixer.remove_plugin import clear_slots
+from .services.mixer.transplant import set_bypass, transplant
 
 
 def _bus_in_use(data: bytes, bus: str, count: int | None, alt: str) -> bytes:
@@ -183,7 +184,7 @@ def cmd_clear_slots(args) -> int:
     """Remove every plugin slot from the named channels."""
     def step(data, _count, _file):
         for label in args.channel:
-            data, keys = remove_slots(data, owner_by_label(data, label))
+            data, keys = clear_slots(data, owner_by_label(data, label))
             print(f"  {label:11s} removed slot keys {keys}" if keys else f"  {label:11s} carried no slots")
         return data
     return _run(args, step, note="\nUnverified until opened in Logic.")

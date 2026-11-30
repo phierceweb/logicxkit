@@ -7,17 +7,42 @@ import io
 import tempfile
 import unittest
 from argparse import Namespace
+from collections import Counter
 from pathlib import Path
 
 import _goldens
 from logicxkit.logic._swap_plugin_cmd import cmd_swap_plugin, matching_slots
 from logicxkit.logic._edit import owner_by_label
+from logicxkit.logic.services.mixer.channel_alloc import is_mixer_record
 from logicxkit.logic.services.mixer.plugins import slot_payloads
+from logicxkit.logic.services.mixer.slots import property_key_base
+from logicxkit.logic.services.stream.keyflags import flag_words
+from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logic.services.translate.translate import load_maps, map_for, read_settings
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
 MAPS = load_maps([PACKAGED / "translate"])
+FLAGS_AT, TAIL = 132, 69                 # a channel record's flag words sit between its fixed head and a 69-byte tail
+
+
+def _keyless(data: bytes) -> tuple[Counter, list]:
+    """Every satellite by owner and payload, whatever its key, and every other record in order, a channel record
+    without its flag words and their count."""
+    satellites, rest = Counter(), []
+    for r in project_records(data):
+        payload = r.raw[HEADER:]
+        if r.tag == b"UCuA":
+            satellites[(r.owner, payload)] += 1
+        elif is_mixer_record(r):
+            rest.append((r.owner, payload[:26], payload[28:FLAGS_AT], payload[-TAIL:]))
+        else:
+            rest.append(r.raw)
+    return satellites, rest
+
+
+def _flag_words(data: bytes) -> list[tuple[int, int]]:
+    return [(r.owner, flag_words(r.raw[HEADER:])) for r in project_records(data) if is_mixer_record(r)]
 
 
 def _swap(key: str, source: str, target: str, out: str | None, **more):
@@ -117,11 +142,19 @@ class PackagedDonorsTest(unittest.TestCase):
     """The same swap with the package's donors only (2026-09-25): what a fresh install writes,
     and what Logic showed and kept of it."""
 
-    def test_the_packaged_run_is_reproduced_from_its_inputs(self):
+    def test_a_fresh_run_is_the_staged_write_with_the_key_range_where_logic_put_it(self):
+        """The staged write sat a key too high (its replacement grew the range) and Logic 12.3.1's re-save moved the
+        reference back; a fresh write of that input leaves it where the input had it. Every satellite holds the staged
+        write's bytes under its own key, and the channel records differ in the flag-word count alone."""
         with tempfile.TemporaryDirectory() as tmp:
             code, out = _swap("sonible-mono", "Soni/smC2", "Compressor", tmp)
             self.assertEqual(code, 0, out)
-            self.assertEqual(project_data(next(Path(tmp).glob("*.logicx"))), project_data(_goldens.path("swap-packaged-ours")))
+            fresh = project_data(next(Path(tmp).glob("*.logicx")))
+        staged, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic"))
+        self.assertEqual((property_key_base(staged), property_key_base(logic), property_key_base(fresh)), (13, 12, 12))
+        self.assertEqual(_keyless(fresh), _keyless(staged))
+        self.assertEqual(_flag_words(fresh), _flag_words(logic))
+        self.assertNotEqual(_flag_words(fresh), _flag_words(staged))
 
     def test_logic_showed_the_written_values_and_kept_them_with_the_donors_own_auto_release(self):
         import re

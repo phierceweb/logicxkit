@@ -77,17 +77,25 @@ class SdistTest(unittest.TestCase):
         self.assertTrue(any(not n.endswith(".py") for n in wanted))
         self.assertEqual(sorted(set(wanted) - set(self.members)), [])
 
-    def test_the_sdist_collects_its_own_tests(self):
-        """What CI runs on the unpacked sdist: every test module imports with the goldens tier absent,
-        the one tier the sdist leaves out."""
+    def pytest_in_the_sdist(self, *args: str) -> subprocess.CompletedProcess:
         (archive,) = Path(self.tmp.name).glob("*.tar.gz")
         with tempfile.TemporaryDirectory() as unpacked:
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
             (root,) = Path(unpacked).iterdir()
             clean = {k: v for k, v in os.environ.items() if not k.startswith("LOGICXKIT_")}    # a runner has none
-            run = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
-                                 capture_output=True, text=True, cwd=root, env=clean)
+            return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args],
+                                  capture_output=True, text=True, cwd=root, env=clean)
+
+    def test_the_sdist_collects_its_own_tests(self):
+        """Every test module imports with the goldens tier absent, the one tier the sdist leaves out."""
+        run = self.pytest_in_the_sdist("--collect-only")
+        self.assertEqual(run.returncode, 0, run.stdout[-2500:] + run.stderr[-500:])
+
+    def test_the_sdist_passes_its_own_tests(self):
+        """What CI runs on the unpacked sdist: the tests it carries pass or skip with no corpus, no manifest
+        and nothing of the checkout beside them. This file is left out: it would build the sdist again."""
+        run = self.pytest_in_the_sdist("--ignore=tests/test_sdist.py")
         self.assertEqual(run.returncode, 0, run.stdout[-2500:] + run.stderr[-500:])
 
     def test_every_packaged_data_file_ships_in_both(self):

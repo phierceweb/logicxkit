@@ -37,6 +37,7 @@ def row(catch: str) -> Capability:
     return Capability(("probe",), "CONFIRMED", "yes", catch=catch, formats=(LOGIC_11_2, MEASURED_FORMAT))
 
 
+@_goldens.needs("blank-base")
 class FormatEvidenceTest(unittest.TestCase):
     def test_every_row_that_opens_a_format_cites_a_public_save_of_it(self):
         keys = public()
@@ -63,6 +64,7 @@ class TheCheckCanFailTest(unittest.TestCase):
     def test_a_public_save_of_the_format_backs_it(self):
         self.assertEqual(unbacked(row("as `probe-11-2-logic` shows"), self.KEYS, self.FORMATS), [])
 
+    @_goldens.needs("blank-base")
     def test_a_cited_key_is_read_from_the_corpus(self):
         self.assertEqual(corpus_format("blank-base"), MEASURED_FORMAT)
         self.assertIsNone(corpus_format("no-such-key"))

@@ -381,26 +381,33 @@ for an id; `transplant` uses it only when one source is fanned out onto several 
 one-to-one move copies the id with the slot, which is what apply-template's chains op relies
 on to converge and what Logic re-saved byte for byte.
 
-### The slot key range grows with the longest chain (every save under `tests/corpus` and `resources/experiments`, 2026-09-21)
+### The slot key range grows with the longest chain
 
 One key layout serves every channel of a project: sends from 0, slots from the base, then
 **two keys** that hold the non-slot satellites (the 200-byte recording record at reference −2
 or −1, the 68-byte aux record at −1), the `.cst` reference, an empty key, and the two
 keyed-archive records at reference +2 and +3 (`slots.archive_index`). In the blank-born
-public saves, which carry no reference, the archives sit at base + highest slot index + 5 and
-+6 on every save (the reference's place, highest key + 3); Logic's own appends on
+public saves, which carry no reference, the archives sit two and three keys past the reference's
+place, with one key between it and the last slot the mixer shows (below; an `Inst` channel's
+instrument not counted, `instrument-fx-chromaglow-logic`), or one past the last MIDI effect where
+that is higher (`instrument-fx-three-midi-logic`); Logic's own appends on
 Audio 1 (`master-track-*`) moved the archives of every channel up one key per plug-in. The
-headroom depends on the project's origin — the owner's base-4 sessions put the reference at
-highest key + 6, base-2 sessions with references at + 5 — and **Logic sets it on every
+headroom depends on the project's origin, and **Logic sets it on every
 save**: its re-save of a fan-out that shortened every chain moved the references from 13 to
 11 (`transplant-fanout-logic`), and its re-save of a copy left at 10 moved them to 13 with no
 chain change (`songb-drums-to-midi-logic`). That re-layout drops what lands past the channel
-records' flag words: a write that grew a base-4 session by three keys instead of its six came
-back with every channel's second archive gone (2026-09-21). So a writer grows the
-range to the project's own headroom, measured from the input: `key_range.headroom` and
-`grow_range` move everything from reference −2 up by the deficit — in every `insert_slots` caller,
-`add-plugin`, `chains` and `transplant` alike, since Logic's re-save of a three-slot chain written
-under a reference two keys up moved the reference and every channel's archives one key and grew the
+records' flag words: a write that grew a project by three keys instead of its six came
+back with every channel's second archive gone (2026-09-21). The two kinds of project keep two different
+distances, split by whether a channel holds a record at the reference's key (`slots.carries_reference`): with a
+saved strip or a loaded patch there, Logic's re-saves of chains written over one such project hold the reference at
+that project's own distance from the highest slot key, an instrument counted, four keys
+(`strip-reference-chains-resave-logic`, `chains-ours-resave-13-0-logic`); with none, every public Logic save at the
+count keeps one key between the last slot shown and the reference, an instrument not counted, or puts the reference
+one past its last MIDI effect where that is higher. So `key_range.growth` works from the input's distance of whichever
+kind, and `grow_range` moves every channel satellite from reference −2 up by what it returns (a plug-in slot there
+stays) — in every
+`insert_slots` caller, `add-plugin`, `chains` and `transplant` alike, since Logic's re-save of a three-slot chain
+written under a reference two keys up moved the reference and every channel's archives one key and grew the
 channel records' flag words (`strip-reference-chains-resave-logic`, 2026-11-04) — and `property_key_base`
 reads the reference's place from the archive pair when no channel names a strip, or from one
 archive alone: a new instrument channel carries only its second (`tracks-instrument-logic`,
@@ -412,7 +419,24 @@ an archive and no record at that key fit it (2026-10-03). The saves that do not 
 which Logic re-lays on its next save (an archive written at 13 came back at 8,
 `addtrack-inst-stereo-*`), and projects with a reference at the base, a strip's or a loaded
 patch's (192 bytes: `patch-built-loaded-logic`, the Session Player saves, a project made from
-a MIDI file), which keep one to three keys more.
+a MIDI file), which keep one key more (every public Logic save that carries one).
+
+**The range comes down with the longest chain.** Logic's save of a removal lowers what its save
+of an insert raises. `addplugin-remove-mine` was written with the range where the removal found
+it — ten slots shown, seventeen flag words on the keyed channel records, the archives at keys 15
+and 16 — and came back from Logic 12.3.1 with nine shown, sixteen flag words and the archives at
+14 and 15, byte for byte (`addplugin-remove-logic`; 12.4's re-save agrees). Logic 13.0 made the
+same move on a 13.0 save (`remove-plugin-ours-resave-13-0-logic`), and after a whole chain went
+it took the shown slots from 9 to 2 and the archives from 14/15 to 7/8
+(`clear-slots-ours-resave-13-0-logic`). A keyed channel record carries the reference's place + 4
+flag words on each of these saves. `key_range.settle_range` makes the move after
+`remove-plugin` and `clear-slots`, where `docs/commands.md` says: the shown-slot word to what the
+chains left need (`shown.chains_need`; never over 15 — `stockfx-dist-mono-12-4` holds fifteen
+effects on one channel and shows fifteen), every channel's satellites from two keys under the
+reference down by as many keys, and those channels' flag words trimmed to match
+(`keyflags.trim_key_flags`). Logic's save of a replacement, a removal and an insert, ended the
+range where it began: written without the move it sat a key too high (`addplugin-replace-mine`,
+eighteen flag words), and Logic lowered it (`addplugin-replace-logic`, seventeen).
 
 **The two archives are the channel's Smart Controls**: the first an `NSMutableDictionary` of
 knob number → `NSMutableArray` of `MAPlugInParameterMapping`, each naming the plug-in it
@@ -945,7 +969,7 @@ backups that each caught one aux a save after its input turned stereo: `+86` rea
 word still counted from the mono base (Bus 26 for Bus 10), and the next save rewrote it. A
 writer here sets the words with the UUIDs (`route_words`, `stack_place`). Every audio track fed
 by an input pair on those saves has `+86` at 1, and none with `+86` at 1 takes one input, so
-`set_input` refuses either mix; the width writer sets `+86`. On two Logic 11.2
+`set_input` refuses either mix; the width writer sets `+86` and binds the pair or the single input with it (`routing.fit_input`). On two Logic 11.2
 saves they name what Logic 12.4 bound by UUID when it converted each, every in-use channel
 (`logic-11-2-a-converted`, `-b-converted`, 2026-10-02). `binding.output_labels` and
 `input_labels` read either; a channel neither can read is left out, never called unrouted.
@@ -1050,9 +1074,28 @@ Regions under 13.0 (2026-11-12, `regions-d05`..`d20`, `test_logic_13_0_regions.p
 
 The one-write commands under 13.0 (2026-11-12, `<family>-ours-13-0` and `<family>-ours-resave-13-0-logic`,
 `test_logic_13_0_writers.py`): twenty-six writes on the public 13.0 twins, the gate opened for the run, each re-saved by
-Logic 13.0 with no change; every pair reads the same through its command's reader. The song record (`gnoS`) is left out of every record comparison as per-save churn; beyond its display words it holds words 13.0
-recomputes after some writes — a second copy of the selection words (`+210`/`+214`) at `+910`/`+914` after a row add or move (`+910`
-equal to `+210` on 757 of the 861 public Logic saves, both words on 690, so no rule the writers follow), meter, tempo and MIDI words — not yet pinned.
+Logic 13.0 with no change; every pair reads the same through its command's reader. The song record (`gnoS`) is left out of every record comparison and compared on its own (`test_logic_13_0_song_record.py`,
+the ninety `<family>-ours-13-0` pairs). Six re-saves change its length (`arrangement` +320, `songs` +480, `markers` and
+`arrangement --fill` +40, `split-sections` and `strip-silence` −40). In the other eighty-four every difference is one of
+three things:
+
+- **a registry entry's value** — the UUID of a 24-byte entry or the time fields of a 16-byte one, the entry's type and id
+  unchanged — on types 0x0e, 0x14, 0x20 and 0x21: 13.0 mints those again on a save, some entries of a run and not others;
+- **the byte at `+922`**, display state: 0, 2, 4 or 6 on these pairs, whatever the write;
+- **a word the family's staged write left and 13.0 set** (each staged write but `add-track-opening` holds its input's; the writers set `+910`/`+914` and
+  `+890`/`+891`, as their rows say):
+
+  | word | after | the write | 13.0's re-save |
+  |---|---|---|---|
+  | `+910`, `+914` u32 | a row added, moved or selected (`add-track`, `apply-template`, `migrate`, `reorder`, `stack-create`, `stacks --move-out`) | the input's | the selection words `+210`, `+214` as the write set them. These two hold the selection the session opened with: Logic's own edit moves `+210`/`+214` and leaves them (New Audio Track on `undo-a01-resave-13-0-logic` selected row 2 and left 1 here, `undo-a02-create-track-13-0-logic`; `regions-d01-import-13-0-logic` and `width-toggle-stereo-13-0-logic` the same), and a save after a fresh open holds the selection in both places (every re-save of these pairs; Logic 12's the same, `nest-inner-ours-resave-logic`). A project never opened from a file holds 0 at `+914` (`blank-base`, `tracks-two-audio-logic`). `registry.set_selection` writes the row here with `+210`/`+214`, so a write holds what Logic's re-save of it holds: `add-track` and `stack-create` made on these inputs differ from the staged re-saves in the minted values and `+922` alone (`test_logic_13_0_song_record.py`, `FreshRowWriteTest`). Logic 13.0's re-save of an `add-track` that wrote them keeps all of `+94`, `+210`/`+214` and `+910`/`+914` (2026-11-25: `add-track-opening-ours-resave-13-0-logic` on a 13.0 save, `add-track-opening-12-ours-resave-13-0-logic` on a 12.3.1 save; `WrittenSelectionTest`) |
+  | `+890`, `+891` u8 | `signature --time 3/4`, `6/8` | 4, 2 | 3, 2 and 6, 3: the meter Logic shows, its numerator and the denominator's log2 (3 and 2 on `signature-meter-3-4-logic`, Logic's own 3/4; 3 and 3 on its 3/8, `signature-meter-3-8-logic`; 4 and 2 on `blank-base`). `signature --time` at bar 1 writes both on a song with the one meter (`signature_write.set_time_signature`); a song that changes meter later can hold the later meter there |
+  | `+802` u32 | `tempo --set` | 159156900 | 159192982: a time word that follows the tempo |
+  | `+110` u32 | `tempo --add`, `--ramp` | 1400000 | 1000000: the LCD tempo |
+  | `+1722` u8 | `send --remove` | 3 | 0; not decoded — 2, 3 and 4 on Logic's own saves of a first, second and third send (`send-bus-1-logic`, `send-two-base-3-logic`, `send-three-base-4-logic`), 0 on `blank-base` |
+  | `+1723` u8 | `hide` | 0 | 8 (16 on `solo-audio-2-logic`, 0 on `blank-base`): flags, not decoded |
+  | `+222` u8 | `stacks --convert`, `quantize-drums` | 0, 6 | 4: display state, as `+922` |
+  | `+928`, `+932` u32 | `automation`, `midi`, `markers` edits | the input's (28 and 4; 44 and 52; 4) | 0: state the input save carried |
+  | `+990` u16, `+999` u8 | `drums-to-midi`, `quantize-drums` | 65535, 229 | 0, 228: as above |
 
 - **As written** but for the Klopfgeist channel's `+80` (0 → 8, on every 13.0 re-save of a twin that lacks it) and a
   moved row's cleared `+43` mark — or in nothing at all: rename, levels, route, bypass, colour, hide, reorder, group,
@@ -1074,13 +1117,31 @@ equal to `+210` on 757 of the 861 public Logic saves, both words on 690, so no r
   MIDI region sits on it (`beats place`) — the content flags the import writes and `midi_write.add_region`
   writes too (`beats place`, `midi --region`, `drums-to-midi`), so a fresh `beats place` differs from 13.0's re-save of
   it in the per-save churn alone (`test_logic_13_0_writers.py`).
-- **Logic re-lays records** on the slot families: after `remove-plugin` and `clear-slots`, 13.0 lowers the shown-slot word every channel
-  repeats at `OCuA +30` (and its copy at `nCuA +61`) to the shorter chain; after all four it moves the channel's trailing
-  keyed archives down one key, byte for byte — to keys 7/8 after a clear, which regenerates the cleared channel's pair
-  (5357/1392 B → 303/907 B) — and shortens the edited channel records by 4 B (remove, replace, swap) or to the bare
-  237 B (clear). The chain reads the same. `width --stereo` leaves the channel record's `+94`/`+95` (→ 0xFFFF) and
-  four bytes at `+185`..`+194` that 13.0 clears. These rows, and `tracking-chains`, whose Pro-C 2 → Compressor makes the
-  same re-lay, stay at 2513 until the writers lay the records out as 13.0 does.
+- **Logic moves the key range** on the slot families, as 12.3.1 does: after `remove-plugin` and `clear-slots`, 13.0 lowers the
+  shown-slot word every channel repeats at `OCuA +30` (and its copy at `nCuA +61`) to the shorter chain; after all four
+  it moves the trailing keyed archives of every channel carrying them (three on these saves) down with the reference,
+  byte for byte — one key after a remove, replace or swap, seven after a clear (14/15 → 7/8), which regenerates the
+  cleared channel's pair (5357/1392 B → 303/907 B) — and shortens each of those channels' records by 4 B a key moved,
+  to 237 B after the clear (`test_logic_13_0_range_moves.py`). The chain reads the same. The staged remove and clear
+  held the range as the input had it, the replace and swap a key higher; on this save the writers lay it out themselves
+  (a removal as "The range comes down with the longest chain", above, states), so a fresh remove, replace or swap on
+  the same save is 13.0's re-save of the staged write record for record, and a fresh clear differs in the cleared
+  channel's two archives alone (`test_logic_13_0_writers.py`). Logic 13.0 re-saved a write of each laid out this way,
+  and of `tracking-chains`, whose Pro-C 2 → Compressor is a replacement, with every record as written — the cleared
+  channel's archives regenerated, a byte of the new Compressor's slot set — so the rows take 2514
+  (2026-11-23, `<family>-fresh-ours-resave-13-0-logic`, `test_logic_13_0_fresh.py`). A save made as the first project
+  after Logic's launch is not held against a writer: one came back with an untouched instrument channel's object
+  named Untitled and its slot labelled `Untitled.aupreset`, which the second re-save of the same write does not show
+  (`remove-plugin-fresh-ours-resave-after-launch-13-0-logic`).
+- **A channel's input follows its width.** The staged `width --stereo` left the single input on a stereo track, and
+  13.0's re-save dropped it: the input word `+94` to 0xFFFF and the input's UUID (the record's last sixteen bytes,
+  `+185`..`+200` on a 201-byte record) zeroed. Logic's own channel-mode button moves the three width bytes and one
+  byte of that UUID — Input 1's `…80 01…` to the pair Input 1-2's `…80 09…`, the word unchanged — and back
+  (`width-toggle-stereo-13-0-logic`, `width-toggle-mono-13-0-logic`). `routing.fit_input` binds an audio track the
+  same way after `widen_channels`, and leaves it with no input where the project holds no such input channel, as
+  for a pair's second input. Logic 13.0 re-saved a track made stereo that way and an aux fed by a bus, which keeps its
+  bus, with every record as written but the Klopfgeist byte (`width-fresh-ours-resave-13-0-logic`,
+  `width-aux-ours-resave-13-0-logic`, `test_width_toggle.py`).
 - **The owner's sessions re-saved by 13.0** (`<key>-13-0`, `test_logic_13_0_owner.py`) read as the
   originals through every reader, with two differences: a group's `qSvE` holds every event the original had
   (12.4's re-save had dropped the members' Volume events; 13.0's keeps them), and an arrange row the original
@@ -1128,9 +1189,12 @@ files at once: Logic's re-save rewrites the WAV copies and their file records' s
   analysed the audio when it opened the copy, appended its `LGBM` beat-marker cache to the two WAV copies inside the
   package in place (800080 → 801328 B; the written bundle's files carry it too) and wrote the file records' size words
   (magic+406) and a word at magic+394 (1 → 3) for it.
-- **Logic re-lays records** on `tracking-chains` when the slot it replaces sits beside others (a Pro-C 2 made a
-  Compressor): the channel records 4 B shorter, the channel's trailing keyed archives moved down one key, byte for byte, as after
-  `replace-plugin`; the row stays at 2513 with the slot families.
+- **Logic moved the key range** of the staged `tracking-chains` write that made a Pro-C 2 a Compressor beside two other
+  slots, which had put it a key above the input's: the trailing keyed archives of the three channels carrying them
+  moved down one key, byte for byte, and those channels' records 4 B shorter, as after `replace-plugin`
+  (`test_logic_13_0_range_moves.py`). The writer's replacement keeps that save's range, so a fresh write of that case
+  is 13.0's re-save of the staged one but a byte of the new Compressor's slot (`test_logic_13_0_families.py`), and 13.0
+  re-saved that write as written but the byte (`tracking-chains-comp-fresh-ours-resave-13-0-logic`).
 
 Fifteen rows opened to 2514 on this sitting (`transplant`, `chains`, `retrack`, `apply-template`, `migrate`, `header`,
 `controlbar`, `toolbar`, `modes`, `settings`, `quantize-drums`, `strip-silence`, `songs`, `split-sections`,
@@ -1166,7 +1230,15 @@ three bytes of the cloned instrument slot after `add-track --instrument`; each m
 `stacks --convert`, an object word (`+63`) set and the summing header's selected flag and `+43` mark cleared — Logic's own
 summing headers carry the flag beside a row bit at `+40` (0x40) the writer does not set, undecoded; and after `send
 --remove` of a channel's two sends on a key-3 project, the slot base lowered to 2 on every channel record (`+28`, the
-count record's `+60`), two channel records 4 B shorter and the archives down a key — a re-lay like the slot families'.
+count record's `+60`), two channel records 4 B shorter and the archives down a key. That one the writer makes itself on a
+13.0 save (`slotkeys.settle_base`): the base is one past the most sends any channel carries, never under 2, on every public Logic
+12 and 13.0 save (`test_slot_base_rule.py`) — there it is two past the highest send key as well, and where the
+sends left skip a key the two part, so the writer leaves the base (`slotkeys.sends_unbroken`) — and a fresh `send --remove` is 13.0's re-save of the staged write record for record
+(`test_logic_13_0_operations.py`), which 13.0 re-saved as written (`send-remove-fresh-ours-resave-13-0-logic`). No Logic 12
+save shows a removal; two 12.3.1 projects written with the base lowered, from 3 and from 4 to 2, were opened and saved by
+Logic 13.0 with the base and every keyed record as written (`send-remove-12-ours-resave-13-0-logic`,
+`send-remove-three-ours-resave-13-0-logic`, `test_logic_13_0_fresh.py`), so the writer moves a 12.x project too. No save
+shows the base lowered from 4 to 3.
 A staged corpus bundle's recorded audio path is scrubbed, so a write on one opens in Logic with the audio skipped and
 its file records' present and chunk words cleared: the write whose input holds audio (`arrangement --fill`) ran on the
 unscrubbed scratch copy of its save instead. `quantize-drums --bars` is not measured apart on 13.0.
@@ -1781,7 +1853,7 @@ else accounted for):
   <UUID>` and 16-byte `<0x14><id><v1 time fields>` — right after the highest id's; the pair
   keyed by the new index-table slot word (`<0x17><slot>`, same two shapes) filled with a fresh
   UUID and its time; the 16-byte `<0x17><4>` and `<0x17><8>` stamps (the arrange and flat
-  lists) refreshed; and the selection fields (`+94`, `+210`, `+214`). Everything else in gnoS
+  lists) refreshed; and the selection fields (`+94`, `+210`, `+214`, and the opening copy `+910`, `+914`). Everything else in gnoS
   that moves also moves on a no-op save — per-save nonces.
 - The index table — the `qSvE` with one entry per track object (not the largest: a mixed project
   holds a far larger region table repeating track ids) — 80-byte entries, then a 16-byte tail —
@@ -1852,8 +1924,7 @@ as the `qSvE` owner) is a per-triple id Logic renumbers on its own saves — any
 serves. Measured on both adds; `services/stream/sequence.py`.
 
 **The index is the object's place in the mixer-order track list**, counted from 1: on every
-Logic save on hand, the public corpus and the owner's sessions alike (2026-10-03). Logic
-re-lays an entry that is off its place on the next open, and where the object has no arrange
+public Logic save (2026-10-03). Logic re-lays an entry that is off its place on the next open, and where the object has no arrange
 row it gives the sequence to whichever object holds that place (an aux in use with no track
 came back as `Preview`'s). `table_index.sync_indices` sets every entry, and its own triple's `+242`,
 after a writer adds a channel or a row; with that Logic re-saved a written route, send, stack
@@ -1884,7 +1955,7 @@ do not. `rename_track` sets it; `add-track` sets it unless the name is the strip
 
 **Selection** lives in four places Logic moves together — the row (`+40` bit `0x20`, `+43`
 = `0x40`, `+0` bit `0x10000` on an instrument row), the object (`ivnE +80`), and gnoS (`+94`
-object id, `+210`/`+214` the 1-based row) — and the previous holder is cleared. Every writer
+object id, `+210`/`+214` the 1-based row, `+910`/`+914` the same row) — and the previous holder is cleared. Every writer
 that adds or moves a row ends by selecting it (`services/arrange/selection.py`).
 
 **Reorder** (`06 -> 07`, Ride dragged above Hi Hat): the two rows swap keys; no table moves.
@@ -2351,7 +2422,7 @@ the aux-add default of `Input 1-2`, a live hardware input; **instrument outputs*
 auxes take the drum instrument's hi-hat, overhead and room outputs (see "Instrument outputs" below),
 and a legacy aux taking the same output is unbound. The map file also takes `+`/`-` lines: template
 tracks nobody maps to are listed with `+` (added) and a `-` leaves one out — the MIDI-drum songs
-leave the seventeen drum audio tracks out and alias their legacy Drums stack to the template's Drums
+leave the drum audio tracks out and alias their legacy Drums stack to the template's Drums
 MIDI stack. A send is a 76-byte record; a project whose plugin slots start at key 2 carries kilobyte
 slot records under the send keys, and `read_sends` leaves those alone.
 

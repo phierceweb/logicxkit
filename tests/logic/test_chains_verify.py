@@ -42,8 +42,11 @@ class RefusalTest(unittest.TestCase):
             self.assertIsNone(verify_problem(platform="darwin", app=Path("/"), driver=d, which=lambda _n: "/usr/bin/x"))
 
     def test_no_osascript(self):
-        here = Path(__file__).resolve().parents[2] / "tools" / "driver"
-        self.assertIn("PATH", verify_problem(platform="darwin", app=Path("/"), driver=here, which=lambda _n: None))
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("controls.py", "axdump.swift", "axact.swift", "click.swift"):
+                (Path(tmp) / name).write_text("")
+            self.assertIn("PATH", verify_problem(platform="darwin", app=Path("/"), driver=Path(tmp), which=lambda _n: None))
 
 
 class SlotPairingTest(unittest.TestCase):

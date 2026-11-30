@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ._edit import CommandError, edit_copy, first_project_data
-from .services.mixer.binding import channels
+from .services.mixer.binding import channels, input_labels
 from .services.mixer.channel_width import widen_channels
 from .services.mixer.mixer import channel_formats
 from .services.mixer.slot_width import MONO, STEREO
@@ -24,6 +24,18 @@ def _owners(data: bytes, labels: list[str]) -> dict[int, str]:
             raise ValueError(f"{label!r}: {'no' if not hits else 'more than one'} channel has that label")
         out[hits[0]] = chans[hits[0]].label
     return out
+
+
+def input_changes(before: bytes, after: bytes) -> list[str]:
+    """One line per channel whose input the width change moved or dropped."""
+    chans, was, now = channels(after), input_labels(before), input_labels(after)
+    lines = []
+    for owner in sorted(now):
+        if was.get(owner) != now[owner]:
+            pair = f"{was[owner]}-{int(was[owner].split()[-1]) + 1}" if was.get(owner, "").startswith("Input ") and "-" not in was[owner] else None
+            to = now[owner] or ("none" + (f" (this project has no {pair})" if pair else ""))
+            lines.append(f"{chans[owner].label}: input {was.get(owner)} -> {to}")
+    return lines
 
 
 def _print(data: bytes, only: set[int] | None = None) -> None:
@@ -53,6 +65,8 @@ def cmd_width(args) -> int:
         out, changed = widen_channels(data, want)
         print(f"  {data_file.parent.name}: {len(changed)} channel(s) changed")
         _print(out, set(want))
+        for line in input_changes(data, out):
+            print(f"  {line}")
         return out
 
     try:

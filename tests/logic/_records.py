@@ -139,6 +139,9 @@ def index_entry(object_id: int, index: int, slot: int) -> bytes:
     return bytes(e)
 
 
+GNOS_WORDS = 2444      # the song record's fixed words, before its registries: no save of Logic's holds fewer
+
+
 def gnos(*ids: int, slots: tuple[int, ...] = (), groups: tuple[int, ...] = ()) -> bytes:
     """The registries a gnoS carries: ``<0x14><id><uuid>`` / ``<0x14><id><8>`` per object,
     ``<0x17><slot><...>`` per index-table slot (plus the list ids 4 and 8), zero-filled, and
@@ -151,7 +154,7 @@ def gnos(*ids: int, slots: tuple[int, ...] = (), groups: tuple[int, ...] = ()) -
     slot24 = b"".join(struct.pack("<II", 0x17, i) + bytes(16) for i in slot_ids)
     slot16 = b"".join(struct.pack("<II", 0x17, i) + bytes(8) for i in slot_ids)
     return rec(b"gnoS", 0xFFFF, 0xFFFF,
-               bytes(240) + grp24 + run24 + bytes(16) + slot24 + bytes(16) + grp16 + run16 + bytes(16)
+               bytes(GNOS_WORDS) + grp24 + run24 + bytes(16) + slot24 + bytes(16) + grp16 + run16 + bytes(16)
                + slot16 + bytes(16), 5)
 
 

@@ -129,7 +129,7 @@ INPUT_OF = {"levels-to": "tracks-two-audio-13-0-logic"}        # the `--to` proj
 # deleted section's text record dropped, the later tempo events' time words, a member's fader events in Logic's order
 FRESH = {"send-add-level": ["send", "--add", "Audio 1=Bus 1", "--level", "-3", "--bypass", "on"],
          "arrangement-delete": ["arrangement", "--delete", "1"], "arrangement-fill": ["arrangement", "--delete", "2", "--fill", "Gap"],
-         "tempo-set": ["tempo", "--set", "110"],
+         "tempo-set": ["tempo", "--set", "110"], "send-remove": ["send", "--remove", "Audio 1"],
          "group-settings": ["group", "--group", "1", "--name", "Kit", "--setting", "Volume", "--setting", "Mute", "--setting", "Pan"]}
 # the 16-byte UUIDs a fresh `send --add` mints, (record, offset): the send's instance UUID (`+44`), two in one channel record
 # and one in another, the new object's, a row's; the mixer-order row's (`AUX_ROW`) is 13.0's re-mint, not the write's
@@ -278,6 +278,12 @@ class TheWritersWriteWhatLogicCompletedTest(unittest.TestCase):
                 made, logic = fresh(op), data(OURS[op][1])
                 self.assertEqual(compared([r for r in project_records(made) if r.tag not in CHURN], records(OURS[op][1])), ([], [], {}))
                 self.assertEqual((payload_differences(made, logic), payload_differences(made, logic, b"qSxT")), ([], []))
+
+    def test_a_fresh_send_removal_lowers_the_slot_base_as_logics_re_save_did(self):
+        """Two sends gone from the one channel that held any: the base 3 -> 2 on every channel record and in the
+        count record, every slot and property key down one, a flag word off the keyed channel records."""
+        self.assertEqual(compared([r for r in project_records(fresh("send-remove")) if r.tag not in CHURN],
+                                  records(OURS["send-remove"][1])), ([], [], {}))
 
 
 if __name__ == "__main__":

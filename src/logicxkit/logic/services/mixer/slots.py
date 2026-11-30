@@ -89,6 +89,14 @@ def property_key_base(data: bytes) -> int:
     return min(lone) if lone else _base_from_words(data) or _DEFAULT_PROPERTY_KEY
 
 
+def carries_reference(data: bytes) -> bool:
+    """Whether a channel holds a record at the reference's key — a saved strip's `.cst` or a loaded patch, 192 B
+    (`strip-reference-library-logic`, `patch-built-loaded-logic`, the Session Player saves). No public Logic save
+    with one lays the range out as a blank project does: each keeps a key more."""
+    base = property_key_base(data)
+    return any(r.tag == b"UCuA" and r.key == base for r in project_records(data))
+
+
 def _base_from_words(data: bytes) -> int | None:
     """Slot base + shown slots + 1, when every channel record carries the same two words —
     and one key more for each MIDI effect past the first on the channel with the most: they

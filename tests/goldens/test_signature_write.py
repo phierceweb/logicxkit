@@ -8,7 +8,8 @@ from logicxkit.logic.services.song.events import BAR_ONE, events
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logic.services.stream.integrity import require_no_regression
 from logicxkit.logic.services.stream.sequence import sequences
-from logicxkit.logic.services.song.signature import KEY_TYPE, TIME_TYPE, read_signatures
+from logicxkit.logic.services.song.signature import KEY_TYPE, TIME_TYPE, read_signatures, shown_meter
+from logicxkit.logic.services.stream.registry import GNOS_TAG
 from logicxkit.logic.services.song.signature_write import add_key_change, add_meter_change, set_time_signature
 from logicxkit.logicx import project_data
 
@@ -67,6 +68,45 @@ class LogicPairTest(unittest.TestCase):
     def test_later_change_is_refused_without_force(self):
         with self.assertRaises(ValueError):
             set_time_signature(project_data(BASE), 3, 4)
+
+
+SHOWN = (("blank-base", (4, 2)), ("signature-meter-3-4-logic", (3, 2)), ("signature-meter-3-8-logic", (3, 3)),
+         ("signature-6-8-ours-resave-13-0-logic", (6, 3)))
+TWO_13 = "tracks-two-audio-13-0-logic"
+
+
+def song(data) -> bytes:
+    return next(r.raw[HEADER:] for r in project_records(data) if r.tag == GNOS_TAG)
+
+
+@_goldens.needs(TWO_13, "signature-6-8-ours-13-0", *(key for key, _meter in SHOWN))
+class ShownMeterTest(unittest.TestCase):
+    """The song record's `+890` and `+891`: the meter Logic shows, its numerator and the denominator's log2."""
+
+    def test_logics_saves_hold_the_meter_there(self):
+        for key, meter in SHOWN:
+            with self.subTest(key):
+                self.assertEqual(shown_meter(project_data(_goldens.path(key))), meter)
+
+    def test_the_staged_write_left_the_word_and_logic_set_it(self):
+        self.assertEqual(shown_meter(project_data(_goldens.path("signature-6-8-ours-13-0"))), (4, 2))
+
+    def test_a_bar_one_meter_writes_it_and_nothing_else_in_the_song_record(self):
+        before = project_data(_goldens.path(TWO_13))
+        after = set_time_signature(before, 6, 8)
+        a, b = song(before), song(after)
+        self.assertEqual(([i for i in range(len(a)) if a[i] != b[i]], shown_meter(after)), ([890, 891], (6, 3)))
+        again = set_time_signature(after, 4, 4)
+        self.assertEqual(song(again), a)
+
+
+@unittest.skipUnless(BASE, "no Logic meter-edit pair")
+class ShownMeterWithALaterChangeTest(unittest.TestCase):
+    def test_a_song_that_changes_meter_later_keeps_the_word(self):
+        """The word is the meter at the playhead, which a later change can own."""
+        before = project_data(BASE)
+        after = set_time_signature(before, 3, 4, force=True)
+        self.assertEqual(shown_meter(after), shown_meter(before))
 
 
 @_goldens.needs("signature-list-base-logic", "signature-meter-3-8-bar-6-logic", "signature-key-a-minor-logic")

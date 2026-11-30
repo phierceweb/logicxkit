@@ -54,7 +54,7 @@ class _InOrder(argparse.Action):
 def add_arguments(ap) -> None:
     for flag, (shape, text) in SHAPES.items():
         if flag == "quantize":
-            shape, text = "N=1/16|position=1/16|length=1/16", f"{text}; position= or length= quantizes the selected notes' field to the nearest multiple"
+            shape, text = "N=1/16|position=1/16|length=1/16", f"{text}; position= or length= quantizes the selected notes' field to the nearest multiple, a length to one grid at least"
         ap.add_argument(f"--{flag}", dest="edits", action=_InOrder, metavar=shape, help=f"{text} (repeatable)")
 
 

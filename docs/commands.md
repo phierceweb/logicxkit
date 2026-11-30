@@ -63,8 +63,8 @@ another build keeps something else is damage no later check sees. A command take
 only when its row in `logic/_capabilities_table.py` names it (`formats`): the rows whose text ends
 "Also writes Logic 13.0's saves" in `docs/EVIDENCE.md` take 2514 as well, each citing the 13.0
 re-save that opened it. A row opens its command whole: its sentences name the operations Logic re-saved, and
-the command's other flags take the format on that evidence. The rest take 2513 alone, and `CONTRIBUTING.md` says what opening one
-takes. An alternative an earlier
+the command's other flags take the format on that evidence. Every command that changes a project is one of those rows;
+`CONTRIBUTING.md` says what opening a command on another format takes. An alternative an earlier
 Logic saved is left as it is, byte for byte, and named in the output, when a current one sits
 beside it — Logic keeps such bundles itself. A bundle with no current alternative, or one holding
 an alternative a later Logic saved, is refused before anything is copied, naming the alternative
@@ -124,10 +124,18 @@ and a checkout, and refuses before writing anything when one is missing.
 A slot is its mixer slot: `--at N` and `slot N` count from 1 with empty slots included, the number
 automation names an insert by. `add-plugin` puts one plug-in from the donor library into slot N of a
 channel (after the last without `--at`): an empty slot takes it where it is, an occupied one moves
-it and every later slot down a key. A chain that grows past the input's headroom under the `.cst`
-reference moves the reference and the Smart Controls archives up with it on every channel, as
-Logic's own save lays them out — `chains` and `transplant` too. `remove-plugin --at N` takes that slot's plug-in out and moves
-the later ones up, and `replace-plugin --at N --plugin NAME` puts another plug-in in its place. All
+it and every later slot down a key. When `add-plugin`, `chains` or `transplant` grows a chain on a project whose
+mixer shows at least as many slots as its chains need, the mixer then shows one empty slot past the longest chain
+of effects, an `Inst` channel's instrument not counted, or what it showed if that was more, fifteen at most. A
+slot past the fifteenth audio effect slot is refused.
+`remove-plugin --at N` takes that slot's plug-in out and moves the later ones up. Afterwards the mixer shows one
+empty slot past the longest chain of effects left (an `Inst` channel's instrument is not counted; two slots at least,
+fifteen at most), and on every channel the reference and
+the archives come down by as many keys as it shows fewer slots — by none when that count is unchanged — as they do
+after `clear-slots`. The mixer shows what it showed, and the range stays where it is, when a channel carries a MIDI
+effect, when the mixer did not show that count before the removal, or when a record on its way down would land on
+a key its channel already uses or under the first slot's key. And `replace-plugin --at N --plugin NAME` puts
+another plug-in in its place. All
 three take `--channel LABEL` or `--stack NAME` (every member of a folder stack), and keep the
 channel's Smart Control mappings and automation lanes on the plug-ins they were made for, dropping a
 removed slot's. An instrument channel's slot 1 is its instrument: an effect is refused there, an
@@ -135,9 +143,12 @@ append lands at slot 2, and removing the instrument leaves slot 1 empty. One of 
 instruments from the library goes into an empty slot 1 (`add-plugin --at 1`, or `replace-plugin
 --at 1` over the one there) at the width it was saved at: the channel's input follows it, and the
 channel's width too when no effect comes after it. The track's Smart Controls stay as they were. A
-MIDI effect is refused; MIDI FX slots are read, not written. `transplant` replaces a
+MIDI effect is refused; MIDI FX slots are read, not written. A slot that would reach one of the channel's MIDI
+effects is refused where that MIDI effect sits more than two keys under the reference; nearer, it moves up with the
+reference — `chains` and `transplant` too. `transplant` replaces a
 channel's whole chain from another channel, the destination taking the source channel's width when
-the chain has its instrument; `--stack NAME=SRC_LABEL` gives every member of a folder
+the chain has its instrument; onto an `Inst` channel a chain with no instrument goes in from slot 2,
+and slot 1 keeps what it held; `--stack NAME=SRC_LABEL` gives every member of a folder
 stack SRC_LABEL's slots, each copy with its own instance id when one source fans out to several
 channels (refused when the source holds no second instance to measure the id from). The library
 holds Logic's own effects as packaged and whatever `logic donors PROJECT [--as NAME]` has
@@ -338,12 +349,18 @@ take a channel by its mixer label (`Audio 5`, `Bus 15`, `Aux 2`).
 - `route --output CHANNEL=DEST` sets where a channel outputs to, and `--input CHANNEL=INPUT`
   what feeds it: an `Input N` for a track, a `Bus N` for an aux. The record's index words are
   set with its UUIDs. A mono audio track takes one input and a stereo one a pair (`Input 1-2`);
-  `width` changes which. An output sent to a bus nothing uses puts that bus in use as Logic
+  `width` changes which, and the input with it: a track made stereo takes the pair that starts at its
+  input, one made mono the pair's first input, and where the project has no such input the track is
+  left with none and the output says so: a mono track on `Input 2` made stereo, since no pair starts there.
+  Logic's own button is measured on `Input 1` and `Input 1-2` alone. An output sent to a bus nothing uses puts that bus in use as Logic
   does: the bus takes a UUID of its own and the lowest free `Aux` (a fresh strip when none is
   free) comes into use fed from it, output Output 1-2, with no track; the output says so.
   `NumberOfTracks` does not change. A second output to the same bus adds nothing.
 - `send --add CHANNEL=BUS` adds a send in the lowest free of a channel's three slots (`--key`
-  picks one), `--remove CHANNEL` drops every send on it, and `--copy LABEL=SRC_LABEL --from
+  picks one), `--remove CHANNEL` drops every send on it — and when the project's slots start one key past the most sends any
+  channel carried, moves every slot and property key down to one past the most left, never under key 2; a
+  project whose slots start anywhere else, or one left with a send past a key it skips, keeps its keys; Logic's saves show the move down to key 2, and a
+  move from key 4 to key 3 is not confirmed in Logic — and `--copy LABEL=SRC_LABEL --from
   SRC_PROJECT` replaces a channel's sends with another project's. Buses are not remapped across
   projects: a copied send points at the bus of the same number. `--set CHANNEL=BUS` names a send
   that is already there. `--level DB` (`--level=-inf` to 6), `--mode post-pan|post-fader|pre-fader`
@@ -431,7 +448,7 @@ clicks, which GM has no stroke for, and refuses a region holding polyphonic afte
 names each note's stroke in the listing. The transforms are Logic's Transform window: `logic midi
 SONG N … --out DIR` (regions by listing number) or `--track NAME` (every region on it) with
 `--select COND[,COND…]` — `position` in song bars as the signature track numbers them, a meter
-change and all (a whole number is the whole bar), `pitch`, `velocity`, `length` (ticks or `1/16`),
+change and all (a whole number is the whole bar), `pitch`, `velocity`, `length` (ticks, or a note value: `1/16`, a triplet `1/8t`, a dotted `1/8.`),
 `channel`, each `=VALUE`, `=LO-HI` or `<`, `<=`, `>`, `>=`, `!=` a value — and the operations
 `--set`, `--add`, `--mul`, `--min`, `--max`, `--random`, `--flip`, `--quantize position=|length=`,
 `--crescendo`, `--exp` and `--reverse` (`FIELD=VALUE`), or the presets `--humanize`,
@@ -450,8 +467,9 @@ they would stay behind: `position=` under `--set`, `--add`, `--mul`, `--min`, `-
 refuses one, half and double speed and swing take the whole region, and `--seed N` repeats the
 random moves (`random` prints the seed it chose; each alternative gets the same draws). Region
 numbers go before the transform flags — `--staccato 3` hands the 3 to `--staccato`, which is refused
-when it leaves no region named. The arithmetic is groovebin's (`groovebin transform` does the same
-to a `.mid`). `logic regions` lists every region, numbered, with its mute, loop, fades and audio
+when it leaves no region named. A note value is taken wherever a length or a grid is, `--swing` on a
+plain grid only; `--quantize length=` leaves no note shorter than one grid; a number takes ASCII digits
+only. The arithmetic is groovebin's (`groovebin transform` does the same to a `.mid`). `logic regions` lists every region, numbered, with its mute, loop, fades and audio
 file (a split's pieces with their first frame), and `--audio` imports a PCM WAV at the project's
 sample rate — other rates are refused, since Logic converts on import and this does not. It writes
 onto a project with no audio regions or with the ones Logic's own imports and splits leave, and

@@ -97,12 +97,17 @@ EXPECTED = {
 }
 
 
+INSERTS = "inserts-native-all-13-0-logic"                        # Audio 1 with eight of Logic's own effects, two instrument channels
 # family -> (input key, argv with {project}; {db} and {id} name a pattern from the synthetic library)
 FRESH = {"send": ("tracks-two-audio-13-0-logic", ["send", "--add", "Audio 1=Bus 1", "{project}"]),
          "stack-create": ("tracks-two-audio-13-0-logic", ["stack-create", "--name", "Drums", "--track", "Audio 1", "--track", "Audio 2", "{project}"]),
          "arrangement": ("tracks-two-audio-13-0-logic", ["arrangement", "--add", "1:8:Intro:custom", "{project}"]),
          "add-track": ("tracks-two-audio-13-0-logic", ["add-track", "--name", "Audio 3", "--after", "Audio 2", "{project}"]),
-         "beats-place": ("tracks-instrument-13-0-logic", ["beats", "place", "{project}", "{id}", "--track", "Inst 1", "--bar", "1", "--db", "{db}"])}
+         "beats-place": ("tracks-instrument-13-0-logic", ["beats", "place", "{project}", "{id}", "--track", "Inst 1", "--bar", "1", "--db", "{db}"]),
+         "remove-plugin": (INSERTS, ["remove-plugin", "{project}", "--at", "1", "--channel", "Audio 1"]),
+         "replace-plugin": (INSERTS, ["replace-plugin", "{project}", "--at", "2", "--plugin", "Limiter", "--channel", "Audio 1"]),
+         "swap-plugin": (INSERTS, ["swap-plugin", "{project}", "--from", "Gain", "--to", "Limiter", "--no-translate"]),
+         "clear-slots": (INSERTS, ["clear-slots", "{project}", "--channel", "Audio 1"])}
 TYPED = ("send", "stack-create", "arrangement", "add-track")          # the fresh writes that make an object
 # family -> the `qSvE` payloads only ours holds, set against Logic's (`sequence_differences`): the signature record's events
 # in the other order, the same 16-byte lines
@@ -207,6 +212,26 @@ class LogicsReSaveOfEachWriteTest(unittest.TestCase):
         self.assertEqual((only_ours, only_logic, {k: v for k, v in changed.items() if k not in minted}), ([], [], KEYED_CHANNEL))
         for key, span in minted.items():
             self.assertLessEqual(set(changed.get(key, ())), set(span), (key, changed.get(key)))
+
+    def test_a_fresh_slot_removal_is_laid_out_as_logics_re_save(self):
+        """The staged remove and clear writes left the key range where the input had it, the replace and swap a key
+        higher, and Logic moved it; on this save the writers lay the range out themselves, so the records pair one
+        for one and none differs."""
+        for family in ("remove-plugin", "replace-plugin", "swap-plugin"):
+            with self.subTest(family=family):
+                only_ours, only_logic, changed = compared([r for r in project_records(fresh(family)) if r.tag not in CHURN],
+                                                          records(OURS[family][1]))
+                ids = lambda rs: [(r.tag, r.owner, r.key, len(r.raw) - HEADER) for r in rs]        # noqa: E731
+                self.assertEqual((ids(only_ours), ids(only_logic), changed), ([], [], {}))
+
+    def test_a_fresh_clear_differs_from_logics_re_save_in_the_cleared_channels_archives_alone(self):
+        """The range as Logic lays it out (two slots shown, the archives at keys 7 and 8, nine flag words); the
+        cleared channel's two Smart Controls archives are written as the input held them, and Logic's re-save
+        regenerated both (an empty mapping dictionary, a layout without knob labels)."""
+        only_ours, only_logic, changed = compared([r for r in project_records(fresh("clear-slots")) if r.tag not in CHURN],
+                                                  records(OURS["clear-slots"][1]))
+        self.assertEqual((only_ours, only_logic, changed),
+                         ([], [], {(b"UCuA", 0, 7, 0): ("length", 5357, 303), (b"UCuA", 0, 8, 0): ("length", 1392, 907)}))
 
     def test_the_sequence_records_differ_where_sequences_pins(self):
         """`compared` drops the `qSvE` records as churn; set against each other as payload multisets, every pair's agree

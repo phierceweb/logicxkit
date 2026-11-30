@@ -22,6 +22,7 @@ import struct
 from .events import BAR_ONE, PPQ, events
 from ..stream.stream import HEADER, project_records, reassemble
 from ..stream.recbuild import rec
+from ..stream.registry import GNOS_TAG
 from .settings import set_key_root
 from .signature import (
     BAR_INDEX_AT,
@@ -30,6 +31,8 @@ from .signature import (
     KEY_TYPE,
     KeySignature,
     NUMERATOR_AT,
+    SHOWN_DENOM_LOG2_AT,
+    SHOWN_NUMERATOR_AT,
     TICK_AT,
     TIME_TYPE,
     key_number,
@@ -56,7 +59,8 @@ def bar_one_event(numerator: int, denominator: int, template: bytes) -> tuple[by
 
 
 def set_time_signature(data: bytes, numerator: int, denominator: int, *, force: bool = False) -> bytes:
-    """The meter at bar 1; refused when the song changes meter later unless ``force``."""
+    """The meter at bar 1; refused when the song changes meter later unless ``force``. On a song
+    with the one meter the song record's shown meter follows (`signature.shown_meter`)."""
     records = project_records(data)
     i = signature_sequence(records)
     if i is None:
@@ -75,6 +79,11 @@ def set_time_signature(data: bytes, numerator: int, denominator: int, *, force: 
     parts = [head + b"".join(lines) if e is first else e.head + b"".join(e.lines) for e in evs]
     out = [r.raw for r in records]
     out[i] = rec(records[i].tag, records[i].raw, b"".join(parts) + payload[body:])
+    song = next((k for k, r in enumerate(records) if r.tag == GNOS_TAG), None)
+    if len(times) == 1 and song is not None and len(out[song]) - HEADER > SHOWN_DENOM_LOG2_AT:
+        shown = bytearray(out[song])
+        shown[HEADER + SHOWN_NUMERATOR_AT], shown[HEADER + SHOWN_DENOM_LOG2_AT] = numerator, _DENOMS.index(denominator)
+        out[song] = bytes(shown)
     return reassemble(data, out)
 
 

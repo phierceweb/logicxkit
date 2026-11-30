@@ -77204,5 +77204,264 @@
     "project paths": 1
    }
   }
+ },
+ "remove-plugin-fresh-ours-13-0": {
+  "path": "remove-plugin-fresh-ours-13-0.logicx",
+  "note": "logic remove-plugin --at 1 --channel Audio 1 on inserts-native-all-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "remove-plugin-fresh-ours-resave-13-0-logic": {
+  "path": "remove-plugin-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's remove-plugin-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "replace-plugin-fresh-ours-13-0": {
+  "path": "replace-plugin-fresh-ours-13-0.logicx",
+  "note": "logic replace-plugin --at 2 --plugin Limiter --channel Audio 1 on inserts-native-all-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "replace-plugin-fresh-ours-resave-13-0-logic": {
+  "path": "replace-plugin-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's replace-plugin-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "swap-plugin-fresh-ours-13-0": {
+  "path": "swap-plugin-fresh-ours-13-0.logicx",
+  "note": "logic swap-plugin --from Gain --to Limiter --no-translate on inserts-native-all-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "swap-plugin-fresh-ours-resave-13-0-logic": {
+  "path": "swap-plugin-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's swap-plugin-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "clear-slots-fresh-ours-13-0": {
+  "path": "clear-slots-fresh-ours-13-0.logicx",
+  "note": "logic clear-slots --channel Audio 1 on inserts-native-all-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "clear-slots-fresh-ours-resave-13-0-logic": {
+  "path": "clear-slots-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's clear-slots-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "tracking-chains-comp-fresh-ours-13-0": {
+  "path": "tracking-chains-comp-fresh-ours-13-0.logicx",
+  "note": "logic tracking-chains on write-comp2proc-resave-logic-13-0 (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-comp2proc-resave-logic-13-0"
+  }
+ },
+ "tracking-chains-comp-fresh-ours-resave-13-0-logic": {
+  "path": "tracking-chains-comp-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's tracking-chains-comp-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-comp2proc-resave-logic-13-0"
+  }
+ },
+ "send-remove-fresh-ours-13-0": {
+  "path": "send-remove-fresh-ours-13-0.logicx",
+  "note": "logic send --remove Audio 1 on send-two-base-3-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 1,
+   "input": "send-two-base-3-13-0-logic"
+  }
+ },
+ "send-remove-fresh-ours-resave-13-0-logic": {
+  "path": "send-remove-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's send-remove-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 1,
+   "input": "send-two-base-3-13-0-logic"
+  }
+ },
+ "send-remove-12-ours": {
+  "path": "send-remove-12-ours.logicx",
+  "note": "logic send --remove Audio 1 on send-two-base-3-logic (format 2513), a Logic 12.3.1 save, the slot base lowered for the run as on a 13.0 save",
+  "facts": {
+   "format": 2513,
+   "tracks": 1,
+   "input": "send-two-base-3-logic"
+  }
+ },
+ "send-remove-12-ours-resave-13-0-logic": {
+  "path": "send-remove-12-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's send-remove-12 write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 1,
+   "input": "send-two-base-3-logic"
+  }
+ },
+ "width-aux-ours-13-0": {
+  "path": "width-aux-ours-13-0.logicx",
+  "note": "logic width --stereo Aux 1 on send-ours-resave-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "send-ours-resave-13-0-logic"
+  }
+ },
+ "width-aux-ours-resave-13-0-logic": {
+  "path": "width-aux-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's width-aux write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "send-ours-resave-13-0-logic"
+  }
+ },
+ "signature-6-8-ours-13-0": {
+  "path": "signature-6-8-ours-13-0.logicx",
+  "note": "logic signature --time 6/8 on tracks-two-audio-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "signature-6-8-ours-resave-13-0-logic": {
+  "path": "signature-6-8-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's signature-6-8 write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "remove-plugin-fresh-ours-resave-after-launch-13-0-logic": {
+  "path": "remove-plugin-fresh-ours-resave-after-launch-13-0.logicx",
+  "note": "Logic 13.0's Save As (2026-11-23) of the same remove-plugin-fresh write as the first project opened after Logic's launch: Inst 1's channel object came back named Untitled and its instrument slot labelled Untitled.aupreset, which the second re-save of the same write does not show",
+  "facts": {
+   "format": 2514,
+   "tracks": 4,
+   "input": "inserts-native-all-13-0-logic"
+  }
+ },
+ "width-toggle-stereo-13-0-logic": {
+  "path": "width-toggle-stereo-13-0.logicx",
+  "note": "Audio 1's channel-mode button pressed in Logic 13.0 on tracks-two-audio-13-0-logic: Mono to Stereo, its input Input 1 become Input 1-2, 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2
+  }
+ },
+ "width-toggle-mono-13-0-logic": {
+  "path": "width-toggle-mono-13-0.logicx",
+  "note": "the button pressed again on the save before: Stereo to Mono, the input Input 1 again, 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2
+  }
+ },
+ "width-fresh-ours-13-0": {
+  "path": "width-fresh-ours-13-0.logicx",
+  "note": "logic width --stereo Audio 1 on tracks-two-audio-13-0-logic (format 2514), the gate opened for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "width-fresh-ours-resave-13-0-logic": {
+  "path": "width-fresh-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's width-fresh write (the save before), 2026-11-23",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "send-remove-three-ours": {
+  "path": "send-remove-three-ours.logicx",
+  "note": "logic send --remove Audio 1 on send-three-base-4-logic (format 2513), a Logic 12.3.1 save, the slot base lowered from 4 to 2",
+  "facts": {
+   "format": 2513,
+   "tracks": 1,
+   "input": "send-three-base-4-logic"
+  }
+ },
+ "send-remove-three-ours-resave-13-0-logic": {
+  "path": "send-remove-three-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's send-remove-three write (the save before), 2026-11-24",
+  "facts": {
+   "format": 2514,
+   "tracks": 1,
+   "input": "send-three-base-4-logic"
+  }
+ },
+ "add-track-opening-ours-13-0": {
+  "path": "add-track-opening-ours-13-0.logicx",
+  "note": "logic add-track --name \"Audio 3\" --after \"Audio 2\" on tracks-two-audio-13-0-logic (format 2514): the write sets the song record's opening-selection words (+910, +914) to the new row, as it sets the selection words (+210, +214)",
+  "facts": {
+   "format": 2514,
+   "tracks": 3,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "add-track-opening-ours-resave-13-0-logic": {
+  "path": "add-track-opening-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's add-track-opening write on a 13.0 save (the save before), 2026-11-25",
+  "facts": {
+   "format": 2514,
+   "tracks": 3,
+   "input": "tracks-two-audio-13-0-logic"
+  }
+ },
+ "add-track-opening-12-ours": {
+  "path": "add-track-opening-12-ours.logicx",
+  "note": "logic add-track --name \"Audio 3\" --after \"Audio 2\" on tracks-two-audio-logic (format 2513, a Logic 12.3.1 save): the write sets the song record's opening-selection words (+910, +914) to the new row, as it sets the selection words (+210, +214)",
+  "facts": {
+   "format": 2513,
+   "tracks": 3,
+   "input": "tracks-two-audio-logic"
+  }
+ },
+ "add-track-opening-12-ours-resave-13-0-logic": {
+  "path": "add-track-opening-12-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's add-track-opening write on a Logic 12.3.1 save (the save before), 2026-11-25",
+  "facts": {
+   "format": 2514,
+   "tracks": 3,
+   "input": "tracks-two-audio-logic"
+  }
  }
 }

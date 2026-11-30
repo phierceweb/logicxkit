@@ -1,7 +1,7 @@
 """The index table's indices: an entry's `+20` is its object's 1-based place in the mixer-order
 track list, and its triple's `qeSM +242` the negative of it.
 
-So on every Logic save on hand — the public corpus and the owner's sessions, 2026-10-03. Logic
+So on every public Logic save, 2026-10-03. Logic
 re-lays an entry that is off its place when it loads the project, and gives the sequence of an
 object with no arrange row to whichever object holds that place. A writer that adds a channel
 or a row ends with `sync_indices`; `integrity.regressions` counts what is off.

@@ -24,8 +24,8 @@ from ..stream.stream import HEADER, VER_OFF, project_records, reassemble
 from ..stream.keyflags import sync_key_flags
 from ..stream.recbuild import with_key
 from .sidechain import SideChain, with_side_chain
-from .key_range import grow_range, headroom
-from .shown import needed_shown, show_slots
+from .key_range import grow_range, growth, refuse_past_fifteenth, refuse_reaching_midi
+from .shown import MOST_SHOWN, needed_shown, show_slots, shown_slots
 from .slots import archive_index, is_plugin_slot, property_key_base
 from .smart_controls import shift_mapping_slots
 from .insert_lanes import move_lanes
@@ -69,15 +69,17 @@ def add_plugin(data: bytes, owner: int, donor: bytes, *, at: int | None = None,
     moved = [(r.key, r.key + 1) for r in existing if r.key >= key] if any(r.key == key for r in existing) else []
     if not force:
         _refuse(data, owner, donor, width=width)
-    # Logic keeps two keys between the longest chain and the reference: a chain growing past the
-    # project's highest key into them pushes the reference, the records under it and the archives above it up, project-wide
     last = max([key] + [new for _old, new in moved])
-    highest = max((r.key for r in project_records(data) if is_plugin_slot(r, base, first)), default=None)
-    grown = max(0, last + headroom(data, first, base) - base) if highest is None or last > highest else 0
+    end = max([last] + [r.key for r in existing])
+    refuse_past_fifteenth(data, {owner: end}, first)
+    refuse_reaching_midi(data, {owner: end}, first, base)
+    grown = growth(data, {owner: end}, first, base)
     if grown:
         data = grow_range(data, base, grown, first)
         base += grown
-    data = show_slots(data, needed_shown(data, {owner: last}, first))
+    data = show_slots(data, min(needed_shown(data, {owner: last}, first), MOST_SHOWN))
+    if shown_slots(data) > MOST_SHOWN:
+        data = show_slots(data, MOST_SHOWN, lower=True)
     report = {"key": key, "position": position, "moved": moved, "width": width, "grown": grown,
               "ids": "stamped" if id_offsets else "verbatim", "slots": len(existing) + 1,
               "side_chain": side_chain.label if side_chain else None, "lanes_moved": 0}

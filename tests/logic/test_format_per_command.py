@@ -55,7 +55,7 @@ class WritingFormatsTest(unittest.TestCase):
 
 class ShownFormatsTest(unittest.TestCase):
     def test_a_row_of_the_measured_format_alone_says_nothing_more(self):
-        self.assertEqual(_capabilities.also_writes(_capabilities.by_command()["remove-plugin"]), "")
+        self.assertEqual(_capabilities.also_writes(_capabilities.by_command()["strip-save"]), "")
 
     def test_a_row_opened_on_logic_11_2_says_so_in_its_catch(self):
         opened = dataclasses.replace(_capabilities.by_command()["rename"], formats=(LOGIC_11_2, MEASURED))

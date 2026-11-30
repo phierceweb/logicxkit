@@ -2,7 +2,8 @@
 `tracks-two-audio-logic`, opened and saved with no change): format word 2514; every channel
 object's type word 488 lower (1800 -> 1312) at the same class; new `gnnT` and `ktSU` records; `MroC`
 and the registry larger; the instrument channel's record 20 bytes longer with two keyed records
-it did not carry. The readers find the same objects and rows; every writer refuses the format."""
+it did not carry. The readers find the same objects and rows; the format gate a write outside a capability row
+naming the format goes through (`require_measured_format`) refuses it."""
 
 import contextlib
 import io
@@ -20,7 +21,7 @@ from logicxkit.logic.services.arrange.stacks import read_tracks
 from logicxkit.logic.services.mixer.binding import channels
 from logicxkit.logic.services.mixer.mixer import CHANNEL_TAG
 from logicxkit.logic.services.stream.stream import HEADER, project_records
-from logicxkit.logic.services.stream.validate import SAVED_BY, file_format
+from logicxkit.logic.services.stream.validate import SAVED_BY, file_format, require_measured_format
 from logicxkit.logicx import project_data
 
 BASE, NEW = "tracks-two-audio-logic", "tracks-two-audio-13-0-logic"
@@ -36,14 +37,17 @@ class Logic13Test(unittest.TestCase):
         self.assertEqual((file_format(self.base), file_format(self.new)), (2513, _goldens.fact(NEW, "format")))
         self.assertEqual(SAVED_BY[file_format(self.new)], "Logic 13.0")
 
-    def test_a_writer_refuses_the_save_naming_logic_13(self):
-        """A row that does not name Logic 13.0's format (`width`, held at 12.3.1's) refuses the save."""
+    def test_a_write_outside_a_row_that_names_the_format_refuses_the_save_naming_logic_13(self):
+        """Every command that changes a project names Logic 13.0's format in its row; outside one a write takes
+        12.3.1's alone."""
+        with self.assertRaisesRegex(ValueError, r"saved by Logic 13\.0 \(file format 2514"):
+            require_measured_format(self.new)
+
+    def test_width_the_last_row_opened_writes_the_save(self):
         out = io.StringIO()
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = logicxkit_main(["logic", "width", str(_goldens.path(NEW)), "--stereo", "Audio 1", "--out", tmp])
-            self.assertNotEqual(code, 0)
-            self.assertEqual(list(Path(tmp).glob("*.logicx")), [])
-        self.assertIn("saved by Logic 13.0 (file format 2514", out.getvalue())
+            self.assertEqual((code, len(list(Path(tmp).glob("*.logicx")))), (0, 1), out.getvalue())
 
     def test_the_readers_find_the_same_objects_and_rows(self):
         names = lambda d: sorted(o.name for o in channel_objects(d).values())  # noqa: E731

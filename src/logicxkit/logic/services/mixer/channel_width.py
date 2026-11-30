@@ -6,6 +6,7 @@ import struct
 
 from ..._binary import find_blocks
 from .mixer import CHANNEL_FMT_AT, CHANNEL_TAG
+from .routing import fit_input
 from .slot_width import MONO, STEREO, set_slot_format
 from ..stream.stream import BODY_START, HEADER, NO_KEY, TOTAL_AT, project_records
 from ..stream.validate import require_full_walk, require_valid
@@ -61,7 +62,7 @@ def widen_channels(data: bytes, want: dict[int, int]) -> tuple[bytes, list[int]]
 
     Plugins already on the channel are re-stamped to match: a slot carries its own width, so a
     channel widened on its own leaves them at the old one and ``validate_project`` refuses the
-    result. Running before ``insert_slots`` also hands it the width to give the slots it places.
+    result. An audio channel's input follows its width (`routing.fit_input`). Running before ``insert_slots`` also hands it the width to give the slots it places.
     """
 
     require_full_walk(data)
@@ -100,4 +101,4 @@ def widen_channels(data: bytes, want: dict[int, int]) -> tuple[bytes, list[int]]
     struct.pack_into("<I", head, TOTAL_AT, len(body))
     result = bytes(head) + body
     require_valid(result)
-    return result, sorted(changed)
+    return fit_input(result, sorted(changed)), sorted(changed)

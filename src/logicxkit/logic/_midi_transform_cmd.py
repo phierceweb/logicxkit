@@ -45,7 +45,7 @@ PRESETS = {
     "staccato": ("[PERCENT]", "each note's length times PERCENT (default 50)"),
     "swing": ("PERCENT[:1/N]", "notes on the grid, every second line late by grid x (2·swing - 1); 50% straight; 1/16 by default"),
 }
-FIELDS = "position (song bars; a whole number is the whole bar), pitch, velocity, length (ticks, 240t or 1/16) or channel"
+FIELDS = "position (song bars; a whole number is the whole bar), pitch, velocity, length (ticks, 240t, or a note value: 1/16, a triplet 1/8t, a dotted 1/8.) or channel"
 OPTIONAL = tuple(f for f, (shape, _t) in PRESETS.items() if shape and shape.startswith("["))
 
 

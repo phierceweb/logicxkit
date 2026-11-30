@@ -3,7 +3,9 @@
     karT row   +40 bit 0x20 set, +43 bit 0x40 (0x0c beside it on a row holding a region); +0 bit 0x10000 on an instrument, aux or Sub track's row,
                never an audio track's (every selected row in Logic's saves; other kinds unmeasured)
     ivnE       +80 = 1 on the object, 0 on every other channel object
-    gnoS       +94 the object id; +210 and +214 the row's 1-based position
+    gnoS       +94 the object id; +210 and +214 the row's 1-based position. +910 and +914 hold the position the
+               session opened with: Logic's own add leaves them (`undo-a02-create-track-13-0-logic`) and its
+               re-save of a write sets them to the row (`add-track-ours-resave-13-0-logic`), as the writers do
 
 Measured on Logic's adds (02 -> 03, 08 -> 09) and its drag (06 -> 07): the previous holder
 is cleared each time. Every writer that adds or moves a row ends by selecting it. Logic 13.0's add

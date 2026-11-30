@@ -85,6 +85,7 @@ class PieceFadeTypeTest(unittest.TestCase):
         self.assertEqual((bytes(p[CROSSFADE_AT]), bytes(q[CROSSFADE_AT])), (bytes([0x80, 5, 7]), bytes([0, 5, 0])))
 
 
+@_goldens.needs(THREE)
 class CrossfadedSplitTest(unittest.TestCase):
     def test_a_region_crossfaded_at_its_end_is_refused_and_nothing_written(self):
         """`--crossfade 1=500` makes "take" the out side of the crossfade into "later": Logic's split of

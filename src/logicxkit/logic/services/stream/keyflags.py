@@ -17,7 +17,7 @@ from ..mixer.mixer import CHANNEL_TAG
 from .stream import HEADER, NO_KEY, project_records, reassemble
 
 FLAGS_AT = 132
-KEY_COUNT_AT = 26                 # u16: flag words, never lowered here
+KEY_COUNT_AT = 26                 # u16: flag words; `sync_key_flags` never lowers it, `trim_key_flags` does
 TAIL = 20 + 1 + 48
 BASE_SIZE = FLAGS_AT + TAIL       # the 201-byte stub: no flag words (record version 7)
 BASE_BY_VERSION = {7: BASE_SIZE, 6: 169}   # v6 (backups only): same flags, a 37-byte tail
@@ -85,6 +85,32 @@ def sync_key_flags(data: bytes) -> bytes:
         raw = r.raw
         if _is_channel(r) and well_sized(raw[HEADER:], _version(raw)):
             raw = with_key_flags(raw, keys.get(r.owner, set()))
+        out.append(raw)
+    return reassemble(data, out)
+
+
+def trim_key_flags(data: bytes, by: int, owners: set[int]) -> bytes:
+    """Up to ``by`` trailing flag words off the mixer channel records of ``owners`` — the channels
+    whose records moved down that many keys — as far as they are clear: the count Logic writes
+    once a project's reference has moved down, reference + 4 words on a channel that carries its
+    archives (`addplugin-remove-logic`: 17 at reference 13 as written, 16 at 12 as Logic saved
+    it). A channel none of whose records moved keeps its count: what Logic makes of the spare
+    word such a record carries is not measured."""
+    out = []
+    for r in project_records(data):
+        raw = r.raw
+        if r.owner in owners and _is_channel(r) and well_sized(raw[HEADER:], _version(raw)):
+            p = bytearray(raw[HEADER:])
+            n, flags = flag_words(p), key_flags(p)
+            drop = 0
+            while drop < min(by, n) and not flags[n - 1 - drop]:
+                drop += 1
+            if drop:
+                del p[FLAGS_AT + 4 * (n - drop):FLAGS_AT + 4 * n]
+                struct.pack_into("<H", p, KEY_COUNT_AT, n - drop)
+                grown = bytearray(raw[:HEADER]) + p
+                struct.pack_into("<I", grown, 28, len(p))
+                raw = bytes(grown)
         out.append(raw)
     return reassemble(data, out)
 

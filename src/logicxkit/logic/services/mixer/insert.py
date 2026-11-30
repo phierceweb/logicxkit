@@ -18,9 +18,9 @@ import struct
 from ..._binary import FLOAT_OFFSET as FLOAT_OFFSET_IN_CHUNK
 from ..._binary import find_blocks, patch_block_floats
 from ..stream.keyflags import sync_key_flags
-from .key_range import grow_range, headroom
+from .key_range import grow_range, growth, refuse_past_fifteenth, refuse_reaching_midi
 from .mixer import CHANNEL_TAG, channel_formats
-from .shown import needed_shown, show_slots
+from .shown import MOST_SHOWN, needed_shown, show_slots, shown_slots
 from .slot_width import set_slot_format
 from .slots import SLOT_INDEX_AT, SLOT_INDEX_BASE_DEFAULT, is_plugin_slot, property_key_base, set_slot_bypass, slot_index_base
 from ..stream.stream import BODY_START, HEADER, KEY_OFF, OWNER_OFF, TOTAL_AT, project_records
@@ -163,9 +163,8 @@ def insert_slots(data: bytes, plan: dict[int, list[tuple[bytes, int, object, int
     the record's tag. ``drop`` removes further ``owner -> {key}`` records — the caller's way to
     clear a superseded copy the plan's own keys do not reach. The shown-slot count is raised to
     the longest chain written plus one empty slot (`shown.show_slots`), and the reference and
-    the records around it move up to keep the input's headroom when the chain grows past the
-    project's highest slot key (`key_range`; a chain within it moves nothing, whatever the headroom;
-    ``grow=False`` for a caller that moved the range itself): Logic's re-save of a three-slot chain written under a reference two keys
+    the records around it move up by `key_range.growth` (``grow=False`` for a caller that moved
+    the range itself): Logic's re-save of a three-slot chain written under a reference two keys
     up moved it, and every channel's archives, one key (`strip-reference-chains-resave-logic`).
     """
     records = project_records(data)
@@ -174,11 +173,17 @@ def insert_slots(data: bytes, plan: dict[int, list[tuple[bytes, int, object, int
     missing = sorted(set(plan) - owners)
     if missing:
         raise ValueError(f"no channel record for owner(s) {missing}")
-    last = max((entry[1] for slots in plan.values() for entry in slots), default=None)
     base = property_key_base(data)
-    highest = max((r.key for r in records if is_plugin_slot(r, base, index_base)), default=None)
-    if grow and last is not None and (highest is None or last > highest):     # the chain grows past the project's own
-        grown = max(0, last + headroom(data, index_base, base) - base)
+    ends = {}
+    for owner, slots in plan.items():
+        kept = {r.key for r in records if r.owner == owner and is_plugin_slot(r, base, index_base)
+                and r.key not in (drop or {}).get(owner, ())}
+        if slots:
+            ends[owner] = max(kept | {entry[1] for entry in slots})
+    refuse_past_fifteenth(data, ends, index_base)
+    refuse_reaching_midi(data, ends, index_base, base)
+    if grow and ends:
+        grown = growth(data, ends, index_base, base)
         if grown:
             data = grow_range(data, base, grown, index_base)
             records = project_records(data)
@@ -220,7 +225,10 @@ def insert_slots(data: bytes, plan: dict[int, list[tuple[bytes, int, object, int
     struct.pack_into("<I", head, TOTAL_AT, len(body))
     result = bytes(head) + body
     if any(plan.values()):
-        result = show_slots(result, needed_shown(result, {o: max(e[1] for e in slots) for o, slots in plan.items() if slots}, index_base))
+        needed = needed_shown(result, {o: max(e[1] for e in slots) for o, slots in plan.items() if slots}, index_base)
+        result = show_slots(result, min(needed, MOST_SHOWN))
+        if shown_slots(result) > MOST_SHOWN:
+            result = show_slots(result, MOST_SHOWN, lower=True)
 
     # Never hand back a project that violates a structural invariant.
     require_valid(result)

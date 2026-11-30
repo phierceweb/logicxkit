@@ -37,9 +37,27 @@ class TransplantGrowthTest(unittest.TestCase):
         self.assertEqual(_keyed(out, OWNER), [4, 5, 6, 7, 10, 11, 13, 14])
         self.assertEqual((property_key_base(out), flag_errors(out)), (11, []))
 
-    def test_a_chain_no_longer_than_the_projects_moves_nothing_under_a_short_headroom(self):
-        """Two keys between the chain and the reference, as Logic lays an instrument with one effect out:
-        a chain of the same length stays, the headroom floor of three notwithstanding."""
+    def _instrument_dst(self) -> bytes:
+        """`Inst 3`'s instrument and three effects on keys 4..7, the reference's place at 9 and no strip there: four
+        slots shown, as Logic lays an instrument with effects out (`instrument-fx-chromaglow-logic`)."""
+        return proj(mono_chan(OWNER, "Inst 3"), *(native(OWNER, 4 + i, i) for i in range(4)),
+                    archive(OWNER, 11, 1), archive(OWNER, 12, 2),
+                    mono_chan(5, "Audio 5"), native(5, 4, 50), archive(5, 11, 1), archive(5, 12, 2))
+
+    def test_four_effects_beside_an_instrument_and_three_move_the_range_a_key(self):
+        """Four effects on `Audio 5` need five slots shown: the reference moves to 10, no slot past key 7."""
+        out, _report = transplant(_src(4), self._instrument_dst(), src_owner=SRC, dst_owner=5)
+        self.assertEqual((_keyed(out, 5), property_key_base(out)), ([4, 5, 6, 7, 12, 13], 10))
+        self.assertEqual(_keyed(out, OWNER), [4, 5, 6, 7, 12, 13])
+
+    def test_three_effects_beside_an_instrument_and_three_move_nothing(self):
+        out, _report = transplant(_src(3), self._instrument_dst(), src_owner=SRC, dst_owner=5)
+        self.assertEqual((_keyed(out, 5), property_key_base(out)), ([4, 5, 6, 11, 12], 9))
+        self.assertEqual(_keyed(out, OWNER), [4, 5, 6, 7, 11, 12])
+
+    def test_with_a_strip_at_the_reference_a_chain_no_longer_than_the_projects_moves_nothing(self):
+        """Two keys between the chain and a saved strip's reference: a chain of the same length stays, the
+        headroom floor of three notwithstanding."""
         dst = proj(mono_chan(OWNER, "Audio 3"), *(native(OWNER, 4 + i, i) for i in range(4)), ref(OWNER, 9),
                    archive(OWNER, 11, 1), archive(OWNER, 12, 2),
                    mono_chan(5, "Audio 5"), native(5, 4, 50), ref(5, 9), archive(5, 11, 1), archive(5, 12, 2))

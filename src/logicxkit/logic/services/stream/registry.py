@@ -33,6 +33,7 @@ _RUN_TYPES = (0x14, 0x16, 0x17)
 UUID_STRIDE, TIME_STRIDE = 24, 16
 SELECTED_OBJECT_AT = 94
 SELECTED_TRACK_AT, SELECTED_TRACK2_AT = 210, 214
+OPENED_TRACK_AT, OPENED_TRACK2_AT = 910, 914
 
 
 _MAX_ID = 4096
@@ -242,11 +243,17 @@ def touch_lists(payload: bytes) -> bytes:
 
 
 def set_selection(payload: bytes, *, object_id: int, track_number: int) -> bytes:
-    """The selected object and its 1-based row number."""
+    """The selected object and its 1-based row number, the row also at +910 and +914: the selection the session
+    opened with, which Logic's no-change re-save of a write sets to the row (`add-track-ours-resave-13-0-logic`,
+    `nest-inner-ours-resave-logic`) and keeps on a write that set it (`add-track-opening-ours-resave-13-0-logic`). Logic's
+    own edit leaves those two (`undo-a02-create-track-13-0-logic`)."""
     if len(payload) < SELECTED_TRACK2_AT + 4:
         return payload
     g = bytearray(payload)
     struct.pack_into("<I", g, SELECTED_OBJECT_AT, object_id)
     struct.pack_into("<H", g, SELECTED_TRACK_AT, track_number)
     struct.pack_into("<I", g, SELECTED_TRACK2_AT, track_number)
+    if len(g) >= OPENED_TRACK2_AT + 4:
+        struct.pack_into("<H", g, OPENED_TRACK_AT, track_number)
+        struct.pack_into("<I", g, OPENED_TRACK2_AT, track_number)
     return bytes(g)

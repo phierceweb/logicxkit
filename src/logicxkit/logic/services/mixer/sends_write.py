@@ -225,7 +225,12 @@ def copy_sends(src: bytes, dst: bytes, *, src_owner: int, dst_owner: int) -> tup
 
 
 def remove_sends(data: bytes, *, owner: int) -> bytes:
-    """Drop every send (keys 0-2) channel ``owner`` carries."""
+    """Drop every send (keys 0-2) channel ``owner`` carries; the slot base follows when it stood
+    where the sends put it (`slotkeys.settle_base`)."""
+    from .slotkeys import base_for_sends, settle_base           # slotkeys reads sends
+    from .slots import slot_index_base
     require_full_walk(data)
+    rested = slot_index_base(data) == base_for_sends(data)
     kept = [r for r in project_records(data) if not (is_send(r) and r.owner == owner)]
-    return _finish(data, kept, owner)
+    out = _finish(data, kept, owner)
+    return settle_base(out) if rested else out

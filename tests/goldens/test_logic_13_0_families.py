@@ -85,7 +85,9 @@ EXPECTED = {
 FRESH = {"transplant": ("tracks-two-audio-13-0-logic", ["transplant", "{src:inserts-native-all-13-0-logic}", "{project}", "--channel", "Audio 1=Audio 1"]),
          "chains": ("strip-reference-library-13-0-logic", ["chains", "{project}", "--config", "{config}"]),
          "apply-template": ("tracks-two-audio-13-0-logic", ["apply-template", "{src:inserts-native-all-13-0-logic}", "{project}"]),
-         "split-sections": ("take-sections-13-0-logic", ["split-sections", "{project}", "--section", "break", "--track", "Audio 1", "--to", "Audio 2"])}
+         "split-sections": ("take-sections-13-0-logic", ["split-sections", "{project}", "--section", "break", "--track", "Audio 1", "--to", "Audio 2"]),
+         "tracking-chains-eq": ("write-eq2proq-resave-logic-13-0", ["tracking-chains", "{project}"]),
+         "tracking-chains-comp": ("write-comp2proc-resave-logic-13-0", ["tracking-chains", "{project}"])}
 ROOT = _goldens.CORPUS.parents[1]
 
 
@@ -166,7 +168,7 @@ class LogicsReSaveOfEachFamilyTest(unittest.TestCase):
                 self.assertEqual([r.raw[HEADER + 136] for r in cut if at != 136], [0] * len(cut))
 
     def test_a_fresh_transplant_is_logics_re_save_but_for_the_inserts_word_and_the_keyed_byte(self):
-        """The staged write left the count record's copy of the shown-slot word to Logic; `show_slots` now writes it."""
+        """The staged write left the count record's copy of the shown-slot word to Logic; `show_slots` writes it."""
         only_ours, only_logic, changed = compared([r for r in project_records(fresh("transplant")) if r.tag not in CHURN],
                                                   records(OURS["transplant"][1]))
         self.assertEqual((only_ours, only_logic, changed), ([], [], {**INSERTS_WORD, **KLOPFGEIST}))
@@ -176,8 +178,18 @@ class LogicsReSaveOfEachFamilyTest(unittest.TestCase):
                                                   records(OURS["chains"][1]))
         self.assertEqual((only_ours, only_logic, changed), ([], [], {(b"UCuA", 0, 3, 0): (76, 77)}))
 
+    def test_a_fresh_tracking_chains_write_keeps_the_range_logic_keeps(self):
+        """The staged compressor write grew the key range a key while replacing a slot beside two others, and Logic
+        moved it back; on that save a replacement made by the run moves nothing. What is left is what the staged pairs already showed outside
+        the range: a byte of the new Compressor's slot, and the two Channel EQ frequencies a step under."""
+        for family, left in (("tracking-chains-comp", {(b"UCuA", 1, 5, 0): (204,)}), ("tracking-chains-eq", EXPECTED["tracking-chains-eq"][2])):
+            with self.subTest(family=family):
+                only_ours, only_logic, changed = compared([r for r in project_records(fresh(family)) if r.tag not in CHURN],
+                                                          records(OURS[family][1]))
+                self.assertEqual((only_ours, only_logic, changed), ([], [], left))
+
     def test_a_fresh_apply_template_differs_in_what_logic_regenerates_and_the_minted_uuids_alone(self):
-        """The staged write left the count record's copy of the shown-slot word to Logic; `show_slots` now writes it. What
+        """The staged write left the count record's copy of the shown-slot word to Logic; `show_slots` writes it. What
         a fresh write mints anew: the two new channels' trailers, the two new objects' and six rows' UUIDs."""
         minted = {(b"OCuA", 2, 65535, 0): range(153, 169), (b"OCuA", 11, 65535, 0): range(217, 233),
                   (b"ivnE", 65535, 65535, 13): range(453, 469), (b"ivnE", 65535, 65535, 14): range(455, 471),
@@ -191,7 +203,7 @@ class LogicsReSaveOfEachFamilyTest(unittest.TestCase):
         self.assertEqual({k: v for k, v in past_the_mint(changed).items() if v}, {k: v for k, v in past_the_mint(expected).items() if v})
 
     def test_a_fresh_split_sections_write_is_logics_re_save_but_for_the_piece_numbers(self):
-        """The staged write left the destination row's content flags to Logic; `move_to_track` now writes them."""
+        """The staged write left the destination row's content flags to Logic; `move_to_track` writes them."""
         only_ours, only_logic, changed = compared([r for r in project_records(fresh("split-sections")) if r.tag not in CHURN],
                                                   records(OURS["split-sections"][1]))
         self.assertEqual((only_ours, only_logic, changed), ([], [], {(b"gRuA", o, 65535, 0): (142,) for o in (1, 2, 3)}))

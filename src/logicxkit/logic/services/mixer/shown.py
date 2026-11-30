@@ -9,10 +9,11 @@ import struct
 
 from .binding import channels
 from .mixer import CHANNEL_TAG, is_channel_count
-from .slots import SHOWN_AT
+from .slots import SHOWN_AT, is_plugin_slot
 from ..stream.stream import HEADER, project_records, reassemble
 
 SHOWN_MIRROR_AT = 61
+LEAST_SHOWN, MOST_SHOWN = 2, 15    # no effect at all shows two slots; a full chain of fifteen shows no empty one
 
 
 def shown_slots(data: bytes) -> int:
@@ -33,17 +34,29 @@ def needed_shown(data: bytes, highest_key: dict[int, int], index_base: int) -> i
                 for owner, key in highest_key.items()), default=0)
 
 
-def show_slots(data: bytes, shown: int) -> bytes:
+def chains_need(data: bytes, index_base: int, base: int) -> int:
+    """The shown-slot count the project's chains need as they stand (`needed_shown` over every
+    channel), held between `LEAST_SHOWN` and `MOST_SHOWN`: the word Logic's saves carry
+    (`stockfx-dist-mono-12-4` holds fifteen effects on one channel and shows fifteen)."""
+    highest: dict[int, int] = {}
+    for r in project_records(data):
+        if is_plugin_slot(r, base, index_base):
+            highest[r.owner] = max(highest.get(r.owner, 0), r.key)
+    return min(max(needed_shown(data, highest, index_base), LEAST_SHOWN), MOST_SHOWN)
+
+
+def show_slots(data: bytes, shown: int, lower: bool = False) -> bytes:
     """Every channel record's `+30` raised to ``shown``, the insert slots the mixer shows —
     the longest chain plus one empty slot, one value for the project — and the channel-count
-    record's `+61` set to the value the channel records then carry. A higher count is left:
-    Logic recomputes it on save."""
+    record's `+61` set to the value the channel records then carry. A higher count is left
+    unless ``lower``, which brings it down to ``shown`` (`key_range.settle_range`)."""
     owners = set(channels(data))
     out = []
     for r in project_records(data):
         raw = r.raw
         if r.tag == CHANNEL_TAG and r.owner in owners and len(raw) - HEADER >= SHOWN_AT + 2 \
-                and struct.unpack_from("<H", raw, HEADER + SHOWN_AT)[0] < shown:
+                and (struct.unpack_from("<H", raw, HEADER + SHOWN_AT)[0] < shown
+                     or lower and struct.unpack_from("<H", raw, HEADER + SHOWN_AT)[0] > shown):
             buf = bytearray(raw)
             struct.pack_into("<H", buf, HEADER + SHOWN_AT, shown)
             raw = bytes(buf)

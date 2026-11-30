@@ -97,6 +97,14 @@ class RegisterTest(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", out, 210)[0], 26)
         self.assertEqual(struct.unpack_from("<I", out, 214)[0], 26)
 
+    def test_the_opening_selection_words_take_the_row_too(self):
+        long = self.out + bytes(918 - len(self.out)) if len(self.out) < 918 else self.out
+        out = set_selection(long, object_id=508, track_number=26)
+        self.assertEqual((struct.unpack_from("<H", out, 910)[0], struct.unpack_from("<I", out, 914)[0]), (26, 26))
+        self.assertEqual(out[912:914], long[912:914])
+        short = set_selection(long[:916], object_id=508, track_number=26)
+        self.assertEqual((short[910:916], struct.unpack_from("<I", short, 214)[0]), (long[910:916], 26))
+
 
 if __name__ == "__main__":
     unittest.main()

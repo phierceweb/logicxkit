@@ -73,9 +73,10 @@ def transplant(src: bytes, dst: bytes, *, src_owner: int, dst_owner: int,
     included. ``fan_out`` says the same source goes onto more than one channel: then each copy
     gets its own instance id, measured from a second instance of that plug-in in ``src``, and a
     plug-in with no second instance is refused. With the source's instrument among the slots,
-    the destination channel takes the source channel's width. Refuses a move that would cross a
-    class version, change a third-party slot's width on an audio channel or put an instrument on
-    a channel that is not an instrument's; ``force`` writes anyway.
+    the destination channel takes the source channel's width; without one, an instrument channel's
+    slot 1 keeps its instrument and the clones go after it, as an effect never goes there. Refuses
+    a move that would cross a class version, change a third-party slot's width on an audio channel
+    or put an instrument on a channel that is not an instrument's; ``force`` writes anyway.
     """
     require_full_walk(dst)
     slots = channel_slots(src, src_owner)
@@ -103,14 +104,16 @@ def transplant(src: bytes, dst: bytes, *, src_owner: int, dst_owner: int,
                 f"{name} goes onto more than one channel, and the source holds no second instance "
                 "of it to measure its instance id from, so every copy would share one id. Add a "
                 "second instance to the source, or pass --force to copy it as it is.")
-    keys = list(range(first, first + len(slots)))
+    after_instrument = not instrument and is_instrument_channel(dst, dst_owner)
+    keys = list(range(first + after_instrument, first + after_instrument + len(slots)))
+    kept = {first} if after_instrument else set()
     carried = [carry(src, r.raw, dst) for r in slots]      # a side chain follows its source's name
     plan = {dst_owner: [(raw, key, None, None, None, ids or (), None, bypass, None)
                         for (raw, _note), key, ids in zip(carried, keys, offsets, strict=True)]}
-    out = insert_slots(dst, plan, drop={dst_owner: existing - set(keys)})
+    out = insert_slots(dst, plan, drop={dst_owner: existing - set(keys) - kept})
     require_valid(out)
     ids = "verbatim" if not fan_out else "unmeasured" if not all(offsets) else "stamped"
-    return out, {"slots": len(slots), "replaced": sorted(existing),
+    return out, {"slots": len(slots), "replaced": sorted(existing - kept),
                  "width": (src_width, dst_width),
                  "width_mismatch": bool(src_width and dst_width and src_width != dst_width),
                  "ids": ids, "ref": channel_references(src).get(src_owner),

@@ -3,6 +3,47 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.18.0 — 2026-11-29
+
+### Changed
+
+- Requires `groovebin~=0.9.0`. In `logic midi`'s transforms a note value takes a dot (`1/8.`, one and a
+  half times the note), `--quantize length=` leaves no note shorter than one grid, and a number takes
+  ASCII digits only.
+- `remove-plugin` and `clear-slots` bring the slot key range down as Logic's save does when a removal
+  leaves the mixer fewer slots to show — the shown-slot count and the reference's place — except on the
+  projects `docs/commands.md` says keep their range.
+- On a project with no saved strip or loaded patch at the reference's key, `add-plugin`, `chains` and
+  `transplant` no longer set the slot key range a grown chain needs from the project's distance from its highest
+  slot key. On any project the mixer shows fifteen slots at most once they have written a slot, and all three
+  refuse a slot past the fifteenth audio effect slot.
+- `send --remove` lowers the slot base when the sends that raised it are gone and the sends left skip no
+  key, as Logic 13.0's save does: every slot and property key, the channel records' base word and the
+  count record's copy. On a Logic 12 save too, confirmed by Logic 13.0 opening and re-saving the write,
+  not by Logic 12. A base lowered from 4 to 3 is not confirmed in Logic.
+- `width` makes an audio track's input follow its width, as Logic's channel-mode button does: a track
+  made stereo over `Input N` takes the pair that starts there, one made mono over a pair its first
+  input; where the project holds no such input the track is left with none.
+- `signature --time` at bar 1 writes the meter the song record shows, on a song with the one meter.
+- A write that selects a row (`add-track`, `reorder`, `stack-create`, `stacks --move`, `--move-out` and
+  `--flatten`, `apply-template`, `migrate`) sets the song record's two opening-selection words to that row,
+  as Logic's re-save of the write holds them.
+
+### Added
+
+- `remove-plugin`, `replace-plugin`, `swap-plugin`, `clear-slots`, `tracking-chains` and `width` take
+  Logic 13.0 saves (format 2514): each write on a 13.0 save re-saved by Logic 13.0 with its content as
+  written, a cleared channel's Smart Controls archives regenerated, one byte of a new Compressor's slot set,
+  and the Klopfgeist channel's `+80` byte every 13.0 re-save sets.
+
+### Fixed
+
+- `transplant` onto an `Inst` channel keeps its instrument: a chain with no instrument goes in from slot 2.
+- `add-plugin`, `chains` and `transplant` refuse a slot that would reach one of the channel's MIDI effects where
+  that MIDI effect does not move with the reference, instead of writing over or dropping it.
+- The tests an sdist carries pass when run from the unpacked sdist, with no corpus and no checkout
+  beside them; CI runs them there.
+
 ## 0.17.0 — 2026-11-13
 
 ### Added

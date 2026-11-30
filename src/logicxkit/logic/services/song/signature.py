@@ -11,7 +11,12 @@ The first sequence triple of the record stream. Its `qSvE` events (`events.py`):
 
 Bit 7 of head +15 marks the event Logic last edited. The first time signature sits on the
 earliest bar line before bar 1 — tick 0 for 4/4 and 5/4, tick 960 for 3/4. The song record
-also carries the key's root in semitones above C at `gnoS +179` and +879 (0 -> 7 on a C -> G edit).
+also carries the key's root in semitones above C at `gnoS +179` and +879 (0 -> 7 on a C -> G edit),
+and the meter Logic shows at `+890` (numerator) and `+891` (the denominator's log2): 4 and 2 on a
+4/4 song, 3 and 2 on Logic's own 3/4 (`signature-meter-3-4-logic`), 3 and 3 on its 3/8
+(`signature-meter-3-8-logic`), 6 and 3 after Logic 13.0's re-save of a 6/8 written at bar 1
+(`signature-6-8-ours-resave-13-0-logic`). On a song that changes meter later the two can hold a
+later meter: the one at the playhead.
 """
 
 from __future__ import annotations
@@ -19,10 +24,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .events import BAR_ONE, PPQ, Event, events
+from ..stream.registry import GNOS_TAG
 from ..stream.stream import HEADER, project_records
 from ..stream.sequence import sequences
 
 TIME_TYPE, KEY_TYPE = 0x30, 0x32
+SHOWN_NUMERATOR_AT, SHOWN_DENOM_LOG2_AT = 890, 891      # in the song record: the meter Logic shows
 DENOM_LOG2_AT, NUMERATOR_AT = 11, 12
 BAR_INDEX_AT, TICK_AT = 8, 12
 KEY_AT = 12
@@ -99,6 +106,12 @@ def read_signatures(data: bytes) -> tuple[list[TimeSignature], list[KeySignature
     times = sorted((_time(e) for e in evs if e.type == TIME_TYPE), key=lambda s: s.tick)
     keys = sorted((KeySignature(e.tick, e.head[KEY_AT]) for e in evs if e.type == KEY_TYPE), key=lambda k: k.tick)
     return times or [TimeSignature(0, 4, 4)], keys
+
+
+def shown_meter(data: bytes) -> tuple[int, int] | None:
+    """(numerator, the denominator's log2) as the song record holds them, or None without one."""
+    song = next((r.raw[HEADER:] for r in project_records(data) if r.tag == GNOS_TAG), b"")
+    return (song[SHOWN_NUMERATOR_AT], song[SHOWN_DENOM_LOG2_AT]) if len(song) > SHOWN_DENOM_LOG2_AT else None
 
 
 class Meter:
