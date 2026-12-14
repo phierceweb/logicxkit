@@ -15,7 +15,8 @@ from logicxkit.logic._swap_plugin_cmd import cmd_swap_plugin, matching_slots
 from logicxkit.logic._edit import owner_by_label
 from logicxkit.logic.services.mixer.channel_alloc import is_mixer_record
 from logicxkit.logic.services.mixer.plugins import slot_payloads
-from logicxkit.logic.services.mixer.slots import property_key_base
+from logicxkit.logic.services.mixer.slots import archive_index, property_key_base
+from logicxkit.logic.services.mixer.smart_controls import mapping_slots
 from logicxkit.logic.services.stream.keyflags import flag_words
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logic.services.translate.translate import load_maps, map_for, read_settings
@@ -27,11 +28,13 @@ FLAGS_AT, TAIL = 132, 69                 # a channel record's flag words sit bet
 
 
 def _keyless(data: bytes) -> tuple[Counter, list]:
-    """Every satellite by owner and payload, whatever its key, and every other record in order, a channel record
-    without its flag words and their count."""
+    """Every satellite but the Smart Control mappings by owner and payload, whatever its key, and every other
+    record in order, a channel record without its flag words and their count."""
     satellites, rest = Counter(), []
     for r in project_records(data):
         payload = r.raw[HEADER:]
+        if r.tag == b"UCuA" and archive_index(r.raw) == 1:
+            continue
         if r.tag == b"UCuA":
             satellites[(r.owner, payload)] += 1
         elif is_mixer_record(r):
@@ -39,6 +42,15 @@ def _keyless(data: bytes) -> tuple[Counter, list]:
         else:
             rest.append(r.raw)
     return satellites, rest
+
+
+def _mappings(data: bytes) -> dict[int, bytes]:
+    """Each channel's Smart Control mappings archive, as stored."""
+    return {r.owner: r.raw[HEADER:] for r in project_records(data) if archive_index(r.raw) == 1}
+
+
+def _mapped_slots(data: bytes) -> dict[int, list[int]]:
+    return {r.owner: mapping_slots(r.raw) for r in project_records(data) if archive_index(r.raw) == 1}
 
 
 def _flag_words(data: bytes) -> list[tuple[int, int]]:
@@ -143,9 +155,8 @@ class PackagedDonorsTest(unittest.TestCase):
     and what Logic showed and kept of it."""
 
     def test_a_fresh_run_is_the_staged_write_with_the_key_range_where_logic_put_it(self):
-        """The staged write sat a key too high (its replacement grew the range) and Logic 12.3.1's re-save moved the
-        reference back; a fresh write of that input leaves it where the input had it. Every satellite holds the staged
-        write's bytes under its own key, and the channel records differ in the flag-word count alone."""
+        """The staged write sat a key too high and Logic 12.3.1's re-save moved the reference back. The mappings
+        are the input's archives byte for byte, where the staged write held them in another serialisation."""
         with tempfile.TemporaryDirectory() as tmp:
             code, out = _swap("sonible-mono", "Soni/smC2", "Compressor", tmp)
             self.assertEqual(code, 0, out)
@@ -153,6 +164,9 @@ class PackagedDonorsTest(unittest.TestCase):
         staged, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic"))
         self.assertEqual((property_key_base(staged), property_key_base(logic), property_key_base(fresh)), (13, 12, 12))
         self.assertEqual(_keyless(fresh), _keyless(staged))
+        self.assertEqual(_mappings(fresh), _mappings(project_data(_goldens.path("sonible-mono"))))
+        self.assertEqual(_mapped_slots(fresh), _mapped_slots(staged))
+        self.assertNotEqual(_mappings(fresh), _mappings(staged))
         self.assertEqual(_flag_words(fresh), _flag_words(logic))
         self.assertNotEqual(_flag_words(fresh), _flag_words(staged))
 

@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import struct
 
-from .channel_width import with_channel_io
+from .chain_width import fed_mono, kept_stereo, mono_effect, widens, width_at
+from .channel_width import follow_chain, with_channel_io
 from .insert import _stamp, insert_slots
 from .mixer import channel_formats
 from .slot_identity import slot_header
@@ -38,14 +39,18 @@ def add_plugin(data: bytes, owner: int, donor: bytes, *, at: int | None = None,
                id_offsets: tuple[int, ...] = (), type_id: int | None = None,
                bypass: bool = False, force: bool = False,
                settings: dict[str, float | str] | None = None, table=None,
-               side_chain: SideChain | None = None) -> tuple[bytes, dict]:
+               side_chain: SideChain | None = None, keep_range: bool = False) -> tuple[bytes, dict]:
     """``donor`` onto ``owner`` at 1-based slot ``at`` (the end without) -> ``(project, report)``.
 
     ``settings`` names parameters to dial on the way in, by ``table`` (`plugin_params.Table`);
     ``side_chain`` is the source the slot listens to (`sidechain.resolve`), none without — a
     donor's own names a channel of the project it came from. Refuses a donor of another class
     version and, on an audio channel, a third-party donor of the other width; ``force`` writes
-    anyway.
+    anyway. One of Logic's effects takes the chain's width at its slot (`chain_width.width_at`), and
+    the channel record follows a chain the add turns stereo (`channel_width.follow_chain`); a Mono →
+    Stereo plug-in ahead of one of Logic's mono effects, or of another, is refused: Logic's slot menu
+    lists none there (`monochain-fuzzwah-slot4-13-0-logic`). ``keep_range`` leaves the key range and
+    the shown-slot count as they stand, for a slot emptied for this plug-in.
     """
     require_full_walk(data)
     if settings:
@@ -58,6 +63,7 @@ def add_plugin(data: bytes, owner: int, donor: bytes, *, at: int | None = None,
     key = _key_for(data, owner, donor, existing, at, first)
     position = key - first + 1
     width = channel_formats(data).get(owner)
+    at_slot = width_at(data, owner, key) if is_audio(data, owner) else None
     own = slot_format(donor)
     if is_instrument_plugin(donor[HEADER:]) and own in (MONO, STEREO):
         # as Logic's own load from the slot menu: the channel's input is the instrument's, and
@@ -73,23 +79,41 @@ def add_plugin(data: bytes, owner: int, donor: bytes, *, at: int | None = None,
     end = max([last] + [r.key for r in existing])
     refuse_past_fifteenth(data, {owner: end}, first)
     refuse_reaching_midi(data, {owner: end}, first, base)
-    grown = growth(data, {owner: end}, first, base)
+    grown = 0 if keep_range else growth(data, {owner: end}, first, base)
     if grown:
         data = grow_range(data, base, grown, first)
         base += grown
-    data = show_slots(data, min(needed_shown(data, {owner: last}, first), MOST_SHOWN))
-    if shown_slots(data) > MOST_SHOWN:
-        data = show_slots(data, MOST_SHOWN, lower=True)
+    if not keep_range:
+        data = show_slots(data, min(needed_shown(data, {owner: last}, first), MOST_SHOWN))
+        if shown_slots(data) > MOST_SHOWN:
+            data = show_slots(data, MOST_SHOWN, lower=True)
     report = {"key": key, "position": position, "moved": moved, "width": width, "grown": grown,
               "ids": "stamped" if id_offsets else "verbatim", "slots": len(existing) + 1,
-              "side_chain": side_chain.label if side_chain else None, "lanes_moved": 0}
+              "side_chain": side_chain.label if side_chain else None, "lanes_moved": 0, "channel_width": None}
     donor = with_side_chain(donor, side_chain)
     if not existing:
         entry = (donor, key, None, None, None, id_offsets, type_id, bypass, None)
-        return insert_slots(data, {owner: [entry]}, grow=False), report
+        out = insert_slots(data, {owner: [entry]}, grow=False, keep_shown=keep_range)
+        out, report["channel_width"] = follow_chain(data, out, owner)
+        return out, report
 
-    stamped = _stamp(donor, owner, key, None, None, f"{owner}:{key}", fmt=width,
-                     id_offsets=id_offsets, type_id=type_id, bypass=bypass, index_base=first)
+    try:
+        stamped = _stamp(donor, owner, key, None, None, f"{owner}:{key}", fmt=at_slot or width,
+                         id_offsets=id_offsets, type_id=type_id, bypass=bypass, index_base=first)
+    except ValueError as e:
+        if at_slot in (None, width):
+            raise
+        raise ValueError(f"slot {position} is ahead of the channel's Mono → Stereo plug-in, where the chain is "
+                         f"mono: {e}") from None
+    if widens(stamped) and owner in fed_mono(project_records(data)):
+        late = [str(r.key - first + 1) for r in existing if r.key >= key and mono_effect(r.raw)]
+        if late:
+            raise ValueError(f"a Mono → Stereo plug-in in slot {position} would have the mono effect(s) now in "
+                             f"slot(s) {', '.join(late)} after it; it goes after the channel's mono effects")
+        second = [r.key - first + 1 for r in existing if r.key >= key and widens(r.raw) and not kept_stereo(r.raw)]
+        if second:
+            raise ValueError(f"a Mono → Stereo plug-in in slot {position} would be ahead of the one now in slot "
+                             f"{second[0]}, which takes one channel")
     shifted = dict(moved)
     run = [raw for _k, raw in sorted([(shifted.get(r.key, r.key), _rekey(r.raw, shifted[r.key], first)
                                         if r.key in shifted else r.raw) for r in existing] + [(key, stamped)])]
@@ -108,6 +132,7 @@ def add_plugin(data: bytes, owner: int, donor: bytes, *, at: int | None = None,
     if moved:
         out, counts = move_lanes(out, owner, {k - first + 1: new - first + 1 for k, new in moved})
         report["lanes_moved"] = counts["moved"]
+    out, report["channel_width"] = follow_chain(data, out, owner)
     require_valid(out)
     return out, report
 

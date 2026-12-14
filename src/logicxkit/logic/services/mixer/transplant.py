@@ -17,11 +17,11 @@ from .chains import channel_references
 from ..stream.keyflags import sync_key_flags
 from ..stream.recbuild import rec
 from .insert import insert_slots, instance_offsets
-from .mixer import channel_formats, is_mixer_record
+from .mixer import STEREO_INPUT_AT, channel_formats, is_mixer_record
 from .slot_width import MONO, STEREO, slot_format
 from .slots import set_slot_bypass, slot_index_base
 from ..stream.stream import HEADER, ProjRecord, project_records, reassemble
-from .channel_width import STEREO_INPUT_AT, with_channel_io
+from .channel_width import with_channel_io
 from .plugin_names import own_name
 from .plugins import header_only, is_instrument_plugin, plugin_identity
 from .sidechain import carry

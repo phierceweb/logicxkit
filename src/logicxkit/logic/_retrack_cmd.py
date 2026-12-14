@@ -1,18 +1,21 @@
 """`retrack`: a project's channel-strip references repointed at their tracking versions, by a
-project-wide map or one channel at a time, on a copy."""
+project-wide map or one channel at a time, on a copy; with `--plan` in memory, nothing written."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+from ._edit import closing, needs_out, out_or_plan, planning
 from .services.arrange.project_copy import left_line
-from .services.arrange.retrack import missing_strips, retrack_bundle
+from .services.arrange.retrack import missing_strips, retrack_bundle, retrack_plan
 from .services.mixer.library import strip_library
 
 
 def cmd_retrack(args) -> int:
     """Repoint a project's channel-strip references at their tracking versions."""
+    if needs_out(args):
+        return 2
     if args.channel:
         return _retrack_channels(args)
     if not args.map:
@@ -26,8 +29,12 @@ def cmd_retrack(args) -> int:
         for g in gone:
             print(f"    {g}")
         return 1
-    r = retrack_bundle(Path(args.project), Path(args.out), mapping, category)
-    print(f"in  : {r['source']}\nout : {r['dest']}\n")
+    if planning(args):
+        r = retrack_plan(Path(args.project), mapping, category)
+        print(f"in  : {r['source']}\n")
+    else:
+        r = retrack_bundle(Path(args.project), Path(args.out), mapping, category)
+        print(f"in  : {r['source']}\nout : {r['dest']}\n")
     for name, rep in r["alternatives"]:
         print(f"  Alternatives/{name}: {rep['repointed']} reference(s) repointed")
     for name, word in r["left"].items():
@@ -36,14 +43,15 @@ def cmd_retrack(args) -> int:
         print(f"    {old:32s} -> {new}")
     if r["untouched"]:
         print("\n  left as-is (no mapping): " + ", ".join(r["untouched"]))
-    print("\nFile length unchanged — verify with: bin/run logic project <out project>")
+    closing(args, wrote="File length unchanged — verify with: bin/run logic project <out project>")
     return 0
 
 
 def _retrack_channels(args) -> int:
     """`--channel 'Audio 5=Rack 1.cst'`: each named channel's reference repointed on its own,
     so channels that share a name can part ways. The strips must be in the library."""
-    from ._edit import CommandError, edit_copy
+    from ._edit import CommandError, edit_copy, plan_step
+    from .services.arrange.project_copy import find_project
     from .services.mixer.binding import channels
     from .services.arrange.retrack import retrack_channels
     wanted = {}
@@ -69,6 +77,10 @@ def _retrack_channels(args) -> int:
         return out
 
     try:
+        if planning(args):
+            plan_step(find_project(Path(args.project)), step)
+            closing(args)
+            return 0
         dest = edit_copy(Path(args.project), Path(args.out), step)
     except CommandError as e:
         print(f"  {e}")
@@ -80,7 +92,7 @@ def _retrack_channels(args) -> int:
 def register(sub) -> None:
     rt = sub.add_parser("retrack", help="repoint a project's strip references (writes a copy)")
     rt.add_argument("project", help="a .logicx, or a folder containing one")
-    rt.add_argument("--out", required=True, help="output directory")
+    out_or_plan(rt)
     rt.add_argument("--map", help="JSON mapping config (name -> name, project-wide)")
     rt.add_argument("--channel", action="append", metavar="LABEL=NAME.cst",
                     help="repoint one channel's reference (repeatable); the folder stays")

@@ -227,15 +227,50 @@ mono plugin on a stereo path.
 Rebase the variant id rather than incrementing it: `new = old - old_cfg + new_cfg`. The config index
 is **not** always the channel count — Gain's stereo index is 3, as are SilverVerb's, EnVerb's, Delay
 Designer's, ChromaVerb's, Stereo Delay's, Sample Delay's, AutoFilter's and the Modulation group's;
-Space Designer's is 9 and Quantec Room Simulator's 10. Fuzz-Wah, Spectral Gate and Rotor Cabinet
-have one build: on a mono channel Logic inserts them Mono → Stereo and writes the stereo record
-(counts 2, index 2), so `set_slot_format` leaves a `PLUGIN_CFG` entry with equal indices alone. The
-channel record's width byte is then the chain's output: Logic's re-save of a mono strip given a
-Fuzz-Wah wrote it stereo, the mono builds before it unchanged (`addplugin-fuzzwah-mono-*`), so a
-channel carrying a one-build plug-in is not width-judged. EVOC 20 Filterbank's mono record counts
-read 2, 1, 2 (`+84`, `+118`, `+119`). Leave `+82`/`+83` (bus counts) alone, and only follow `+157`
-to `+156` when the two already agreed, or you destroy a legitimately mono side chain on a stereo
-compressor.
+Space Designer's is 9 and Quantec Room Simulator's 10. The
+three counts are the plug-in's output, input and output: 1, 1, 1 mono, 2, 2, 2 stereo, 2, 1, 2 for a
+Mono → Stereo build, and 1, 0, 1 or
+2, 0, 2 for an instrument (`instrument-es-m-logic`, `instrument-es2-logic`). Rotor Cabinet and EVOC 20
+Filterbank have no mono build: on a mono chain Logic 13.0's slot menu offers them Mono → Stereo only,
+and only in the chain's last slot, and the record counts 2, 1, 2 under the mono config index, the
+mono variant id and a mono main bus (Rotor Cabinet 1, 1122, `+156` 1 in
+`monochain-rotor-last-13-0-logic`; EVOC 20 Filterbank 1, 1075, 1 in `stockfx-dist-mono`), which
+`set_slot_format` writes for a mono chain. Fuzz-Wah and Spectral Gate are offered Mono only there,
+in the last slot and in an empty slot ahead of mono effects, and are two-build plug-ins like the
+rest: index 1, counts 1, 1, 1, variants 406 and 616 (`monochain-fuzzwah-last-13-0-logic`,
+`monochain-fuzzwah-slot4-13-0-logic`, `monochain-spectralgate-last-13-0-logic`). Logic 13.0.1 re-saved
+each of the four as `add-plugin` writes it in the last slot of that chain with every record outside the
+per-save ones unchanged, slot and channel records included (`monochain-fuzzwah-mono-ours-resave-13-0-1-logic`,
+`monochain-spectralgate-mono-*`, `monochain-rotor-turn-*`, `monochain-evoc-turn-*`, 2026-12-14;
+`tests/goldens/test_chain_builds_resaved.py`). Leave `+82`/`+83` (bus
+counts) alone, and only follow `+157` to `+156` when the two already agreed, or you destroy a
+legitimately mono side chain on a stereo compressor.
+
+**A mono audio channel turns stereo at its first Mono → Stereo plug-in.** The channel record's
+width is its chain's output. Every audio channel of Logic's saves that is fed mono (`+86` 0) and
+holds one of Logic's plug-ins counting 2, 1, 2 reads stereo (`+78` 215,
+`+123` 2), and Logic's own effects ahead of the first such slot are mono
+(`stockfx-dist-mono`, `monochain-rotor-last-13-0-logic`, `proc3-other-track-ours-resave-13-0-logic`;
+`tests/goldens/test_chain_turn.py`). Logic also keeps a stereo record (2, 2, 2) of Fuzz-Wah or Rotor
+Cabinet after a mono chain, a chain its menu does not make, and reads that channel stereo: Logic
+12.3.1's re-save of a stereo Fuzz-Wah this tool had added after
+a mono chain, the channel left mono, changed two bytes of the channel record: `+78` 211 → 215 and
+`+123` 1 → 2 (`addplugin-fuzzwah-mono-mine` → `addplugin-fuzzwah-mono-logic`, 2026-09-23), and Logic
+13.0 re-saved a stereo Rotor Cabinet in that place as written
+(`monochain-fuzzwah-to-rotor-ours-resave-13-0-logic`, 2026-12-13); a stereo Spectral Gate there is
+read the same way, unmeasured. So
+`chain_width.width_at` gives one of Logic's effects the mono build at or ahead of that slot,
+`validate` faults no mono effect there, and `channel_width.follow_chain` writes those two bytes
+when an add brings the channel's first such plug-in, and turns them back when the last one is
+taken out and only Logic's mono effects are left: Logic 13.0's own removal of the kept Fuzz-Wah,
+and a Limiter chosen in its slot, left the channel 211, 0, 1 (`monochain-fuzzwah-removed-13-0-logic`,
+`monochain-fuzzwah-to-limiter-13-0-logic`, 2026-12-13). A Mono → Stereo plug-in
+ahead of one of Logic's mono effects is refused: Logic's menu lists none there
+(`monochain-fuzzwah-slot4-13-0-logic`). A third-party
+record's counts are not read (Logic's saves carry some that disagree with the chain they sit in):
+a third-party donor goes by the channel's width, an effect put past a third-party plug-in is mono
+only where one of Logic's mono effects after that plug-in and ahead of the turn says the chain is,
+and a channel a third-party plug-in is left on keeps its width through a removal.
 
 `logic width PROJECT` prints every channel's width; `--out DIR --stereo 'Aux 13' --mono 'Aux 1'`
 writes a copy through `widen_channels`, which moves the channel's three width bytes and
@@ -359,6 +394,23 @@ written and its ratios and top crossover on its knobs' positions (4.0 shown as 3
 3900 — where the writer now puts them itself, `slider.snap`); that re-save carried back into a
 Pro-MB read as written, its crossovers from 30 Hz.
 
+**A plug-in into its successor** (`services/translate/successor.py`, `data/translate/successor-*.json`).
+The vocabulary carries twelve of Pro-C 2's 46 parameters, so Pro-C 2 into Pro-C 3 goes by a map of its
+own: Pro-C 2's id/value pairs become all 100 of Pro-C 3's values, 31 of them the same-named parameter
+at another id (Ratio is id 2 in Pro-C 2 and id 4 in Pro-C 3, where id 2 is Auto Threshold), the eight
+styles by name (Clean 0→0, Classic 1→8, Opto 2→9, Vocal 3→10, Mastering 4→11, Bus 5→12, Punch 6→3,
+Pumping 7→13). The map's `evidence` names the
+measurement behind each: one signal rendered through both plug-ins in the AU host, the difference read
+against Pro-C 2's output. Logic addresses a third-party lane by parameter id, so a lane left on its
+number after the swap would drive another parameter; the lanes move by the same table, an indexed
+parameter's points re-read onto the index of the same name. In Logic 13.0's re-saves of ten such
+writes each Pro-C 3 state is byte for byte the write and every lane is where the table put it
+(`proc3-swap-*-ours-resave-13-0-logic`, 2026-12-05). Two things Logic does around a lane show there:
+it adds one 52-byte `vEuA` record per lane it finds, keyed by the lane's parameter index
+(`proc3-swap-lanes-table-ours-resave-13-0-logic`: keys 0, 22, 34, 44, 94, 95), and
+it drops the ones whose lanes are gone (`proc3-from-compressor-ours-resave-13-0-logic`: keys 0 and 13
+out, 1 and 9 in). The writers leave those records as the input had them.
+
 ### Per-instance ids — measure, never assume
 
 Two instances of the same plugin differ in a few trailer bytes carrying a per-instance id.
@@ -398,14 +450,13 @@ save**: its re-save of a fan-out that shortened every chain moved the references
 chain change (`songb-drums-to-midi-logic`). That re-layout drops what lands past the channel
 records' flag words: a write that grew a project by three keys instead of its six came
 back with every channel's second archive gone (2026-09-21). The two kinds of project keep two different
-distances, split by whether a channel holds a record at the reference's key (`slots.carries_reference`): with a
-saved strip or a loaded patch there, Logic's re-saves of chains written over one such project hold the reference at
-that project's own distance from the highest slot key, an instrument counted, four keys
-(`strip-reference-chains-resave-logic`, `chains-ours-resave-13-0-logic`); with none, every public Logic save at the
-count keeps one key between the last slot shown and the reference, an instrument not counted, or puts the reference
-one past its last MIDI effect where that is higher. So `key_range.growth` works from the input's distance of whichever
-kind, and `grow_range` moves every channel satellite from reference −2 up by what it returns (a plug-in slot there
-stays) — in every
+places, split by whether a channel holds a record at the reference's key (`slots.carries_reference`): with a
+saved strip or a loaded patch there, Logic's saves hold the lowest record of the reference's block two keys past the
+last slot shown (`strip-reference-chains-resave-logic`, `chains-ours-resave-13-0-logic`; more below); with none,
+every public Logic save at the count keeps one key between the last slot shown and the reference, an instrument not
+counted, or puts the reference one past its last MIDI effect where that is higher. So `key_range.growth` moves the
+range as many keys as the slots shown rise in either kind, and `grow_range` moves every channel satellite from
+reference −2 up by what it returns (a plug-in slot there stays) — in every
 `insert_slots` caller, `add-plugin`, `chains` and `transplant` alike, since Logic's re-save of a three-slot chain
 written under a reference two keys up moved the reference and every channel's archives one key and grew the
 channel records' flag words (`strip-reference-chains-resave-logic`, 2026-11-04) — and `property_key_base`
@@ -419,7 +470,17 @@ an archive and no record at that key fit it (2026-10-03). The saves that do not 
 which Logic re-lays on its next save (an archive written at 13 came back at 8,
 `addtrack-inst-stereo-*`), and projects with a reference at the base, a strip's or a loaded
 patch's (192 bytes: `patch-built-loaded-logic`, the Session Player saves, a project made from
-a MIDI file), which keep one key more (every public Logic save that carries one).
+a MIDI file), which keep one key more (every public Logic save that carries one). Read across
+those saves, a reference's place follows the slots shown and not the highest slot key: where the
+mixer shows what the chains need and no channel holds a MIDI effect, the lowest record of the
+reference's block — a record under it, or the reference — sits two keys past the last slot shown,
+also where an `Inst` channel's chain is the highest, its instrument counted, which leaves three keys
+from the highest slot key where the others leave four (`midi-import-resave-logic`,
+`midi-nested-import-logic`; `tests/goldens/test_reference_place.py`). `key_range.growth` moves the
+block as far as the slots shown rise, so a chain grown on any channel of those saves leaves it there
+(the same test). With a MIDI effect as well it keeps the input's distance from the highest slot key,
+an instrument counted: one save carries both (`drummer-20-acoustic-13-0-logic`), and no rule is read
+from one.
 
 **The range comes down with the longest chain.** Logic's save of a removal lowers what its save
 of an insert raises. `addplugin-remove-mine` was written with the range where the removal found
@@ -984,7 +1045,8 @@ saves they name what Logic 12.4 bound by UUID when it converted each, every in-u
 **Logic 13.0 writes 2514** (eleven twins `*-13-0-logic`: Logic 13.0 (7801)'s re-saves, with no change, of
 12.3.1 saves of the blank, a summing and a folder stack, the native inserts, two sends, a volume fade, an
 instrument track, a MIDI split, a group, a tempo point and markers, 2026-11-06; `test_logic_13_0_twins.py`
-lists every byte 13.0 moves and fails on any other). What 13.0 changes:
+lists every byte 13.0 moves and fails on any other). Logic 13.0.1 (7801.111.1) writes 2514 as well
+(`monochain-rotor-turn-ours-resave-13-0-1-logic`, 2026-12-14). What 13.0 changes:
 
 - the song record (`gnoS`): 2514 at `+4` and `+1906` (12.3.1 wrote 2513 at both, and at `+704` and `+2497`,
   which 13.0 leaves at 2513); a byte at `+2457` 0 → 8;
@@ -1075,8 +1137,8 @@ Regions under 13.0 (2026-11-12, `regions-d05`..`d20`, `test_logic_13_0_regions.p
 The one-write commands under 13.0 (2026-11-12, `<family>-ours-13-0` and `<family>-ours-resave-13-0-logic`,
 `test_logic_13_0_writers.py`): twenty-six writes on the public 13.0 twins, the gate opened for the run, each re-saved by
 Logic 13.0 with no change; every pair reads the same through its command's reader. The song record (`gnoS`) is left out of every record comparison and compared on its own (`test_logic_13_0_song_record.py`,
-the ninety `<family>-ours-13-0` pairs). Six re-saves change its length (`arrangement` +320, `songs` +480, `markers` and
-`arrangement --fill` +40, `split-sections` and `strip-silence` −40). In the other eighty-four every difference is one of
+the 101 `<family>-ours-13-0` pairs). Six re-saves change its length (`arrangement` +320, `songs` +480, `markers` and
+`arrangement --fill` +40, `split-sections` and `strip-silence` −40). In the other ninety-five every difference is one of
 three things:
 
 - **a registry entry's value** — the UUID of a 24-byte entry or the time fields of a 16-byte one, the entry's type and id
@@ -1393,6 +1455,19 @@ Logic files events by tick, and at one tick program change, controller, notes, p
 A MIDI split (Logic's, A10) adds the piece's triple right after the parent's with the next free
 slot and id, the parent's length cut to the split and the piece's to the rest.
 
+Logic 13.0 files one key signature event in each Drummer region it generates
+(`drummer-20-acoustic-13-0-logic`, twenty acoustic drummers on a blank project, Logic 13.0, 2026-11-30;
+twenty of twenty): type `0x32` with the Signature track's own bytes for C major — head `+12` 7, one
+all-zero `0x88` line — at tick 38400, filed before the notes at that tick, or third after two notes a
+few ticks earlier (Punk Rock, Garage Rock). No other region sequence in the public corpus holds one.
+`midi.read_midi` reads such a region, leaves the event out of its events and marks the region
+(`key_event`); a sequence with two, or with any other event that is not MIDI, is not read.
+Held against Logic's own MIDI export of the project (all tracks, 480 a quarter, starting one 4/4 bar
+before bar 1): every region has the export's notes in number, pitch and velocity, and each onset is
+the project tick halved and rounded up, or one below that — 125 of the 2,582 notes, with no byte of
+the note event telling them apart; the rule is not read. No edit of such a region has been re-saved
+by Logic, and the writers refuse one (`midi.require_no_key_event`).
+
 ### `.patch` bundles (`logic patch`)
 
 A Library patch is a folder: `nodes.plistZ` names the nodes, and each node folder holds
@@ -1598,8 +1673,11 @@ length, the document at `+36`. Its top-level scalars are the editor: `rComp` Com
 `dynamics`, `ghostNotes`, `pushPull`, the enable flags, `CharacterIdentifier` the drummer,
 `Preset.Name` the preset, `PresetDirty` once anything moved. `GeneratorMemento` is the
 generator's bookkeeping; the performance is the notes in the region's own sequence, whose
-`qeSM` names it "Drummer - …". One region measured; records pair with drummer sequences in
-file order.
+`qeSM` names it "Drummer - …". Records pair with drummer sequences in file order: one region on
+those saves, and twenty on `drummer-20-acoustic-13-0-logic` (Logic 13.0), where eighteen records'
+`CharacterIdentifier` is `Acoustic ` and the region's name, one more is that with a space after it
+(`Acoustic Drummer - Modern Motown `), and the twentieth, `Acoustic Drummer - Britpop`, sits with
+the region Logic names Psychedelic Rock.
 
 ### Plug-in identity (`logic plugins`)
 

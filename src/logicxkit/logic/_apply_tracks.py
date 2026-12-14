@@ -1,13 +1,12 @@
 """Track-level apply commands: reorder · colour · rename · hide · add-track · stack-create.
-Each writes a copy and never the input; each is one step an orchestrator can chain."""
+Each writes a copy and never the input, or with `--plan` runs in memory and writes nothing; each
+is one step an orchestrator can chain."""
 
 from __future__ import annotations
 
-from pathlib import Path
+from ._edit import CommandError, bump_track_count, closing, object_by_name, out_or_plan, run_step
 
-from ._edit import CommandError, bump_track_count, edit_copy, object_by_name
-
-UNVERIFIED = "\nUnverified until opened in Logic."
+UNVERIFIED = "Unverified until opened in Logic."
 
 
 def cmd_reorder(args) -> int:
@@ -125,41 +124,37 @@ def reused_aux(report: dict, tail: str = "") -> str:
 
 
 def _run(args, step, note: str = "") -> int:
-    try:
-        edit_copy(Path(args.project), Path(args.out), step)
-    except CommandError as e:
-        print(f"  {e}")
-        return 1
-    if note:
-        print(note)
-    return 0
+    code = run_step(args, step)
+    if code == 0:
+        closing(args, wrote=note)
+    return code
 
 
 def register(sub) -> None:
     ro = sub.add_parser("reorder", help="move a track before/after another (writes a copy)")
     ro.add_argument("project")
-    ro.add_argument("--out", required=True)
+    out_or_plan(ro)
     ro.add_argument("--move", action="append", required=True, metavar="TRACK:before|after:OTHER")
     ro.set_defaults(func=cmd_reorder)
     co = sub.add_parser("colour", help="set track colours by palette index (writes a copy)")
     co.add_argument("project")
-    co.add_argument("--out", required=True)
+    out_or_plan(co)
     co.add_argument("--track", action="append", required=True, metavar="NAME=INDEX")
     co.set_defaults(func=cmd_colour)
     rn = sub.add_parser("rename", help="rename tracks (writes a copy)")
     rn.add_argument("project")
-    rn.add_argument("--out", required=True)
+    out_or_plan(rn)
     rn.add_argument("--track", action="append", required=True, metavar="OLD=NEW")
     rn.set_defaults(func=cmd_rename)
     hd = sub.add_parser("hide", help="hide tracks in the arrange window (writes a copy)")
     hd.add_argument("project")
-    hd.add_argument("--out", required=True)
+    out_or_plan(hd)
     hd.add_argument("--track", action="append", required=True, metavar="NAME")
     hd.add_argument("--show", action="store_true", help="unhide instead")
     hd.set_defaults(func=cmd_hide)
     at = sub.add_parser("add-track", help="add a track after another (writes a copy)")
     at.add_argument("project")
-    at.add_argument("--out", required=True)
+    out_or_plan(at)
     at.add_argument("--name", required=True)
     at.add_argument("--after", required=True, metavar="TRACK", help="an existing track")
     at.add_argument("--input", type=int, default=1, metavar="N", help="Input N (default 1)")
@@ -169,7 +164,7 @@ def register(sub) -> None:
     at.set_defaults(func=cmd_add_track)
     sc = sub.add_parser("stack-create", help="make a folder or summing stack from tracks (writes a copy)")
     sc.add_argument("project")
-    sc.add_argument("--out", required=True)
+    out_or_plan(sc)
     sc.add_argument("--name", required=True, help="the stack's name")
     sc.add_argument("--track", action="append", required=True, metavar="NAME",
                     help="a track to put inside (repeatable): all at the top level, or all direct "

@@ -38,6 +38,9 @@ you started from is never touched. Open the copy in Logic to use it.
 - **The command line.** Every change is a command, such as
   `logicxkit logic rename Song.logicx --track "Audio 1=Rhythm Gtr" --out edited/`. An AI coding
   agent such as Claude Code can run them for you from a plain description of the change.
+- **A dry run first.** Most commands that change tracks, routing or plug-ins take `--plan` in place
+  of `--out`: the whole change is worked out and reported, a refusal included, and nothing is
+  written. [commands.md](commands.md) lists them.
 - **Third-party plug-ins come from a project that already has them.** To put a third-party
   plug-in on a channel, logicxkit copies it from a project where it is loaded: run
   `logicxkit logic donors` on such a project once. Logic's own effects come with logicxkit; its
@@ -55,7 +58,7 @@ These only read. Point them at any project.
 - **Plug-ins.** Every plug-in in the project — Logic's own instruments, MIDI effects and
   Pedalboard's pedals by name too — and which third-party ones are not installed on this Mac (`plugins`). A compressor's, gate's, EQ's or multiband's settings in plain units —
   threshold, ratio, EQ bands (`settings`) — for Logic's Compressor, Noise Gate, Channel EQ, Linear
-  Phase EQ and Multipressor, FabFilter Pro-C 2, Pro-Q 4 and Pro-MB, sonible smart:comp 2 and smart:gate, and
+  Phase EQ and Multipressor, FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB, sonible smart:comp 2 and smart:gate, and
   iZotope Neutron 5.
 - **Inside third-party plug-ins.** The settings a third-party plug-in stores, which Logic shows
   only as a preset name (`logicxkit au strip` for a project or a `.cst`, `au preset` for a preset
@@ -63,7 +66,8 @@ These only read. Point them at any project.
 - **The mixer and the timeline.** Fader, pan, mute and solo (`levels`); track stacks (`stacks`);
   regions (`regions`); markers (`markers`); arrangement sections (`arrangement`); tempo
   (`tempo`); time signature and key (`signature`); groups (`group`); automation (`automation`);
-  MIDI notes (`midi`); Session Player settings (`sessionplayer`).
+  MIDI notes, those of Logic 13's Drummer regions included (`midi`); Session Player settings
+  (`sessionplayer`).
 - **The screenshot Logic saves in every project.** Save it as a picture (`image`), or read the
   text in it (`ocr`).
 - **Channel strip files and patches.** The EQ and compressor settings in a `.cst` (`decode`); a
@@ -114,10 +118,11 @@ routed into the other, is still written, with a warning that names the loop.
   when you load the instrument yourself. MIDI effects are listed but not added.
 - Change the settings of a plug-in already on a channel by name — threshold, ratio, an EQ band
   (`settings --set`) — on Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ and Multipressor
-  and on FabFilter Pro-C 2, Pro-Q 4 and Pro-MB.
+  and on FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB.
 - Swap one plug-in for another everywhere in a project, carrying the settings across when both
   do the same job, such as a FabFilter Pro-C 2 into Logic's Compressor (`swap-plugin`). A setting
-  with no equivalent is named in the report.
+  with no equivalent is named in the report. A Pro-C 2 becomes a Pro-C 3 with its
+  whole state carried across.
 - Make a low-latency copy for recording: third-party plug-ins become Logic's own with their
   settings carried, the ones with no Logic equivalent come out, and plug-ins with lookahead are
   bypassed (`tracking-chains`).
@@ -159,7 +164,8 @@ Smaller pieces copy from one project to another on their own:
 - **MIDI.** Add regions and notes; transpose, change velocity, quantize, move, copy and delete;
   run Logic's Transform window operations, such as humanize, swing, legato and fixed velocity;
   export the song's MIDI as a `.mid` file; convert drum parts between the General MIDI, Addictive
-  Drums 2 and Drum Kit Designer note layouts (`midi`).
+  Drums 2 and Drum Kit Designer note layouts (`midi`). A Drummer region Logic 13 generated can be
+  listed and exported, not edited.
 - **Quantize a multitrack drum recording**, every drum track moved together the way Logic's
   quantize-locked drum group with Flex Time does it (`quantize-drums`). It finds the hits itself,
   so the result is close to Logic's, not identical. `--bars` quantizes only part of the song.

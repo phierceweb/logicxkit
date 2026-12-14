@@ -20,6 +20,13 @@ offset:
 
 ``c`` is the channel less one; `+15` bit 7 marks the selected event. Logic files them by
 tick, and at one tick program change, controller, notes low to high, then pitch bend.
+
+Logic 13.0 files one key signature event in each Drummer region it generates
+(`drummer-20-acoustic-13-0-logic`, twenty of twenty): the Signature track's own bytes for C
+major (`signature.KEY_TYPE`, head `+12` 7, one all-zero 0x88 line) at tick 38400, before the
+notes at that tick or after two notes a few ticks earlier. The region's notes are Logic's own
+MIDI export's in number, pitch and velocity; at the export's 480 a quarter each onset is this
+tick halved and rounded up, or one below that for 125 of the 2,582, by a rule not read.
 """
 
 from __future__ import annotations
@@ -28,6 +35,7 @@ import struct
 from dataclasses import dataclass, field
 
 from ..song.events import BAR_ONE, PPQ, Event, events
+from ..song.signature import KEY_TYPE
 from ..stream.stream import HEADER, project_records
 from ..regions.regions import ENTRY, placements, song_container
 from ..stream.sequence import sequences, triple_by_slot
@@ -98,6 +106,7 @@ class MidiRegion:
     offset: int = field(default=0, compare=False)              # ticks into its sequence the region plays from
     length: int = field(default=0, compare=False)              # ticks; events outside [start, start + length) do not play
     colour: int = field(default=0, compare=False)              # a palette index, the ninth byte past the sequence's padded name
+    key_event: bool = field(default=False, compare=False)      # its sequence holds a key signature event, left out of `events`
 
     @property
     def played(self) -> list[MidiEvent]:
@@ -107,6 +116,14 @@ class MidiRegion:
     @property
     def start_bar(self) -> float:
         return (self.start - BAR_ONE) / (PPQ * 4) + 1
+
+
+def require_no_key_event(region: MidiRegion) -> None:
+    """No writer here carries a region's key signature event, and no edit of such a region is
+    confirmed in Logic."""
+    if region.key_event:
+        raise ValueError(f"region {region.name!r} on {region.track!r} holds a key signature event, as Logic 13's "
+                         "Drummer regions do; editing it is not supported")
 
 
 def _is_midi(e: Event) -> bool:
@@ -152,7 +169,8 @@ def entry_flags(entry: bytes) -> int:
 
 def read_midi(data: bytes, track_count: int | None = None) -> list[MidiRegion]:
     """Every region whose sequence holds only MIDI events (an empty region counts), in the
-    song container's order."""
+    song container's order. One key signature event beside them is left out of the region's
+    events and sets its ``key_event``; a sequence holding two is not read."""
     records = project_records(data)
     run = arrange_run(records, track_count)
     song = song_container(records, run)
@@ -169,13 +187,15 @@ def read_midi(data: bytes, track_count: int | None = None) -> list[MidiRegion]:
         t = triple_by_slot(seqs, struct.unpack_from("<I", entry, ENTRY_SLOT_AT)[0])
         if t is None:
             continue
-        evs = events(records[t.end].raw[HEADER:])
-        if not all(_is_midi(e) for e in evs):
+        every = events(records[t.end].raw[HEADER:])
+        evs = [e for e in every if e.type != KEY_TYPE]
+        if len(every) - len(evs) > 1 or not all(_is_midi(e) for e in evs):
             continue
         start = struct.unpack_from("<I", entry, ENTRY_TICK_AT)[0] - REGION_BAR_ONE + BAR_ONE
         flags, offset = entry_flags(entry), sequence_offset(records[t.start].raw)
         out.append(MidiRegion(names.get(oid, f"object {oid}"), row, _name(records[t.start].raw), start,
                               bool(flags & LOOP_BIT), [_event(e, start - offset) for e in evs], t.slot, bool(flags & MUTE_BIT),
                               off, oid, offset, region_length(records[t.start].raw),
-                              records[t.start].raw[name_end(records[t.start].raw) + COLOUR_AFTER_NAME]))
+                              records[t.start].raw[name_end(records[t.start].raw) + COLOUR_AFTER_NAME],
+                              len(every) > len(evs)))
     return out

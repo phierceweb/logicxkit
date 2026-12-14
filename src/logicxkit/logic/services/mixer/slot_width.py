@@ -67,7 +67,7 @@ PLUGIN_CFG = {
     165: {MONO: 1, STEREO: 2},   # Overdrive (same)
     191: {MONO: 1, STEREO: 2},   # Clip Distortion (same)
     196: {MONO: 1, STEREO: 2},   # Phase Distortion (same)
-    221: {MONO: 1, STEREO: 2},   # EVOC 20 Filterbank (same; its mono counts read 2, 1, 2)
+    221: {MONO: 1, STEREO: 2},   # EVOC 20 Filterbank (same; `MONO_TO_STEREO`)
     228: {MONO: 1, STEREO: 2},   # Distortion II (same)
     159: {MONO: 1, STEREO: 2},   # Pitch Shifter (stockfx-amp-mono/-defaults)
     187: {MONO: 1, STEREO: 2},   # SubBass (same)
@@ -90,14 +90,17 @@ PLUGIN_CFG = {
     315: {MONO: 1, STEREO: 2},   # Loudness Meter (same)
     285: {MONO: 1, STEREO: 2},   # Vintage Graphic EQ (stockfx-eq-mono/-defaults)
     (273, 1623): {MONO: 1, STEREO: 3},   # Pedalboard; its Tru-Tape Delay (variant 2050) is measured stereo only
-    # One build: Logic puts these on a mono channel as Mono -> Stereo, the record as on a stereo
-    # one (counts 2, index 2), so `set_slot_format` leaves them alone and `validate` lets them be.
-    155: {MONO: 2, STEREO: 2},   # Fuzz-Wah (same)
-    168: {MONO: 2, STEREO: 2},   # Spectral Gate (same)
-    230: {MONO: 2, STEREO: 2},   # Rotor Cabinet (same)
+    155: {MONO: 1, STEREO: 2},   # Fuzz-Wah (monochain-fuzzwah-last-13-0-logic, stockfx-dist-defaults)
+    168: {MONO: 1, STEREO: 2},   # Spectral Gate (monochain-spectralgate-last-13-0-logic, stockfx-dist-defaults)
+    230: {MONO: 1, STEREO: 2},   # Rotor Cabinet (monochain-rotor-last-13-0-logic, same; `MONO_TO_STEREO`)
     # Measured at one width only, so refused at the other: Direction Mixer (182), Stereo Spread
     # (198), Correlation Meter (241) and Binaural Post-Processing (269) stereo, Tru-Tape Delay stereo
 }
+
+# No mono build: on a mono chain Logic's slot menu offers these Mono -> Stereo only, the record counting
+# 2, 1, 2 with the mono config index and a mono main bus (`stockfx-dist-mono` slot 12,
+# `monochain-rotor-last-13-0-logic`).
+MONO_TO_STEREO = {221, 230}   # EVOC 20 Filterbank, Rotor Cabinet
 
 
 def plugin_cfg(raw: bytes, type_id: int | None = None) -> dict | None:
@@ -107,12 +110,6 @@ def plugin_cfg(raw: bytes, type_id: int | None = None) -> dict | None:
         blocks = find_blocks(raw[HEADER:])
         type_id = blocks[0][1] if blocks else None
     return PLUGIN_CFG.get((type_id, plugin_variant(raw[HEADER:]))) or PLUGIN_CFG.get(type_id)
-
-
-def one_build(raw: bytes) -> bool:
-    """A plug-in Logic writes as its stereo record on either channel."""
-    cfg = plugin_cfg(raw)
-    return cfg is not None and cfg[MONO] == cfg[STEREO]
 
 
 def slot_format(raw: bytes) -> int | None:
@@ -135,7 +132,8 @@ def plugin_variant(payload: bytes) -> int | None:
 def set_slot_format(raw: bytes, fmt: int, type_id: int | None = None) -> bytes:
     """Rewrite a slot's width — channel counts, config index and plugin-variant id together.
 
-    ``type_id`` is read from the record's own parameter chunk when not supplied.
+    ``fmt`` is the width of the chain the slot takes: a plug-in of `MONO_TO_STEREO` given a mono
+    chain counts 2, 1, 2. ``type_id`` is read from the record's own parameter chunk when not supplied.
     """
     if slot_format(raw) == fmt:
         return raw          # already the right width — no mapping needed to change nothing
@@ -147,16 +145,15 @@ def set_slot_format(raw: bytes, fmt: int, type_id: int | None = None) -> bytes:
         raise ValueError(f"plug-in type {type_id} has no measured width config for a {'stereo' if fmt == STEREO else 'mono'} "
                          "channel; it goes onto a channel of the width it was saved at (a guessed index is "
                          "wrong for e.g. Gain, whose stereo index is 3)")
-    if cfg_map[MONO] == cfg_map[STEREO]:
-        return raw          # one build for either channel: Logic writes the same record on both
     buf = bytearray(raw)
     old_cfg = buf[HEADER + SLOT_CFG_AT]
     new_cfg = cfg_map[fmt]
 
-    for off in SLOT_COUNT_AT:
+    counts = (STEREO, MONO, STEREO) if fmt == MONO and type_id in MONO_TO_STEREO else (fmt,) * 3
+    for off, count in zip(SLOT_COUNT_AT, counts, strict=True):
         at = HEADER + off
         if at < len(buf) and buf[at] in (MONO, STEREO):
-            buf[at] = fmt
+            buf[at] = count
     buf[HEADER + SLOT_CFG_AT] = new_cfg
 
     at = HEADER + SLOT_VARIANT_AT

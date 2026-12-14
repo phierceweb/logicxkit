@@ -57,6 +57,16 @@ next section before using one.
 **Every project-mutating command requires `--out` and works on a copy. The input is never
 modified.** There is no in-place mode and none will be added.
 
+With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`,
+`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create` and
+`migrate` run the same edit in memory over every alternative the write would edit and write nothing;
+`--out` is not needed with it. Each line the write prints about a change is printed, a refusal of the
+change is made in the same words, and a plan that was not refused ends `Planned only: nothing was
+written.` `strip-save --plan` builds the strip in memory and says what it would write and how large.
+`migrate --plan` takes neither `--save-map` nor `--verify`. With neither `--out` nor `--plan` these
+commands say so and exit 2. `swap-plugin` and `tracking-chains` take `--plan` too; `chains --plan` and
+`apply-template --plan` are described with those commands.
+
 **Every writer takes a project in file format 2513** — the u16 at +4 of `ProjectData`, which
 Logic 12.3.1 and 12.4 write. Logic moves record layouts between builds, so a field written where
 another build keeps something else is damage no later check sees. A command takes another format
@@ -134,8 +144,13 @@ fifteen at most), and on every channel the reference and
 the archives come down by as many keys as it shows fewer slots — by none when that count is unchanged — as they do
 after `clear-slots`. The mixer shows what it showed, and the range stays where it is, when a channel carries a MIDI
 effect, when the mixer did not show that count before the removal, or when a record on its way down would land on
-a key its channel already uses or under the first slot's key. And `replace-plugin --at N --plugin NAME` puts
-another plug-in in its place. All
+a key its channel already uses or under the first slot's key. And `replace-plugin --at N --plugin NAME` puts another
+plug-in in its place, and every other plug-in on the channel stays in the slot it was in. On a mono audio channel that
+holds only mono effects of Logic's own, a Rotor Cabinet or EVOC 20 Filterbank (Logic inserts these Mono → Stereo)
+that `add-plugin` puts after them leaves it reading stereo; ahead of one of them it is refused. While that plug-in is
+the last on the channel and every plug-in ahead of it is a mono effect of Logic's own, `remove-plugin` taking it out,
+or `replace-plugin` putting an effect of Logic's own with a mono build in its place, leaves the channel reading mono
+again; the other of the two in its place leaves it reading stereo. All
 three take `--channel LABEL` or `--stack NAME` (every member of a folder stack), and keep the
 channel's Smart Control mappings and automation lanes on the plug-ins they were made for, dropping a
 removed slot's. An instrument channel's slot 1 is its instrument: an effect is refused there, an
@@ -181,9 +196,19 @@ into every replacement. A `--from` no slot holds, one naming the `--to` plug-in,
 code several plug-ins share (`InWr`, the Studio instruments'; `147`, Tape Delay's and Echo's) is
 refused before a copy is made.
 
+From a plug-in to its successor the swap carries the whole state, not the vocabulary's items:
+`swap-plugin --from "Pro-C 2" --to "Pro-C 3"`, and `replace-plugin --plugin "Pro-C 3" --translate`
+on a Pro-C 2 slot, write Pro-C 3's whole state from the Pro-C 2's.
+With Pro-C 2's Expert Mode off, its side-chain settings are not carried and Pro-C 3's side chain stays
+at its defaults.
+A Pro-C 2 with lookahead on gets Maximum Lookahead 20 ms in Pro-C 3, and one with it off gets Off.
+A lane on a setting that does not cross is dropped, with a line naming it.
+The report names what Pro-C 3 cannot follow: with Expert Mode on, a mid band on Auto while both cuts are on
+and Audition Side Chain switched on; with it off, Auto Gain under a stereo link above 100%.
+
 `tracking-chains PROJECT --out DIR` makes a project's chains low-latency and native on a copy,
 the way a tracking template wants them: every third-party slot with a translation map becomes
-Logic's own of the same family with its settings carried (Pro-C 2 or smart:comp 2 to a
+Logic's own of the same family with its settings carried (Pro-C 2, Pro-C 3 or smart:comp 2 to a
 Compressor, Pro-Q 4 to a Channel EQ, smart:gate to a Noise Gate, Pro-MB to a Multipressor; a
 plug-in carrying several families, Neutron 5, becomes one native per live element, added after
 the first), a third-party without a native analogue is removed (`--keep-unmapped` leaves it),
@@ -195,7 +220,7 @@ and `--stack` narrow it.
 `settings` reads every slot's settings in its family's vocabulary — a compressor's threshold,
 ratio, attack, release, knee, make-up, mix, auto release, input and output gain whichever
 compressor it is — through the plug-in's translation map (`data/translate/`: Pro-C 2 from its
-AU state's id/value pairs, sonible's smart:comp 2 and smart:gate from their protobuf state,
+AU state's id/value pairs, Pro-C 3 from its binary state, sonible's smart:comp 2 and smart:gate from their protobuf state,
 Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ and Multipressor from their measured tables; a slot
 without a map says so, and one whose map holds a slider grid alone says it has no settings vocabulary and
 names `add-plugin`/`replace-plugin --set` and `automation --set`, `sliders_only` in the JSON), each slot by its
@@ -206,8 +231,13 @@ Channel EQ's one slot per shape, bells by rising frequency, the rest reported. `
 prints what each parameter became, what has no analogue in the new plug-in, what was clamped,
 what is only approximate (Logic's knee has no dB scale) and what the new plug-in keeps of its
 own; the old slot's side chain rides along. The replacement can be one of Logic's own or a
-FabFilter plug-in: Pro-C 2 and Pro-MB take their values by parameter id, Pro-Q 4 by band in
-its binary state, each patched in place inside the record's plist so nothing else moves.
+FabFilter plug-in: Pro-C 2 and Pro-MB take their values by parameter id, Pro-C 3 by parameter id
+and Pro-Q 4 by band in their binary states, each patched in place inside the record's plist so
+nothing else moves.
+A lookahead set into a Pro-C 3 above its Maximum Lookahead sets the maximum to 20 ms and says so; one within it
+leaves the maximum as it is.
+Pro-C 3 answers to its lookahead only up to that maximum, which is also its latency, so `settings` shows the
+lower of the two.
 sonible's protobuf is read, not written; so is iZotope's Neutron 5, which carries a
 compressor, a gate and an EQ at once and gets a `settings` line per family.
 
@@ -401,7 +431,7 @@ file, saving nothing; it runs on macOS from a checkout (`tools/driver/`) and pri
 slot, matched or the rows that differ with both values; a wrong table index shows as rows that
 differ. A third-party slot is read by the plug-in
 itself through the headless AU host, every parameter id against the file's state, where the plug-in is
-installed and its state is Pro-C 2's pairs or Pro-Q 4's blob; another state, or one whose bytes do not
+installed and its state is Pro-C 2's pairs, or Pro-Q 4's or Pro-C 3's blob; another state, or one whose bytes do not
 parse, it reports as not compared. `retrack` repoints strip references after
 a library rename — it changes a label, never a chain.
 
@@ -430,7 +460,9 @@ MIDI regions and `--export` writes
 what each region plays as a Standard MIDI File with the song's tempo map and time signatures, bar 1
 at tick 0 (a split leaves both pieces holding the parent's events; the piece plays its own span, and
 the `midi` and `regions` listings say `2 event(s), 1 played` when they differ, `--json` carrying
-`played` beside `events`); a song with events before bar 1 is refused. `--region` and `--note` write
+`played` beside `events`); a song with events before bar 1 is refused. A region whose sequence holds a key
+signature event, as each Drummer region Logic 13 generates does, is listed and exported like any other, and
+`logic midi` and `logic regions` refuse every edit of it. `--region` and `--note` write
 a region and notes on a copy through the integrity gate; a note goes into the region on its track
 that holds its bar, and is refused when none or several do. The listing numbers regions across the
 song (`--json` carries it as `number`), and edits take that number: `--transpose`, `--velocity`,

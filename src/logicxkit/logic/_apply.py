@@ -1,6 +1,6 @@
 """Channel-level apply commands: transplant · bypass · clear-slots · route · send · strip-save.
-Each writes a copy (or a new .cst) and never the input; each is one step an orchestrator can
-chain."""
+Each writes a copy (or a new .cst) and never the input, or with `--plan` runs in memory and
+writes nothing; each is one step an orchestrator can chain."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ from pathlib import Path
 
 from pw_foundation.utils.io import atomic_write_bytes
 
-from ._edit import CommandError, edit_copy, first_project_data, owner_by_label, pairs
+from ._edit import (PLANNED, CommandError, closing, first_project_data, needs_out, out_or_plan, owner_by_label, pairs,
+                    planning, run_step)
 from .services.arrange.project_copy import find_project
 from .services.mixer.remove_plugin import clear_slots
 from .services.mixer.transplant import set_bypass, transplant
@@ -63,6 +64,8 @@ def cmd_send(args) -> int:
     from .services.mixer.sends import read_sends
     from .services.mixer.sends_write import add_send, copy_sends, remove_sends, set_send
 
+    if needs_out(args):
+        return 2
     if args.copy and not args.src:
         print("  --copy needs --from SRC_PROJECT")
         return 2
@@ -106,11 +109,13 @@ def cmd_send(args) -> int:
             print(f"  {alt}: {dst_label:11s} <- {src_label:11s} sends {report['keys']} to buses "
                   f"{report['buses']}{' replacing ' + str(report['replaced']) if report['replaced'] else ''}")
         return data
-    return _run(args, step, note="\nUnverified until opened in Logic.")
+    return _run(args, step, note="Unverified until opened in Logic.")
 
 
 def cmd_transplant(args) -> int:
     """Clone plugin slots channel-for-channel from SRC onto a copy of DST."""
+    if needs_out(args):
+        return 2
     if not (args.channel or args.stack):
         print("  name the channels with --channel or --stack")
         return 2
@@ -139,9 +144,10 @@ def cmd_transplant(args) -> int:
             total += report["slots"]
         return data
     args.project = args.dst
-    code = _run(args, step)
+    code = run_step(args, step)
     if code == 0:
-        print(f"\nTransplanted {total} slot(s). Open the copy in Logic before trusting it.")
+        closing(args, wrote=f"Transplanted {total} slot(s). Open the copy in Logic before trusting it.",
+                would=f"Would transplant {total} slot(s).")
     return code
 
 
@@ -187,43 +193,46 @@ def cmd_clear_slots(args) -> int:
             data, keys = clear_slots(data, owner_by_label(data, label))
             print(f"  {label:11s} removed slot keys {keys}" if keys else f"  {label:11s} carried no slots")
         return data
-    return _run(args, step, note="\nUnverified until opened in Logic.")
+    return _run(args, step, note="Unverified until opened in Logic.")
 
 
 def cmd_strip_save(args) -> int:
     """Export one channel as a .cst, the way Logic's Save Channel Strip Setting does."""
     from .services.mixer.stripsave import export_strip
 
+    if not (planning(args) or args.out):
+        print("  name the .cst to write with -o, or ask for --plan")
+        return 2
     data = first_project_data(Path(args.project))
     try:
         owner = owner_by_label(data, args.channel)
     except CommandError as e:
         print(f"  {e}")
         return 1
-    out = Path(args.out)
+    out = Path(args.out) if args.out else None
     from .services.mixer.library import under_live_library
-    if under_live_library(out) and not args.install:
+    if out and under_live_library(out) and not args.install:
         print(f"  refusing to write into Logic's own library at {out}: this is the library Logic loads, not a "
               "scratch directory. Pass --install to write there on purpose, or give -o elsewhere.")
         return 2
-    if out.exists() and not args.overwrite:
+    if out and out.exists() and not args.overwrite:
         print(f"  {out} exists; pass --overwrite")
         return 1
+    strip = export_strip(data, owner)
+    if planning(args):
+        print(f"would write {out or 'a .cst'} ({args.channel}, owner {owner}, {len(strip)} B)\n\n{PLANNED}")
+        return 0
     out.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_bytes(out, export_strip(data, owner))
+    atomic_write_bytes(out, strip)
     print(f"wrote {out} ({args.channel}, owner {owner})")
     return 0
 
 
 def _run(args, step, note: str = "") -> int:
-    try:
-        edit_copy(Path(args.project), Path(args.out), step)
-    except CommandError as e:
-        print(f"  {e}")
-        return 1
-    if note:
-        print(note)
-    return 0
+    code = run_step(args, step)
+    if code == 0:
+        closing(args, wrote=note)
+    return code
 
 
 def register(sub) -> None:
@@ -231,7 +240,7 @@ def register(sub) -> None:
                         help="clone plugin slots channel-for-channel (writes a copy)")
     tp.add_argument("src", help="project to take slots FROM")
     tp.add_argument("dst", help="project to put them ON (a copy is made)")
-    tp.add_argument("--out", required=True, help="output directory")
+    out_or_plan(tp)
     tp.add_argument("--channel", action="append", metavar="LABEL[=SRC_LABEL]",
                     help="mixer label, e.g. 'Audio 20' (repeatable)")
     tp.add_argument("--stack", action="append", metavar="NAME=SRC_LABEL",
@@ -244,25 +253,25 @@ def register(sub) -> None:
     tp.set_defaults(func=cmd_transplant)
     bp = sub.add_parser("bypass", help="bypass every slot on a channel (writes a copy)")
     bp.add_argument("project")
-    bp.add_argument("--out", required=True)
+    out_or_plan(bp)
     bp.add_argument("--channel", action="append", required=True, metavar="LABEL")
     bp.add_argument("--enable", action="store_true", help="un-bypass instead")
     bp.set_defaults(func=cmd_bypass)
     cs = sub.add_parser("clear-slots", help="remove every plugin slot from a channel (writes a copy)")
     cs.add_argument("project")
-    cs.add_argument("--out", required=True)
+    out_or_plan(cs)
     cs.add_argument("--channel", action="append", required=True, metavar="LABEL")
     cs.set_defaults(func=cmd_clear_slots)
     rt = sub.add_parser("route", help="set a channel's output or input by label (writes a copy)")
     rt.add_argument("project")
-    rt.add_argument("--out", required=True)
+    out_or_plan(rt)
     rt.add_argument("--output", action="append", metavar="CHANNEL=DEST", help="e.g. 'Inst 6=Output 1-2'")
     rt.add_argument("--input", action="append", metavar="CHANNEL=INPUT", help="e.g. 'Audio 27=Input 3'")
     rt.set_defaults(func=cmd_route)
     sd = sub.add_parser("send",
                         help="add, set, copy or remove sends by channel label (writes a copy)")
     sd.add_argument("project")
-    sd.add_argument("--out", required=True)
+    out_or_plan(sd)
     sd.add_argument("--add", action="append", metavar="CHANNEL=BUS", help="e.g. 'Audio 5=Bus 15'")
     sd.add_argument("--set", action="append", metavar="CHANNEL=BUS",
                     help="an existing send to give --level, --mode or --bypass")
@@ -280,7 +289,8 @@ def register(sub) -> None:
     ss = sub.add_parser("strip-save", help="export a channel as a .cst channel strip setting")
     ss.add_argument("project")
     ss.add_argument("--channel", required=True, metavar="LABEL", help="e.g. 'Audio 1'")
-    ss.add_argument("-o", "--out", required=True, help="output .cst path; under Logic's own library only with --install")
+    ss.add_argument("-o", "--out", help="output .cst path; under Logic's own library only with --install; not needed with --plan")
+    ss.add_argument("--plan", action="store_true", help="build the strip in memory and say what would be written; writes nothing")
     ss.add_argument("--overwrite", action="store_true")
     ss.add_argument("--install", action="store_true", help="allow writing into Logic's own library (refused without it)")
     ss.set_defaults(func=cmd_strip_save)

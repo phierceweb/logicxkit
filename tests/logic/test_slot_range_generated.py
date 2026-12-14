@@ -22,8 +22,8 @@ from logicxkit.logic.services.mixer.plugin_library import find_donor, load_libra
 from logicxkit.logic.services.mixer.plugins import slot_payloads
 from logicxkit.logic.services.mixer.remove_plugin import clear_slots, remove_plugin
 from logicxkit.logic.services.mixer.shown import shown_slots
-from logicxkit.logic.services.mixer.slots import property_key_base, slot_index_base
-from logicxkit.logic.services.mixer.transplant import channel_slots, slot_class_version
+from logicxkit.logic.services.mixer.slots import is_plugin_slot, property_key_base, slot_index_base
+from logicxkit.logic.services.mixer.transplant import channel_slots, is_instrument_channel, slot_class_version
 from logicxkit.logic.services.stream.keyflags import flag_errors, flag_words
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logic.services.stream.validate import validate_project
@@ -190,6 +190,76 @@ class OneEffectAfterAnInstrumentTest(unittest.TestCase):
                            version=slot_class_version(logic))
         after, _ = replace_slot(logic, owner, 2, donor, id_offsets=_offsets(logic, donor, libraries))
         self.assertEqual((shown_slots(after), property_key_base(after)), (shown_slots(logic), property_key_base(logic)))
+
+
+REFERENCED = "midi-import-resave-logic"         # a reference at the base; Inst 1 holds its instrument and three effects
+
+
+@_goldens.needs(DONORS, REFERENCED, *BASES)
+class AReplacementLeavesTheRangeTest(unittest.TestCase):
+    """No save of Logic's of a replacement moves the range (`addplugin-replace-logic`,
+    `replace-plugin-fresh-ours-resave-13-0-logic`)."""
+
+    def replaced(self, key: str, label: str, count: int):
+        """(slot, range before, range after) for each effect of a chain of ``count`` built on ``label``."""
+        data, source = project_data(_goldens.path(key)), project_data(_goldens.path(DONORS))
+        owner, libraries = owner_by_label(data, label), [PACKAGED / "donors"]
+        for r in channel_slots(source, owner_by_label(source, "Audio 1"))[:count]:
+            data, _ = add_plugin(data, owner, r.raw)
+        donor = find_donor(load_library(libraries), "Limiter", width=channel_formats(data).get(owner),
+                           version=slot_class_version(data))
+        first, before = slot_index_base(data), (shown_slots(data), property_key_base(data))
+        for r in channel_slots(data, owner)[-count:]:
+            after, _ = replace_slot(data, owner, r.key - first + 1, donor, id_offsets=_offsets(data, donor, libraries))
+            yield r.key - first + 1, before, (shown_slots(after), property_key_base(after))
+
+    def test_beside_an_instrument_chain_as_high_under_a_reference(self):
+        """Audio 1 built as high as Inst 1's chain holds the shown count alone, and Inst 1 the highest key with it."""
+        slots = []
+        for slot, before, after in self.replaced(REFERENCED, "Audio 1", 4):
+            with self.subTest(slot=slot):
+                self.assertEqual(after, before)
+            slots.append(slot)
+        self.assertEqual(slots, [1, 2, 3, 4])
+
+    def test_on_every_chain_length_of_the_generated_projects(self):
+        ran = 0
+        for key, (labels, most, _removals) in BASES.items():
+            for label, count in itertools.product(labels, range(1, most + 1)):
+                for slot, before, after in self.replaced(key, label, count):
+                    with self.subTest(key=key, label=label, count=count, slot=slot):
+                        self.assertEqual(after, before)
+                    ran += 1
+        self.assertEqual(ran, 18 + 9 + 6)                  # chains of one to `most` on each channel
+
+
+# a strip or patch at the reference's key (the first three); a chain longer than the slots shown, which an addition
+# raises (the last two)
+EVERY_SLOT = ("strip-reference-library-logic", "midi-import-resave-logic", "sessionplayer-track-logic",
+              "bypass-ours", "slider-linear-raw")
+
+
+@_goldens.needs(*EVERY_SLOT)
+class AReplacementMovesNoKeyTest(unittest.TestCase):
+    def test_every_record_keeps_its_key_and_the_mixer_its_shown_count(self):
+        ran, libraries = 0, [PACKAGED / "donors"]
+        for key in EVERY_SLOT:
+            data = project_data(_goldens.path(key))
+            first, base = slot_index_base(data), property_key_base(data)
+            before = (shown_slots(data), sorted((r.tag, r.owner, r.key) for r in project_records(data)))
+            for owner in sorted({r.owner for r in project_records(data) if is_plugin_slot(r, base, first)}):
+                donor = find_donor(load_library(libraries), "Limiter", width=channel_formats(data).get(owner),
+                                   version=slot_class_version(data))
+                for r in channel_slots(data, owner):
+                    slot = r.key - first + 1
+                    if slot == 1 and is_instrument_channel(data, owner):
+                        continue
+                    after, _ = replace_slot(data, owner, slot, donor, id_offsets=_offsets(data, donor, libraries))
+                    with self.subTest(key=key, owner=owner, slot=slot):
+                        self.assertEqual((shown_slots(after), sorted((r.tag, r.owner, r.key)
+                                                                     for r in project_records(after))), before)
+                    ran += 1
+        self.assertEqual(ran, 21)
 
 
 if __name__ == "__main__":

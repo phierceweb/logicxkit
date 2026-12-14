@@ -150,9 +150,16 @@ def carry_slot(data: bytes, track_object: int, slot: int, src: Map, dst: Map,
         new = carry_lane(lane, src, dst, src_table, dst_table, notes, assignment, modes)
         if new is not None:
             carried.append((lane, new))
+    return rewrite_lanes(data, track_object, slot, lanes, carried, notes), notes
+
+
+def rewrite_lanes(data: bytes, track_object: int, slot: int, lanes: list[Lane], carried: list[tuple[Lane, Lane]],
+                  notes: list[str]) -> bytes:
+    """Every lane of ``lanes`` cleared from insert ``slot``, then each carried (old, new) pair's new
+    lane written on its index and named in ``notes``."""
     for lane in lanes:
         data = set_param_lane(data, track_object, lane.param_index, [], slot=slot)
     for lane, new in carried:
         data = set_param_lane(data, track_object, new.param_index, [(p.tick, p.value, p.fraction) for p in new.points], slot=slot)
         notes.append(f"lane {lane.parameter} -> {new.parameter}: {len(new.points)} point(s) carried")
-    return data, notes
+    return data

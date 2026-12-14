@@ -14,7 +14,7 @@ from ..stream.stream import HEADER, project_records
 from ..midi.midi import COLOUR_AFTER_NAME, name_end
 from ..stream.recbuild import rec
 from .region_entry import _container, _entry, _finish, _require_sole, _rewrite
-from .region_locate import located
+from .region_locate import editable, located
 from .region_params import REGION_COLOUR_AT, RegionParams, with_params
 from ..stream.sequence import sequences, triple_by_slot
 
@@ -39,7 +39,7 @@ def set_colour(data: bytes, number: int, colour: int, track_count: int | None = 
     """Region ``number`` coloured ``colour``, a palette index (the Color window's swatch k is 24 + k)."""
     if not 0 <= colour <= 255:
         raise ValueError("a region colour is a palette index 0-255")
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     records = project_records(data)
     out = [r.raw for r in records]
     if loc.audio:

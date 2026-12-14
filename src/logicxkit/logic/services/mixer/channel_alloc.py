@@ -47,7 +47,7 @@ import struct
 
 from .binding import Channel, channel_label, record_class, stamp_uuids
 from .mixer import (
-    CHANNEL_BASE_AT, CHANNEL_TAG, COUNT_TAG, COUNT_TOTAL_AT, is_mixer_record,
+    CHANNEL_BASE_AT, CHANNEL_TAG, COUNT_TAG, COUNT_TOTAL_AT, LABEL_AT, is_mixer_record,
 )
 from .slots import archive_index, SLOT_INDEX_AT
 from ..stream.stream import HEADER, ProjRecord
@@ -58,7 +58,6 @@ COUNT_CLASS_AT = {"Audio": 28, "Aux": 32, "Inst": 34, "Bus": 38, "Sub": 40}
 COUNT_INPUT_AT = (30,)            # mono inputs; +36 is the device's input count and stays (Logic reset it, 2026-09-06)
 STACK_INDEX_AT = 110
 IN_USE_AT = 24
-LABEL_AT = 60
 LABEL_LEN = 16
 NUMBER_AT, INST_NUMBER2_AT = 6, 128
 LABEL_BASE = {"Sub ": 0}          # the label's number is +6 plus this; the 0-based classes add 1

@@ -77463,5 +77463,1244 @@
    "tracks": 3,
    "input": "tracks-two-audio-logic"
   }
+ },
+ "proc3-defaults-13-0-logic": {
+  "path": "proc3-defaults-13-0.logicx",
+  "note": "Logic 13.0 (7801), 2026-11-30: FabFilter Pro-C 3 inserted from the slot menu at its defaults on Audio 2 (stereo, slot 3) and Audio 1 (mono, slot 1) of sidechain-ours-resave-logic-13-0; the second Save As after Logic's launch",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "sidechain-ours-resave-logic-13-0"
+  }
+ },
+ "proc3-swap-clean-ours-13-0": {
+  "path": "proc3-swap-clean-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Clean, threshold -24 dB)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "1": -24.0,
+    "2": 0.6
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-clean-ours-resave-13-0-logic": {
+  "path": "proc3-swap-clean-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-clean write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "1": -24.0,
+    "2": 0.6
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-lookahead-ours-13-0": {
+  "path": "proc3-swap-lookahead-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Classic, lookahead on at 5 ms, hold)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 1,
+    "41": 1,
+    "8": 5.0,
+    "9": 0.2
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-lookahead-ours-resave-13-0-logic": {
+  "path": "proc3-swap-lookahead-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-lookahead write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 1,
+    "41": 1,
+    "8": 5.0,
+    "9": 0.2
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-cuts-mid-ours-13-0": {
+  "path": "proc3-swap-cuts-mid-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Opto, Expert Mode on, both cuts on, a manual mid band)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 2,
+    "15": 1,
+    "20": 1,
+    "21": 7.965784,
+    "22": 3,
+    "29": 1,
+    "30": 11.965784,
+    "31": 1,
+    "23": 0,
+    "24": 1,
+    "25": 9.965784,
+    "26": 6.0,
+    "27": 0.6,
+    "28": 0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-cuts-mid-ours-resave-13-0-logic": {
+  "path": "proc3-swap-cuts-mid-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-cuts-mid write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 2,
+    "15": 1,
+    "20": 1,
+    "21": 7.965784,
+    "22": 3,
+    "29": 1,
+    "30": 11.965784,
+    "31": 1,
+    "23": 0,
+    "24": 1,
+    "25": 9.965784,
+    "26": 6.0,
+    "27": 0.6,
+    "28": 0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-auto-mid-ours-13-0": {
+  "path": "proc3-swap-auto-mid-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Vocal, Expert Mode on, the low cut on, the mid band on Auto)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 3,
+    "15": 1,
+    "20": 1,
+    "21": 6.643856,
+    "22": 1,
+    "23": 1,
+    "26": 9.0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-auto-mid-ours-resave-13-0-logic": {
+  "path": "proc3-swap-auto-mid-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-auto-mid write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 3,
+    "15": 1,
+    "20": 1,
+    "21": 6.643856,
+    "22": 1,
+    "23": 1,
+    "26": 9.0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-tilt-link-ours-13-0": {
+  "path": "proc3-swap-tilt-link-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Mastering, Expert Mode on, a Tilt Shelf mid band, side-chain level, stereo link)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 4,
+    "15": 1,
+    "23": 0,
+    "24": 1,
+    "25": 9.965784,
+    "26": -4.0,
+    "28": 5,
+    "17": 6.0,
+    "18": 0.25,
+    "19": 1
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-tilt-link-ours-resave-13-0-logic": {
+  "path": "proc3-swap-tilt-link-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-tilt-link write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 4,
+    "15": 1,
+    "23": 0,
+    "24": 1,
+    "25": 9.965784,
+    "26": -4.0,
+    "28": 5,
+    "17": 6.0,
+    "18": 0.25,
+    "19": 1
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-oversampled-ours-13-0": {
+  "path": "proc3-swap-oversampled-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on write-proc-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Bus, 4x oversampling, mix, dry gain, range, hold, auto release)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 5,
+    "40": 2,
+    "34": 0.8,
+    "12": -0.25,
+    "4": 20.0,
+    "9": 0.3,
+    "7": 1,
+    "14": 0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-oversampled-ours-resave-13-0-logic": {
+  "path": "proc3-swap-oversampled-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-oversampled write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "write-proc-resave-logic-13-0",
+   "dial": {
+    "0": 5,
+    "40": 2,
+    "34": 0.8,
+    "12": -0.25,
+    "4": 20.0,
+    "9": 0.3,
+    "7": 1,
+    "14": 0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-lanes-ours": {
+  "path": "proc3-swap-lanes-ours.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on auto-lanes after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Punch, lookahead on; the save's own four lanes)",
+  "facts": {
+   "format": 2513,
+   "tracks": 2,
+   "input": "auto-lanes",
+   "dial": {
+    "0": 6,
+    "41": 1
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-lanes-ours-resave-13-0-logic": {
+  "path": "proc3-swap-lanes-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-lanes write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "auto-lanes",
+   "dial": {
+    "0": 6,
+    "41": 1
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-external-ours": {
+  "path": "proc3-swap-external-ours.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on sidechain-proc-bus1 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (style Pumping, Expert Mode on, External side chain)",
+  "facts": {
+   "format": 2513,
+   "tracks": 2,
+   "input": "sidechain-proc-bus1",
+   "dial": {
+    "0": 7,
+    "15": 1,
+    "16": 1,
+    "17": -6.0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-external-ours-resave-13-0-logic": {
+  "path": "proc3-swap-external-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-external write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "sidechain-proc-bus1",
+   "dial": {
+    "0": 7,
+    "15": 1,
+    "16": 1,
+    "17": -6.0
+   },
+   "lanes": {}
+  }
+ },
+ "proc3-swap-lanes-table-ours-13-0": {
+  "path": "proc3-swap-lanes-table-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on autoset-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (Expert Mode on, a manual mid band, lookahead on; six lanes added)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "15": 1,
+    "20": 1,
+    "21": 7.965784,
+    "23": 0,
+    "24": 1,
+    "41": 1,
+    "8": 10.0
+   },
+   "lanes": {
+    "0": [
+     [
+      0,
+      0.0
+     ],
+     [
+      4,
+      0.8571428571428571
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "41": [
+     [
+      0,
+      1.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ],
+    "40": [
+     [
+      0,
+      0.0
+     ],
+     [
+      4,
+      0.5
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "21": [
+     [
+      0,
+      0.25
+     ],
+     [
+      8,
+      0.75
+     ]
+    ],
+    "26": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.7
+     ]
+    ],
+    "17": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.25
+     ]
+    ]
+   }
+  }
+ },
+ "proc3-swap-lanes-table-ours-resave-13-0-logic": {
+  "path": "proc3-swap-lanes-table-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-lanes-table write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "15": 1,
+    "20": 1,
+    "21": 7.965784,
+    "23": 0,
+    "24": 1,
+    "41": 1,
+    "8": 10.0
+   },
+   "lanes": {
+    "0": [
+     [
+      0,
+      0.0
+     ],
+     [
+      4,
+      0.8571428571428571
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "41": [
+     [
+      0,
+      1.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ],
+    "40": [
+     [
+      0,
+      0.0
+     ],
+     [
+      4,
+      0.5
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "21": [
+     [
+      0,
+      0.25
+     ],
+     [
+      8,
+      0.75
+     ]
+    ],
+    "26": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.7
+     ]
+    ],
+    "17": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.25
+     ]
+    ]
+   }
+  }
+ },
+ "proc3-swap-lanes-dropped-ours-13-0": {
+  "path": "proc3-swap-lanes-dropped-ours-13-0.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 2' --to 'Pro-C 3' on autoset-resave-logic-13-0 after its Pro-C 2 (Audio 2, slot 3) was set by parameter id as `dial` lists and given the lanes `lanes` lists, at bars from bar 1 (Expert Mode off, the mid band on Auto; four lanes added)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "15": 0,
+    "23": 1,
+    "44": 1
+   },
+   "lanes": {
+    "15": [
+     [
+      0,
+      0.0
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "44": [
+     [
+      0,
+      1.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ],
+    "17": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.25
+     ]
+    ],
+    "2": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.7
+     ]
+    ]
+   }
+  }
+ },
+ "proc3-swap-lanes-dropped-ours-resave-13-0-logic": {
+  "path": "proc3-swap-lanes-dropped-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-swap-lanes-dropped write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0",
+   "dial": {
+    "0": 0,
+    "15": 0,
+    "23": 1,
+    "44": 1
+   },
+   "lanes": {
+    "15": [
+     [
+      0,
+      0.0
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    "44": [
+     [
+      0,
+      1.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ],
+    "17": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.25
+     ]
+    ],
+    "2": [
+     [
+      0,
+      0.5
+     ],
+     [
+      8,
+      0.7
+     ]
+    ]
+   }
+  }
+ },
+ "proc3-from-compressor-ours-13-0": {
+  "path": "proc3-from-compressor-ours-13-0.logicx",
+  "note": "logic replace-plugin --channel 'Audio 2' --at 1 --plugin 'Pro-C 3' --translate on autoset-resave-logic-13-0: Logic's Compressor and its two lanes into Pro-C 3",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0"
+  }
+ },
+ "proc3-from-compressor-ours-resave-13-0-logic": {
+  "path": "proc3-from-compressor-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-from-compressor write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "autoset-resave-logic-13-0"
+  }
+ },
+ "proc3-set-ours-13-0": {
+  "path": "proc3-set-ours-13-0.logicx",
+  "note": "logic settings --channel 'Audio 2' --at 3 --set threshold=-30 --set ratio=3 --set attack=10 --set lookahead=5 on proc3-swap-clean-ours-13-0",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "proc3-swap-clean-ours-13-0"
+  }
+ },
+ "proc3-set-ours-resave-13-0-logic": {
+  "path": "proc3-set-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-set write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "proc3-swap-clean-ours-13-0"
+  }
+ },
+ "proc3-into-compressor-ours": {
+  "path": "proc3-into-compressor-ours.logicx",
+  "note": "logic swap-plugin --from 'Pro-C 3' --to Compressor on proc3-swap-lanes-ours",
+  "facts": {
+   "format": 2513,
+   "tracks": 2,
+   "input": "proc3-swap-lanes-ours"
+  }
+ },
+ "proc3-into-compressor-ours-resave-13-0-logic": {
+  "path": "proc3-into-compressor-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-into-compressor write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "proc3-swap-lanes-ours"
+  }
+ },
+ "proc3-other-track-ours-13-0": {
+  "path": "proc3-other-track-ours-13-0.logicx",
+  "note": "logic replace-plugin --channel 'Audio 1' --at 8 --plugin 'Pro-C 3' on addplugin-fuzzwah-mono-logic-13-0: the stereo slot Logic saved on a track named Audio 2, placed on Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "proc3-other-track-ours-resave-13-0-logic": {
+  "path": "proc3-other-track-ours-resave-13-0.logicx",
+  "note": "Logic 13.0's Save As, with no change, of this tool's proc3-other-track write (the save before), 2026-12-05",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "drummer-20-acoustic-13-0-logic": {
+  "path": "drummer-20-acoustic-13-0.logicx",
+  "note": "Logic Pro 13.0 (7801), 2026-11-30: twenty acoustic Drummer tracks on a blank project, each holding the region Logic generated. `export` is Logic's own MIDI export of the project, all tracks: its division, and per region the name, a SHA-1 of the sorted [pitch, velocity] of its notes as JSON, and the notes' ticks in order.",
+  "facts": {
+   "format": 2514,
+   "tracks": 21,
+   "export": {
+    "division": 480,
+    "regions": [
+     [
+      "Drummer - Pop Rock",
+      "cc4f1760060a0b0efb865b62a7425cef372daa14",
+      "1924 1925 2163 2402 2405 2641 2643 2881 3121 3121 3359 3361 3598 3719 3835 3838 4075 4314 4316 4551 4554 4792 5030 5032 5273 5274 5513 5636 5755 5755 5995 6237 6238 6476 6478 6599 6718 6958 6958 7199 7201 7440 7562 7682 7682 7923 8164 8165 8405 8405 8514 8583 8647 8885 8886 9125 9127 9363 9485 9602 9604 9842 10080 10083 10320 10321 10559 10799 10800 11037 11040 11277 11516 11516 11756 11993 11996 12234 12234 12354 12471 12711 12712 12951 12953 13191 13314 13433 13433 13673 13914 13915 14156 14156 14395 14637 14637 14878 14879 15119 15360 15360 15600 15850 16081 16318 16329 16564 16684 16803 16923 17045 17163"
+     ],
+     [
+      "Drummer - Retro Rock",
+      "08f260b6accb00dd66706d1c2608ff4b5d43951c",
+      "1923 1924 2164 2401 2402 2640 2640 2640 2880 2880 3118 3356 3358 3596 3596 3596 3836 4076 4078 4317 4319 4557 4558 4560 4799 4800 5041 5280 5282 5522 5522 5642 5763 5764 6003 6240 6240 6479 6480 6596 6716 6716 6957 7196 7199 7438 7439 7440 7680 7920 7920 8160 8162 8401 8401 8404 8643 8643 8884 9122 9122 9360 9360 9599 9600 9839 10077 10077 10316 10316 10436 10556 10557 10799 11039 11040 11279 11279 11279 11521 11761 11762 12001 12001 12242 12244 12362 12483 12484 12722 12961 12963 13200 13200 13440 13440 13680 13919 13919 14158 14158 14397 14397 14637 14875 14877 15116 15116 15357 15596 15597 15839 15839 16082 16084 16326 16446 16566 16685 16807 16927 17043 17165"
+     ],
+     [
+      "Drummer - Hard Rock",
+      "00a193b24f4a19c37b955148621596afdc6130ab",
+      "1924 1925 2044 2403 2403 2642 2760 2880 2880 2999 3358 3359 3716 3835 3835 3954 4314 4314 4555 4675 4797 4798 4918 5279 5281 5640 5760 5762 5880 6122 6242 6242 6484 6604 6725 6725 6845 7086 7206 7206 7565 7684 7684 7803 8162 8162 8402 8521 8640 8641 8760 8999 9118 9119 9477 9596 9596 9716 9956 10075 10075 10314 10434 10556 10556 10676 10919 11038 11040 11400 11521 11521 11641 12002 12004 12244 12364 12485 12485 12605 12845 12964 12964 13082 13321 13439 13440 13558 13918 13918 14157 14276 14395 14395 14514 14874 14875 15235 15355 15355 15477 15718 15838 15840 16080 16200 16321 16322 16442 16553 16575 16685 16925 17025 17055"
+     ],
+     [
+      "Drummer - Punk Rock",
+      "c51c4c52b69684332258ad92274807fcf2d39bc9",
+      "1918 1919 1921 2160 2396 2398 2401 2639 2760 2873 2875 2878 3117 3352 3354 3358 3595 3830 3831 3834 4073 4308 4310 4314 4787 4790 4791 5032 5268 5271 5275 5513 5750 5753 5755 5996 6233 6235 6239 6713 6717 6718 6959 7195 7198 7201 7440 7563 7678 7681 7682 7804 7921 8156 8158 8161 8399 8520 8634 8636 8879 9120 9239 9358 9477 9595 9599 9835 10070 10070 10075 10313 10548 10549 10552 10791 11028 11031 11035 11274 11396 11511 11514 11514 11639 11757 11994 11996 12000 12238 12475 12478 12719 12956 12959 12962 13201 13436 13440 13440 13681 13918 13920 13924 14161 14397 14400 14401 14640 14875 14878 14881 15119 15240 15353 15355 15357 15478 15595 15830 15831 15835 16194 16308 16310 16310 16553 16792 16794 16914 17034 17156"
+     ],
+     [
+      "Drummer - Funk Rock",
+      "698be692679112c647dcf19851cb953fcb51cfae",
+      "1922 1922 2160 2398 2399 2637 2759 2761 2875 2999 3118 3119 3360 3361 3601 3602 3728 3846 3847 4084 4085 4322 4323 4561 4680 4680 4683 4796 4920 5037 5040 5280 5281 5407 5522 5650 5765 5766 6005 6241 6243 6365 6479 6601 6602 6603 6716 6839 6955 6957 7198 7200 7442 7567 7684 7685 7926 7927 8165 8165 8404 8525 8526 8528 8639 8763 9001 9115 9239 9357 9483 9598 9598 9841 10082 10085 10326 10449 10449 10449 10564 10688 10799 10802 11039 11039 11276 11277 11399 11514 11514 11757 11758 12000 12004 12127 12244 12368 12370 12370 12485 12609 12723 12724 12847 12962 13085 13199 13322 13435 13436 13676 13915 13918 14042 14160 14285 14287 14287 14405 14530 14645 14646 14881 14883 15120 15245 15356 15358 15595 15595 15837 15838 15963 16081 16204 16206 16208 16326 16448 16565 16687 16802 16925 17039 17160"
+     ],
+     [
+      "Drummer - Psychedelic Rock",
+      "43abf9be8ecc12f64a4e27970ecf5eb99eaf7674",
+      "1932 1932 1933 2066 2174 2175 2303 2408 2409 2410 2647 2648 2777 2884 2887 3014 3119 3120 3122 3251 3356 3358 3358 3596 3598 3727 3727 3833 3834 3835 3963 4070 4072 4200 4305 4307 4307 4547 4549 4681 4791 4792 4924 5034 5034 5037 5168 5277 5279 5279 5413 5521 5522 5522 5653 5656 5764 5764 5765 5896 6008 6009 6140 6249 6252 6253 6493 6493 6495 6626 6733 6734 6863 6969 6971 6971 7100 7206 7208 7208 7444 7445 7565 7620 7682 7683 7685 7812 7919 7919 8048 8155 8156 8157 8393 8393 8394 8522 8629 8630 8759 8868 8868 9106 9107 9349 9350 9534 9590 9590 9590 9722 9831 9833 9966 10075 10075 10079 10321 10321 10453 10453 10562 10563 10697 10805 10806 10808 10939 11048 11048 11050 11289 11291 11422 11531 11531 11534 11664 11773 11774 11905 12010 12011 12013 12252 12252 12382 12489 12490 12619 12621 12725 12726 12727 12856 12963 12964 12964 13096 13199 13200 13202 13329 13434 13437 13438 13565 13674 13674 13803 13909 13912 13912 14149 14149 14150 14278 14386 14388 14521 14631 14632 14632 14763 14872 14872 14875 15115 15116 15248 15250 15360 15361 15361 15493 15602 15605 15736 15845 15845 15845 16087 16087 16090 16091 16223 16334 16334 16335 16464 16574 16574 16575 16703 16809 16809 16811 17046 17047 17050 17178"
+     ],
+     [
+      "Drummer - Funky Songwriter",
+      "60b0cf27efa1470e0454a716efbb3e1126402f17",
+      "1939 1939 2083 2176 2410 2410 2412 2652 2793 2886 3030 3121 3125 3358 3358 3363 3602 3753 3845 3851 3998 4092 4095 4333 4334 4339 4584 4729 4821 4968 5058 5058 5291 5291 5295 5529 5530 5673 5763 5766 5911 6001 6235 6237 6240 6485 6630 6725 6876 6972 6972 7209 7211 7216 7459 7608 7701 7701 7850 7940 7941 8172 8173 8176 8413 8565 8653 8654 8892 9129 9277 9362 9593 9601 9751 9842 10076 10077 10082 10326 10470 10565 10713 10806 10813 11047 11048 11057 11294 11446 11538 11544 11690 11781 11781 12017 12019 12019 12258 12404 12494 12640 12732 12732 12961 12962 12965 13202 13348 13440 13440 13591 13685 13923 13925 13930 14173 14321 14414 14560 14654 14658 14896 14896 14905 15143 15146 15289 15377 15377 15526 15614 15616 15846 15848 15850 16087 16232 16327 16476 16563 16712 16801 16946 17046 17191"
+     ],
+     [
+      "Drummer - Pop Songwriter",
+      "9a10c6ed4d87e1b98028a640a535af2da8e2d272",
+      "1923 1924 2161 2400 2400 2639 2639 2878 2997 3117 3356 3356 3596 3835 3835 4075 4314 4316 4554 4556 4797 5037 5277 5278 5519 5631 5697 5760 5761 6000 6242 6243 6484 6484 6726 6967 7206 7207 7446 7683 7684 7923 8162 8162 8401 8401 8641 8759 8879 9117 9117 9357 9357 9597 9597 9837 10075 10075 10314 10315 10555 10795 11036 11037 11277 11517 11518 11759 11999 11999 12239 12241 12360 12482 12722 12963 12963 13205 13325 13445 13445 13687 13926 13928 14165 14166 14404 14524 14644 14882 14882 15122 15360 15360 15600 15839 15839 16077 16077 16316 16556 16675 16794 16794 17036"
+     ],
+     [
+      "Drummer - Experimental Songwriter",
+      "af3d28c859a1b52f93f170ac000cae80988a9713",
+      "1943 1943 2063 2182 2298 2412 2412 2653 2655 2768 2882 2887 3121 3124 3359 3597 3597 3716 3834 3953 4075 4076 4314 4314 4558 4561 4681 4807 4810 5049 5054 5177 5295 5538 5542 5785 5787 5903 6023 6146 6260 6262 6498 6503 6607 6658 6727 6735 6965 6966 7204 7442 7445 7562 7682 7797 7914 7920 8035 8154 8160 8403 8403 8523 8651 8766 8891 9136 9258 9376 9376 9502 9613 9624 9740 9865 9987 10102 10104 10340 10344 10451 10510 10569 10578 10808 10811 11047 11281 11282 11400 11517 11635 11755 11758 11877 11993 11995 12240 12241 12363 12487 12488 12730 12732 12855 12970 13212 13214 13460 13462 13584 13704 13822 13934 13938 14175 14178 14293 14411 14415 14649 14650 14768 14884 15120 15124 15235 15354 15474 15590 15595 15715 15832 15838 16082 16201 16325 16441 16565 16688 16808 16929 17052 17055 17174"
+     ],
+     [
+      "Drummer - Roots Songwriter",
+      "fa51410a5c5b8d759f1fd09aeba7ef73a1d4b8b3",
+      "1929 1935 2051 2404 2406 2881 2885 3003 3355 3358 3829 3838 3958 4318 4318 4802 4805 4931 5285 5285 5769 5771 6255 6258 6610 6676 6737 6740 6859 7209 7211 7685 7693 7811 8161 8166 8638 8641 8760 9111 9114 9358 9589 9597 9720 10078 10080 10563 10565 11046 11048 11400 11470 11534 11538 12017 12017 12383 12494 12501 12970 12976 13447 13454 13570 13921 13926 14400 14405 14523 14876 14876 15228 15292 15352 15359 15832 15833 16083 16324 16567 16806 16930 17052"
+     ],
+     [
+      "Drummer - 60s Songwriter",
+      "e07bfc5b536add0db3541070d24bb2b67d8a5cc8",
+      "1923 1930 2167 2399 2406 2638 2644 2878 2999 3110 3117 3349 3355 3588 3709 3822 3828 4056 4305 4307 4546 4550 4790 4916 5036 5037 5274 5279 5519 5642 5758 5762 6004 6247 6249 6489 6489 6730 6853 6967 6973 7207 7213 7441 7567 7680 7685 7917 8156 8160 8385 8395 8629 8751 8863 8870 9106 9106 9344 9471 9586 9591 9828 10074 10075 10318 10318 10562 10685 10800 10805 11044 11049 11288 11413 11526 11534 11768 12003 12009 12236 12246 12479 12604 12721 12722 12950 12960 13192 13313 13425 13432 13661 13902 13906 14145 14151 14390 14515 14632 14636 14877 14879 15118 15241 15358 15364 15599 15846 15847 16085 16091 16327 16331 16563 16575 16801 16813 17036 17046"
+     ],
+     [
+      "Drummer - Roots Brush",
+      "4f478bfa8706d71af03c17fdd64ae3ceee9c5c98",
+      "1928 1928 2048 2169 2169 2286 2402 2402 2519 2637 2637 2755 2755 2873 2873 2991 3114 3114 3235 3356 3480 3600 3600 3720 3843 3843 3966 4087 4087 4210 4328 4328 4447 4566 4566 4685 4685 4803 4803 4922 5041 5041 5158 5276 5395 5513 5513 5631 5753 5753 5875 5999 5999 6119 6239 6239 6359 6483 6483 6604 6604 6727 6727 6849 6968 6968 7086 7204 7322 7440 7440 7560 7675 7675 7793 7911 7911 8034 8154 8154 8276 8396 8396 8519 8519 8639 8639 8761 8884 8884 9006 9127 9247 9368 9368 9490 9609 9609 9725 9842 9842 9962 10080 10080 10197 10315 10315 10432 10432 10551 10551 10673 10795 10795 10917 11040 11160 11284 11284 11406 11526 11526 11650 11767 11767 11886 12002 12002 12120 12237 12237 12354 12354 12472 12472 12591 12714 12714 12836 12956 13078 13200 13200 13320 13441 13441 13561 13682 13682 13805 13926 13926 14046 14169 14169 14287 14287 14407 14407 14525 14644 14644 14762 14879 14998 15118 15118 15238 15354 15354 15473 15591 15591 15714 15838 15838 15957 16081 16082 16202 16325 16327 16451 16569 16571 16688 16803 16805 16922 17037 17040 17155"
+     ],
+     [
+      "Drummer - Pop Brush",
+      "c1cdd5d8071aa18796e03a0ce297cf7a8a6e5e04",
+      "1932 1932 1932 2411 2416 2705 2890 3368 3372 3514 3845 3846 3846 4140 4323 4326 4619 4801 5280 5284 5759 5760 5760 6240 6244 6385 6533 6717 7196 7200 7676 7676 7676 8158 8161 8453 8639 8786 9118 9123 9598 9598 9598 10080 10084 10377 10561 11042 11048 11338 11523 11523 11523 12004 12008 12300 12485 12966 12969 13261 13446 13447 13447 13928 13934 14224 14410 14892 14897 15039 15373 15373 15373 15854 15858 16148 16333 16816 16961 17109"
+     ],
+     [
+      "Drummer - Indie Pop",
+      "a4ba64d91321d6ebb9c9a5ffde440f2e97403543",
+      "1928 1928 2046 2165 2404 2404 2640 2759 2875 2877 3117 3354 3355 3593 3713 3833 3834 4078 4316 4320 4560 4560 4681 4802 4802 5045 5286 5286 5529 5645 5765 5765 6004 6242 6244 6482 6602 6720 6721 6960 7201 7202 7441 7556 7674 7674 7915 8034 8154 8157 8395 8400 8518 8639 8639 8883 9122 9123 9366 9479 9541 9606 9607 9724 9843 10080 10080 10320 10436 10554 10556 10792 11034 11035 11278 11398 11520 11520 11764 12005 12005 12246 12248 12367 12484 12485 12721 12960 12960 13196 13317 13437 13437 13675 13913 13914 14154 14274 14395 14396 14636 14876 14876 15121 15240 15361 15362 15603 15845 15848 16087 16087 16326 16326 16444 16564 16803 17033 17042"
+     ],
+     [
+      "Drummer - Indie Disco",
+      "45268464d63ff8559e75ddb6fc029d44a4b6634e",
+      "1921 1921 2159 2398 2398 2400 2640 2880 2883 3125 3361 3361 3361 3600 3727 3838 3840 4082 4322 4322 4324 4563 4800 4800 5039 5279 5279 5282 5522 5647 5761 5764 5888 6001 6239 6239 6239 6480 6719 6723 6963 7201 7201 7202 7444 7682 7682 7921 8158 8158 8161 8402 8529 8642 8642 8883 9119 9120 9120 9360 9487 9602 9603 9845 10082 10082 10082 10323 10446 10559 10562 10802 11042 11042 11044 11283 11522 11522 11761 11998 11998 12002 12242 12480 12482 12723 12961 12961 12961 13200 13325 13439 13440 13681 13921 13921 13922 14164 14403 14403 14644 14879 14879 14879 15119 15246 15361 15363 15605 15840 15840 15840 16079 16318 16320 16562 16690 16801 16801 16928 17040 17166"
+     ],
+     [
+      "Drummer - Indie Rock",
+      "e669d548cc265aabbff9ec5a7fdc7b1ccb761f01",
+      "1924 1925 2165 2284 2401 2401 2640 2761 2881 3001 3118 3118 3355 3356 3596 3716 3833 3836 4075 4078 4317 4317 4558 4681 4800 4922 5039 5043 5282 5282 5517 5765 5765 6007 6129 6247 6247 6487 6606 6723 6844 6961 6963 7201 7201 7442 7562 7680 7681 7800 7916 7918 8156 8156 8397 8515 8636 8755 8877 8994 9111 9114 9236 9361 9473 9597 9597 9838 9961 10079 10080 10322 10443 10563 10685 10804 10806 11045 11045 11289 11409 11526 11526 11646 11762 11765 12002 12002 12240 12362 12480 12600 12716 12841 12943 12972 13078 13197 13317 13432 13434 13673 13796 13916 13916 14158 14281 14401 14521 14640 14641 14882 14882 15125 15237 15306 15366 15366 15606 15607 15847 15848 16087 16198 16265 16323 16445 16561 16683 16800 16801 16921 17036 17037 17157"
+     ],
+     [
+      "Drummer - Garage Rock",
+      "6acda09ec7ccc7b73f2bc2752a5af540f9be3d87",
+      "1914 1917 2394 2398 2757 2873 2876 3114 3348 3355 3827 3832 3952 4071 4305 4311 4671 4787 4790 5032 5269 5273 5750 5754 5876 5996 6232 6237 6598 6713 6717 6958 7191 7197 7672 7675 7914 8151 8154 8514 8628 8632 8873 8992 9112 9230 9354 9474 9587 9591 9833 10071 10074 10550 10554 10676 10797 11035 11038 11512 11515 11636 11754 11991 11995 12469 12473 12593 12711 12946 12952 13190 13311 13428 13428 13671 13909 13913 14390 14394 14516 14636 14873 14878 15239 15353 15355 15595 15831 15835 16287 16328 16556 16769 16810"
+     ],
+     [
+      "Drummer - Modern R&B",
+      "7ab5b42d2da5beaf7ee4ff3e6379d9fe96394f9c",
+      "1923 1924 2165 2398 2401 2640 2766 2877 3114 3116 3355 3358 3595 3837 3842 3968 4081 4324 4327 4566 4695 4812 4938 5048 5049 5283 5285 5410 5496 5756 5760 5886 5997 6234 6237 6477 6604 6721 6845 6959 6962 7202 7203 7444 7685 7686 7817 7934 8169 8171 8407 8535 8648 8772 8882 8884 9119 9120 9571 9594 9598 9835 10077 10081 10319 10447 10563 10688 10801 10804 11046 11049 11293 11530 11531 11655 11764 12001 12003 12241 12367 12479 12713 12714 12956 12957 13085 13173 13440 13441 13681 13924 13925 14168 14296 14414 14538 14643 14647 14883 14885 15120 15360 15360 15487 15600 15836 15837 16075 16203 16317 16554 16556 16797 16800 17252"
+     ],
+     [
+      "Drummer - Neo Soul",
+      "70f2e1897ef244b4e5eefefd0713ae6f1df7118d",
+      "1931 1934 2059 2176 2415 2416 2650 2652 2888 2891 3010 3126 3366 3370 3494 3611 3850 3856 3981 4093 4334 4337 4572 4697 4810 4810 5050 5172 5286 5286 5523 5526 5764 5770 5894 6009 6251 6256 6491 6491 6734 6737 6859 6972 7209 7209 7446 7571 7684 7685 7923 8165 8169 8406 8524 8596 8652 8658 8896 9020 9133 9134 9369 9497 9609 9611 9849 10086 10088 10325 10325 10443 10503 10567 10573 10814 11053 11057 11297 11412 11466 11532 11532 11655 11769 12009 12010 12245 12485 12487 12725 12964 12966 13090 13204 13333 13448 13453 13693 13933 13939 14174 14174 14289 14347 14407 14409 14648 14884 14889 15125 15243 15301 15366 15368 15608 15850 15853 16097 16099 16222 16341 16341 16462 16579 16579 16815 16817 17051"
+     ],
+     [
+      "Drummer - Modern Motown",
+      "5a6c3e9a966fe296fa859ff8eb2e5fab0d591522",
+      "1925 1932 2060 2165 2169 2403 2406 2648 2777 2777 2886 3016 3120 3124 3360 3365 3600 3607 3738 3841 3845 3978 4087 4324 4327 4570 4701 4702 4809 4942 4942 5048 5055 5289 5293 5533 5663 5766 5769 5900 6011 6244 6247 6488 6618 6619 6727 6857 6961 6964 7200 7206 7440 7446 7577 7682 7683 7818 7928 8164 8169 8408 8541 8541 8647 8782 8782 8887 8892 9127 9132 9377 9506 9607 9610 9743 9853 10086 10090 10331 10459 10460 10567 10700 10803 10807 11041 11045 11280 11287 11415 11519 11526 11656 11767 12002 12006 12247 12377 12378 12489 12617 12722 12731 12964 12967 13211 13342 13446 13452 13582 13695 13927 13935 14175 14304 14304 14410 14543 14646 14649 14886 14892 15126 15131 15260 15363 15367 15499 15607 15843 15846 16086 16218 16321 16459 16564 16700 16802 16939 17050 17181"
+     ]
+    ]
+   }
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "private words": 2
+   }
+  }
+ },
+ "monochain-replace-before-empty-ours-13-0": {
+  "path": "monochain-replace-before-empty-ours-13-0.logicx",
+  "note": "logic replace-plugin --at 3 --plugin Limiter --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-replace-before-empty-ours-resave-13-0-logic": {
+  "path": "monochain-replace-before-empty-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic replace-plugin --at 3 --plugin Limiter --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-replace-after-empty-ours-13-0": {
+  "path": "monochain-replace-after-empty-ours-13-0.logicx",
+  "note": "logic replace-plugin --at 5 --plugin Limiter --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-replace-after-empty-ours-resave-13-0-logic": {
+  "path": "monochain-replace-after-empty-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic replace-plugin --at 5 --plugin Limiter --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-fuzzwah-added-ours-13-0": {
+  "path": "monochain-fuzzwah-added-ours-13-0.logicx",
+  "note": "a stereo Fuzz-Wah record after the mono chain of Audio 1, the channel reading stereo, as logic add-plugin --plugin Fuzz-Wah wrote it on stockfx-dynamics2-mono-13-0 before the mono build was measured (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-fuzzwah-added-ours-resave-13-0-logic": {
+  "path": "monochain-fuzzwah-added-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): a stereo Fuzz-Wah record after a mono chain, kept",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0"
+  }
+ },
+ "monochain-fuzzwah-to-rotor-ours-13-0": {
+  "path": "monochain-fuzzwah-to-rotor-ours-13-0.logicx",
+  "note": "a stereo Rotor Cabinet record (2, 2, 2) in the kept Fuzz-Wah's slot, as logic replace-plugin --at 9 --plugin Rotor Cabinet wrote it on addplugin-fuzzwah-mono-logic-13-0 before the Mono to Stereo build was measured (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-fuzzwah-to-rotor-ours-resave-13-0-logic": {
+  "path": "monochain-fuzzwah-to-rotor-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): a stereo Rotor Cabinet record after a mono chain, kept",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-limiter-ahead-ours-13-0": {
+  "path": "monochain-limiter-ahead-ours-13-0.logicx",
+  "note": "logic add-plugin --at 4 --plugin Limiter --channel Audio 1 on addplugin-fuzzwah-mono-logic-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-limiter-ahead-ours-resave-13-0-logic": {
+  "path": "monochain-limiter-ahead-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic add-plugin --at 4 --plugin Limiter --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-fuzzwah-removed-ours-13-0": {
+  "path": "monochain-fuzzwah-removed-ours-13-0.logicx",
+  "note": "logic remove-plugin --at 9 --channel Audio 1 on addplugin-fuzzwah-mono-logic-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-fuzzwah-removed-ours-resave-13-0-logic": {
+  "path": "monochain-fuzzwah-removed-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic remove-plugin --at 9 --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-fuzzwah-to-limiter-ours-13-0": {
+  "path": "monochain-fuzzwah-to-limiter-ours-13-0.logicx",
+  "note": "logic replace-plugin --at 9 --plugin Limiter --channel Audio 1 on addplugin-fuzzwah-mono-logic-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "monochain-fuzzwah-to-limiter-ours-resave-13-0-logic": {
+  "path": "monochain-fuzzwah-to-limiter-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic replace-plugin --at 9 --plugin Limiter --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0"
+  }
+ },
+ "reference-range-inst-fourth-ours": {
+  "path": "reference-range-inst-fourth-ours.logicx",
+  "note": "logic add-plugin --plugin Limiter --channel Inst 1 on midi-import-resave-logic (format 2513)",
+  "facts": {
+   "format": 2513,
+   "tracks": 1,
+   "input": "midi-import-resave-logic"
+  }
+ },
+ "reference-range-inst-fourth-ours-resave-13-0-logic": {
+  "path": "reference-range-inst-fourth-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic add-plugin --plugin Limiter --channel Inst 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 1,
+   "input": "midi-import-resave-logic"
+  }
+ },
+ "reference-range-patch-slot-9-ours": {
+  "path": "reference-range-patch-slot-9-ours.logicx",
+  "note": "logic add-plugin --at 9 --plugin Limiter --channel Inst 2 on patch-built-loaded-logic (format 2513)",
+  "facts": {
+   "format": 2513,
+   "tracks": 5,
+   "input": "patch-built-loaded-logic"
+  }
+ },
+ "reference-range-patch-slot-9-ours-resave-13-0-logic": {
+  "path": "reference-range-patch-slot-9-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's write (the save before): logic add-plugin --at 9 --plugin Limiter --channel Inst 2",
+  "facts": {
+   "format": 2514,
+   "tracks": 5,
+   "input": "patch-built-loaded-logic"
+  }
+ },
+ "drummer-move-ours-resave-13-0-logic": {
+  "path": "drummer-move-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's logic regions --move 14=3 on drummer-20-acoustic-13-0-logic, a write made with its refusal of a region holding a key signature event lifted for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 21,
+   "input": "drummer-20-acoustic-13-0-logic"
+  }
+ },
+ "drummer-mute-ours-resave-13-0-logic": {
+  "path": "drummer-mute-ours-resave-13-0.logicx",
+  "note": "Logic Pro 13.0's Save As, with no change, of this tool's logic regions --mute 14 on drummer-20-acoustic-13-0-logic, a write made with its refusal of a region holding a key signature event lifted for the run",
+  "facts": {
+   "format": 2514,
+   "tracks": 21,
+   "input": "drummer-20-acoustic-13-0-logic"
+  }
+ },
+ "monochain-fuzzwah-removed-13-0-logic": {
+  "path": "monochain-fuzzwah-removed-13-0.logicx",
+  "note": "In Logic Pro 13.0, No Plug-in chosen on the Fuzz-Wah's slot of addplugin-fuzzwah-mono-logic-13-0 (Audio 1, fed mono), then Save As",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1
+  }
+ },
+ "monochain-fuzzwah-to-limiter-13-0-logic": {
+  "path": "monochain-fuzzwah-to-limiter-13-0.logicx",
+  "note": "In Logic Pro 13.0, a Limiter chosen in the Fuzz-Wah's slot of addplugin-fuzzwah-mono-logic-13-0 (Audio 1, fed mono), then Save As",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "addplugin-fuzzwah-mono-logic-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 10,
+   "counts": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "monochain-fuzzwah-slot4-13-0-logic": {
+  "path": "monochain-fuzzwah-slot4-13-0.logicx",
+  "note": "In Logic Pro 13.0, a Fuzz-Wah chosen in the empty slot 4 of stockfx-dynamics2-mono-13-0, four mono effects after it; the slot menu offered it as Mono only and did not list Rotor Cabinet or EVOC 20 Filterbank there",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 5,
+   "counts": [
+    1,
+    1,
+    1
+   ],
+   "variant": 406
+  }
+ },
+ "monochain-fuzzwah-last-13-0-logic": {
+  "path": "monochain-fuzzwah-last-13-0.logicx",
+  "note": "In Logic Pro 13.0, a Fuzz-Wah chosen in the last slot of stockfx-dynamics2-mono-13-0's mono chain; the slot menu offered it as Mono only",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ],
+   "variant": 406
+  }
+ },
+ "monochain-spectralgate-last-13-0-logic": {
+  "path": "monochain-spectralgate-last-13-0.logicx",
+  "note": "In Logic Pro 13.0, a Spectral Gate chosen in the last slot of stockfx-dynamics2-mono-13-0's mono chain; the slot menu offered it as Mono only",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ],
+   "variant": 616
+  }
+ },
+ "monochain-rotor-last-13-0-logic": {
+  "path": "monochain-rotor-last-13-0.logicx",
+  "note": "In Logic Pro 13.0, a Rotor Cabinet chosen in the last slot of stockfx-dynamics2-mono-13-0's mono chain; the slot menu offered it as Mono->Stereo only",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 2,
+   "slot": 9,
+   "counts": [
+    2,
+    1,
+    2
+   ],
+   "variant": 1122
+  }
+ },
+ "drummer-move-mute-split-13-0-logic": {
+  "path": "drummer-move-mute-split-13-0.logicx",
+  "note": "In Logic Pro 13.0 on drummer-20-acoustic-13-0-logic: the Indie Pop region moved to bar 3 (Edit > Move > To Playhead), muted in the Region inspector, then split at bar 5 (Edit > Split > Regions at Playhead); one Save As after each, this is the third",
+  "facts": {
+   "format": 2514,
+   "tracks": 21,
+   "input": "drummer-20-acoustic-13-0-logic",
+   "region": "Drummer - Indie Pop",
+   "pieces": [
+    [
+     3,
+     29
+    ],
+    [
+     5,
+     90
+    ]
+   ],
+   "key_event_tick": 38400
+  }
+ },
+ "drummer-to-midi-region-13-0-logic": {
+  "path": "drummer-to-midi-region-13-0.logicx",
+  "note": "The save before, then Edit > Convert > To MIDI Region on the Indie Disco region and Save As, Logic Pro 13.0",
+  "facts": {
+   "format": 2514,
+   "tracks": 21,
+   "input": "drummer-20-acoustic-13-0-logic",
+   "region": "Drummer - Indie Disco",
+   "events": {
+    "0x32": 1,
+    "0x70": 1,
+    "0x90": 122
+   }
+  }
+ },
+ "monochain-fuzzwah-mono-ours-13-0": {
+  "path": "monochain-fuzzwah-mono-ours-13-0.logicx",
+  "note": "logic add-plugin --plugin Fuzz-Wah --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "monochain-fuzzwah-mono-ours-resave-13-0-1-logic": {
+  "path": "monochain-fuzzwah-mono-ours-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's Save As, with no change, of this tool's write (the save before): logic add-plugin --plugin Fuzz-Wah --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "monochain-spectralgate-mono-ours-13-0": {
+  "path": "monochain-spectralgate-mono-ours-13-0.logicx",
+  "note": "logic add-plugin --plugin Spectral Gate --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "monochain-spectralgate-mono-ours-resave-13-0-1-logic": {
+  "path": "monochain-spectralgate-mono-ours-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's Save As, with no change, of this tool's write (the save before): logic add-plugin --plugin Spectral Gate --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 1,
+   "slot": 9,
+   "counts": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "monochain-rotor-turn-ours-13-0": {
+  "path": "monochain-rotor-turn-ours-13-0.logicx",
+  "note": "logic add-plugin --plugin Rotor Cabinet --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 2,
+   "slot": 9,
+   "counts": [
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "monochain-rotor-turn-ours-resave-13-0-1-logic": {
+  "path": "monochain-rotor-turn-ours-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's Save As, with no change, of this tool's write (the save before): logic add-plugin --plugin Rotor Cabinet --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 2,
+   "slot": 9,
+   "counts": [
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "monochain-evoc-turn-ours-13-0": {
+  "path": "monochain-evoc-turn-ours-13-0.logicx",
+  "note": "logic add-plugin --plugin EVOC 20 Filterbank --channel Audio 1 on stockfx-dynamics2-mono-13-0 (format 2514)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 2,
+   "slot": 9,
+   "counts": [
+    2,
+    1,
+    2
+   ]
+  }
+ },
+ "monochain-evoc-turn-ours-resave-13-0-1-logic": {
+  "path": "monochain-evoc-turn-ours-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's Save As, with no change, of this tool's write (the save before): logic add-plugin --plugin EVOC 20 Filterbank --channel Audio 1",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "stockfx-dynamics2-mono-13-0",
+   "channel": "Audio 1",
+   "channel_width": 2,
+   "slot": 9,
+   "counts": [
+    2,
+    1,
+    2
+   ]
+  }
  }
 }

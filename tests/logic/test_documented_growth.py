@@ -25,7 +25,11 @@ GROWTH = [("docs/commands.md",
            "On a project with no saved strip or loaded patch at the reference's key, `add-plugin`, `chains` and "
            "`transplant` no longer set the slot key range a grown chain needs from the project's distance from its "
            "highest slot key. On any project the mixer shows fifteen slots at most once "
-           "they have written a slot, and all three refuse a slot past the fifteenth audio effect slot.")]
+           "they have written a slot, and all three refuse a slot past the fifteenth audio effect slot."),
+          ("CHANGELOG.md",
+           "On a project with a saved strip or loaded patch at the reference's key and no MIDI effect, a chain grown "
+           "by `add-plugin`, `chains` or `transplant` moves the slot key range up one key for each slot more the "
+           "mixer then shows.")]
 
 
 def flat(text: str) -> str:
@@ -59,24 +63,28 @@ def clear(c: Growth) -> int:
     return max(0, c.end - min(kept) + 1) if kept else 0
 
 
-def from_highest(c: Growth, midi: bool = True, floor: bool = True, passes: bool = True) -> int:
-    """With a strip or patch at the reference's key: the input's distance from its highest slot key kept, less the
-    MIDI effects past the first, three keys at least, once a chain passes that key."""
+def from_highest(c: Growth, midi: bool = True) -> int:
+    """The input's distance from its highest slot key kept, less the MIDI effects past the first, three keys at
+    least, once a chain passes that key."""
     highest, ref = c.kb.highest, c.before.reference
-    if passes and highest is not None and c.end <= highest:
+    if highest is not None and c.end <= highest:
         return ref
     room = 3 if highest is None else ref - highest - (c.kb.midi_extra if midi else 0)
-    return max(ref, c.end + (max(3, room) if floor else room))
+    return max(ref, c.end + max(3, room))
 
 
-def from_shown(c: Growth) -> int:
+def from_shown(c: Growth, floor: bool = True) -> int:
     kept = 0 if c.midi_held else shown_after(c) - shown_before(c)
-    floor = c.kb.first + shown_after(c) + 1 - c.before.reference
-    return c.before.reference + max(0, kept, floor, clear(c))
+    least = c.kb.first + shown_after(c) + 1 - c.before.reference if floor else 0
+    return c.before.reference + max(0, kept, least, clear(c))
 
 
 def stated_reference(c: Growth) -> int:
-    return from_highest(c) if c.reference else from_shown(c)
+    """With a strip or patch at the reference's key the range rises as far as the slots shown do; with a MIDI effect
+    as well it keeps its distance from the highest slot key."""
+    if not c.reference:
+        return from_shown(c)
+    return from_highest(c) if c.before.midi else from_shown(c, floor=False)
 
 
 def nothing_to_move(c: Growth) -> bool:
@@ -108,14 +116,10 @@ def kind(c: Growth) -> str:
         return "refused"
     if nothing_to_move(c):
         return "nothing to move"
+    if c.reference and c.before.midi:
+        return "strip: MIDI decides" if from_highest(c) != from_highest(c, midi=False) else "strip: with MIDI"
     if c.reference:
-        if from_highest(c) != from_highest(c, midi=False):
-            return "strip: MIDI decides"
-        if from_highest(c) != from_highest(c, floor=False):
-            return "strip: three keys decide"
-        if from_highest(c) != from_highest(c, passes=False):
-            return "strip: passing the highest key decides"
-        return "strip: under the highest key" if from_highest(c) == c.before.reference else "strip: distance kept"
+        return "strip: the slots shown rise" if stated_reference(c) > c.before.reference else "strip: the slots shown stay"
     if c.before.midi:
         return "midi"
     if not blank_laid(c):
@@ -150,6 +154,14 @@ class TheGrowthIsWhatTheSentenceSaysTest(unittest.TestCase):
                                      (stated_reference(c), tuple((o, k + moved) for o, k in c.before.archives),
                                       shown_after(c)))
 
+    def test_under_a_strip_or_patch_the_range_rises_a_key_for_each_slot_more_the_mixer_shows(self):
+        ran = [c for c in self.cases if c.refusal is None and c.reference and not c.before.midi]
+        for c in ran:
+            with self.subTest(c.name):
+                self.assertEqual(c.after.reference - c.before.reference, max(0, c.after.shown - c.before.shown))
+        self.assertLessEqual({0, 1, 2}, {c.after.shown - c.before.shown for c in ran})
+        self.assertLessEqual({"add-plugin", "chains", "transplant"}, {c.writer for c in ran})
+
     def test_on_a_project_laid_out_as_a_blank_one_it_lands_where_logic_puts_it(self):
         for c in self.cases:
             if c.refusal is None and blank_laid(c) and not clear(c) and wanted_after(c) >= c.before.wanted:
@@ -181,12 +193,11 @@ class TheGrowthIsWhatTheSentenceSaysTest(unittest.TestCase):
         `transplant` and an `Inst` channel's slot 16 by `chains`, a mixer showing sixteen brought to fifteen."""
         kinds = {kind(c) for c in self.cases}
         self.assertLessEqual({"refused", "midi", "off the layout", "Logic's place", "nothing to move",
-                              "strip: under the highest key",
-                              "strip: MIDI decides", "strip: three keys decide",
-                              "strip: passing the highest key decides", "strip: distance kept"}, kinds)
+                              "strip: MIDI decides", "strip: the slots shown rise", "strip: the slots shown stay"},
+                             kinds)
         for fmt in (MEASURED_FORMAT, LOGIC_13_0):
             with self.subTest(format=fmt):
-                self.assertLessEqual({"Logic's place", "off the layout", "refused", "strip: distance kept"},
+                self.assertLessEqual({"Logic's place", "off the layout", "refused", "strip: the slots shown rise"},
                                      {kind(c) for c in self.cases if c.fmt == fmt})
         grown = [c for c in self.cases if c.refusal is None and c.after.reference > c.before.reference]
         self.assertEqual({c.writer for c in grown}, {"add-plugin", "transplant", "chains"})

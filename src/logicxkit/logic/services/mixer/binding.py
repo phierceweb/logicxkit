@@ -37,7 +37,7 @@ import struct
 from dataclasses import dataclass
 
 from ..arrange.environment import channel_objects
-from .mixer import CHANNEL_TAG, device_inputs
+from .mixer import CHANNEL_TAG, LABEL_AT, device_inputs
 from ..stream.stream import HEADER, NO_KEY, VER_OFF, ProjRecord, project_records
 from ..stream.validate import file_format
 
@@ -45,7 +45,6 @@ TRAILER = {6: (16, None, None), 7: (48, 32, 16)}   # class -> own, destination, 
 UUID_LEN = 16
 STACK_INDEX_AT = 110
 IN_USE_AT = 24
-LABEL_AT = 60
 _LABEL_MAX = 32
 _MIN_PAYLOAD = 200   # the 201-byte stubs are the shortest real channel records
 _ZERO = bytes(UUID_LEN)

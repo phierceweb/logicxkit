@@ -3,6 +3,41 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.19.0 — 2026-12-14
+
+### Added
+
+- `swap-plugin` and `replace-plugin --translate` write a Pro-C 3's whole state from the Pro-C 2 it replaces.
+- Pro-C 3 is a compressor to `settings` and `--set`, to `--translate` and `swap-plugin`, to `tracking-chains`
+  and to `chains --verify`.
+- `logic midi` and `logic regions` list the Drummer regions Logic 13 generates and `midi --export` writes
+  their notes; an edit of one is refused.
+- `--plan` on `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`,
+  `clear-slots`, `route`, `send`, `strip-save`, `reorder`, `colour`, `rename`, `hide`, `add-track`,
+  `stack-create` and `migrate`: the edit is run in memory and reported, and nothing is written; `--out` is
+  not needed with it.
+
+### Changed
+
+- Requires `groovebin~=0.10.0`.
+- On a project with a saved strip or loaded patch at the reference's key and no MIDI effect, a chain grown
+  by `add-plugin`, `chains` or `transplant` moves the slot key range up one key for each slot more the
+  mixer then shows.
+- `add-plugin` leaves a mono audio channel that holds only mono effects of Logic's own reading stereo once it puts a
+  Rotor Cabinet or EVOC 20 Filterbank after them, as Logic's slot menu does, and refuses one ahead of such an
+  effect; an effect of Logic's own with a mono build that it then adds ahead of that plug-in goes in mono.
+- A Fuzz-Wah or Spectral Gate that `add-plugin` or `replace-plugin` puts on a mono audio channel holding only mono
+  effects of Logic's own goes in mono, as Logic's slot menu inserts it, and the channel reads mono still.
+
+### Fixed
+
+- `replace-plugin`, `swap-plugin` and `tracking-chains` leave every other plug-in on the channel in the slot
+  it was in when the slot after the replaced one is empty.
+- `replace-plugin` replaces a mono channel's one Fuzz-Wah, Spectral Gate or Rotor Cabinet with another of the three.
+- `remove-plugin` and `replace-plugin` take out the Fuzz-Wah, Spectral Gate, Rotor Cabinet or EVOC 20 Filterbank
+  that is last on a mono audio channel reading stereo with only Logic's mono effects ahead of it, or put an effect of
+  Logic's own with a mono build in its place, and the channel reads mono again.
+
 ## 0.18.0 — 2026-11-29
 
 ### Changed

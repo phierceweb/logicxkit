@@ -13,6 +13,8 @@ CHANNEL_TAG = b"OCuA"
 
 CHANNEL_FMT_AT = 123    # the channel's own width: OCuA payload +123, a literal channel count
 CHANNEL_BASE_AT = 28          # every channel record's own copy of the project's slot base
+LABEL_AT = 60                 # the channel's label, a space then its name: ` Audio 1`
+STEREO_INPUT_AT = 86          # what feeds the chain is stereo: on an instrument channel, its instrument
 MIXER_MIN = 200                     # a channel record proper is longer than its stubs and 14-byte shells
 
 

@@ -83,5 +83,23 @@ class RealHostTest(unittest.TestCase):
         self.assertEqual([d.split(":")[0] for d in found.differ], ["id 2 (Band 1 Frequency)", "id 5 (Band 1 Shape)"])
 
 
+PROC3 = ("proc3-defaults-13-0-logic", "proc3-swap-cuts-mid-ours-resave-13-0-logic")
+
+
+@_goldens.needs(*PROC3)
+class ProC3HostTest(unittest.TestCase):
+    def setUp(self):
+        if not (AuHost.available() and (COMPONENTS / "FabFilter Pro-C 3.component").is_dir()):
+            if os.environ.get("LOGICXKIT_REQUIRE_GOLDENS") == "1":
+                self.fail("the AU host and FabFilter's Pro-C 3 are required here")
+            self.skipTest("the AU host and FabFilter's Pro-C 3")
+
+    def test_pro_c_3_reads_all_100_ids_as_logics_slot_and_a_re_saved_write_hold_them(self):
+        for key in PROC3:
+            with self.subTest(key):
+                found = check_state(fabfilter(key), AuHost())
+                self.assertEqual((found.differ, found.agreed), ([], 100))
+
+
 if __name__ == "__main__":
     unittest.main()

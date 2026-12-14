@@ -1,5 +1,5 @@
 """Packaged natives placed at the other width and copies given their own ids, as Logic re-saved
-them: an Expander re-stamped onto a stereo channel and a Fuzz-Wah's one build on a mono channel
+them: an Expander re-stamped onto a stereo channel and a stereo Fuzz-Wah after a mono chain
 kept byte for byte; two Channel EQs with stamped ids kept, where one id on both was reassigned.
 Skips without the public corpus."""
 

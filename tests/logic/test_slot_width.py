@@ -155,12 +155,28 @@ class WidthNoOpTest(unittest.TestCase):
         src = self._slot(2, 166)
         self.assertEqual(set_slot_format(src, 2), src)
 
-    def test_a_one_build_plugin_is_left_as_it_is(self):
-        """Fuzz-Wah, Spectral Gate and Rotor Cabinet go onto a mono channel as Mono -> Stereo:
-        Logic writes the stereo record there too, so nothing is re-stamped."""
+    def _fields(self, raw: bytes) -> tuple:
+        """Config index, the three counts, the variant id and the main bus byte."""
+        p = raw[36:]
+        return p[81], (p[84], p[118], p[119]), struct.unpack_from("<H", p, 116)[0], p[156]
+
+    def test_fuzz_wah_and_spectral_gate_have_a_mono_build(self):
         from logicxkit.logic import set_slot_format
-        raw = self._slot(2, 155)
-        self.assertEqual(set_slot_format(raw, 1), raw)
+        for type_id in (155, 168):
+            with self.subTest(type_id):
+                mono = set_slot_format(self._slot(2, type_id), 1)
+                self.assertEqual(self._fields(mono), (1, (1, 1, 1), 0x0501, 1))
+                self.assertEqual(set_slot_format(mono, 2), self._slot(2, type_id))
+
+    def test_rotor_cabinet_and_evoc_20_filterbank_take_one_channel_and_give_two_on_a_mono_chain(self):
+        """Logic has no mono build of either: the record counts 2, 1, 2 with the mono config index."""
+        from logicxkit.logic import set_slot_format
+        for type_id in (230, 221):
+            with self.subTest(type_id):
+                turned = set_slot_format(self._slot(2, type_id), 1)
+                self.assertEqual(self._fields(turned), (1, (2, 1, 2), 0x0501, 1))
+                self.assertEqual(set_slot_format(turned, 1), turned)
+                self.assertEqual(set_slot_format(turned, 2), self._slot(2, type_id))
 
         from logicxkit.logic import set_slot_format
         with self.assertRaises(ValueError):

@@ -7,8 +7,9 @@ Complexity slider, `fillsAmount` the Fill Amount knob, `swing` the Swing knob (e
 per save), `CharacterIdentifier` the drummer, `Preset.Name` the preset — and `GeneratorMemento`
 is the generator's bookkeeping (seeds, the last generate's start and length, parameter
 snapshots). The performance itself is the notes in the region's sequence, whose `qeSM` names
-the region ("Drummer - Pop Rock"). One region so far: a record is paired with the drummer
-sequence in record order.
+the region ("Drummer - Pop Rock"). A record is paired with the drummer sequence in record order:
+one region on those saves, twenty on Logic 13.0's `drummer-20-acoustic-13-0-logic`, nineteen of them
+by the drummer's own name.
 """
 
 from __future__ import annotations

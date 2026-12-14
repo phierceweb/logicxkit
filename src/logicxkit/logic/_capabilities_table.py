@@ -147,7 +147,9 @@ CAPABILITIES = (
                "file; on the example written onto a copy of `inserts-native-logic`, Logic 12.4 showed every "
                "slot as the file holds it (2026-10-09). A third-party slot is read by the plug-in through the "
                "headless AU host instead: Pro-C 2 and Pro-Q 4 report every id as `write-proc` and `translate-proq` "
-               "hold it, and Pro-Q 4 names a value it will not keep (2026-11-02)"
+               "hold it, and Pro-Q 4 names a value it will not keep (2026-11-02); Pro-C 3 reports all 100 as Logic's "
+               "own slot and a re-saved write hold them (`proc3-defaults-13-0-logic`, "
+               "`proc3-swap-cuts-mid-ours-resave-13-0-logic`, 2026-12-05)"
                ". On a Logic 13.0 save (format 2514) — Logic 13.0's re-save of the library-setting save — the example chain keyed by the channel's reference was re-saved by Logic 13.0 with the three slots and the reference as written; 13.0 set the count record's copy of the shown-slot word (`nCuA +61`, 3 → 4, written too) and cleared the new Enveloper slot's per-plug-in token (`+76`), the two bytes a fresh write then differs in (2026-11-13, `chains-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("retrack",), "CONFIRMED", "yes",
                "Changes a label, never a chain; basename-only library match. `--channel` repoints one "

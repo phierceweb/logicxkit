@@ -24,7 +24,7 @@ from groovebin.transforms import merge
 
 from ..song.events import BAR_ONE, END_TYPE, LINE, PPQ, events
 from ..stream.stream import HEADER, project_records, reassemble
-from .midi import DATA1_AT, DATA2_AT, LENGTH_AT, LENGTH_LINE, MidiRegion, read_midi
+from .midi import DATA1_AT, DATA2_AT, LENGTH_AT, LENGTH_LINE, MidiRegion, read_midi, require_no_key_event
 from .midi_write import _pick_region, add_region, first_event_stamped, note_lines, region_length
 from ..stream.recbuild import rec
 from ..stream.sequence import Triple, sequences, triple_by_slot
@@ -165,6 +165,7 @@ def _source(data: bytes, slot: int, track_count: int | None) -> tuple[list[MidiR
     hits = [r for r in read_midi(data, track_count) if r.slot == slot]
     if not hits:
         raise ValueError(f"no MIDI region plays sequence slot {slot}")
+    require_no_key_event(hits[0])
     records = project_records(data)
     t = triple_by_slot(sequences(records), slot)
     return hits, t, split(records[t.end].raw[HEADER:])[0]

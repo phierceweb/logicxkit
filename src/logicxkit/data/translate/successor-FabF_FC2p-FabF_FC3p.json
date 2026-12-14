@@ -1,0 +1,486 @@
+{
+ "successor": true,
+ "plugin": "Pro-C 2",
+ "target": "Pro-C 3",
+ "from": [
+  "aumf",
+  "FC2p",
+  "FabF"
+ ],
+ "to": [
+  "aumf",
+  "FC3p",
+  "FabF"
+ ],
+ "evidence": "FabFilter Pro-C 2 (2.20) and Pro-C 3 (3.02) through the AU host, 2026-11-27 and 2026-11-30, a fixed test signal rendered through both and the difference measured against Pro-C 2's output (-137 dB or lower is float rounding; a deliberate mismatch reads -27 dB or higher). `params` is Pro-C 2's parameter id -> Pro-C 3's: 27 same-named parameters have the same stored range and print the same display at every one of 41 steps, and are copied as stored; `values` is an index table by the plug-ins' own value names (each Pro-C 2 style nulls against Pro-C 3's of the same name and no other; side-chain input, oversampling and the cut slopes keep their index; a mid shape goes to the EQ band shape of its name); `range` and `to_range` are the stored ranges an automation point's 0..1 spans where they differ (frequencies are log2 Hz in both). Lookahead Enabled becomes Maximum Lookahead: on is index 5, 20 ms, Pro-C 2's latency with lookahead on at any amount, and nulls at 5 and 20 ms; off is Off, and nulls with the knob at 0 or at 5 ms, so the knob is copied either way. The `side_chain` and `mid` groups count in Pro-C 2 only with Expert Mode on (off, each renders bit-identical to not being set), and Pro-C 3 has no such gate, so with it off they stay at Pro-C 3's defaults. One of them still counts with it off (`expert.off`): with Auto Gain on, a Stereo Link above 0.5, which is above 100%, changes Pro-C 2's output (-31 dB at 0.6, -17 dB at 1.0, the link mode moving it too, and not a level change alone), where 0.5 and below null and every other grouped parameter is bit-identical; Pro-C 3 at its defaults does not follow, so it is reported. With Expert Mode on, the low cut is side-chain EQ band 1, a manual mid band 2 and the high cut band 3 (`expert.sets` and `manual_mid.sets`: the bands marked used, the cuts' shapes), each nulling enabled, and a used band that is not enabled nulls against no band. A mid band on Auto has no analogue: its gain does nothing (nulls with no cut, either cut alone, and both cuts far apart at +12 dB), but with both cuts on and close together (900 Hz, 1.1 kHz) the difference is -8.8 dB, whatever Mid Enabled says. Audition Side Chain is a monitoring switch (-4 dB) and Display Enabled a display switch; neither is carried. `defaults` is Pro-C 3's own default state by id, which equals its parameter table's defaults; the parameters Pro-C 2 lacks keep them.",
+ "defaults": [
+  1,
+  -18,
+  0,
+  0,
+  0.6,
+  18,
+  60,
+  0.0993295,
+  0.4018759,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  -1,
+  0,
+  1,
+  0,
+  0,
+  0,
+  2,
+  0,
+  0.1,
+  0.5,
+  0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  1,
+  9.965784,
+  0,
+  0.5,
+  0,
+  1,
+  0,
+  1,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  3,
+  1,
+  0
+ ],
+ "expert": {
+  "id": 15,
+  "sets": {
+   "32": 1,
+   "37": 2,
+   "50": 1,
+   "55": 4
+  },
+  "off": {
+   "on": 14,
+   "above": [
+    18,
+    0.5
+   ],
+   "note": "Auto Gain: with Expert Mode off Pro-C 2 still shapes it by a Stereo Link above 100%; no analogue in Pro-C 3, whose side chain stays at its defaults, so the level differs"
+  }
+ },
+ "manual_mid": {
+  "auto": 23,
+  "cuts": [
+   20,
+   29
+  ],
+  "sets": {
+   "41": 1
+  },
+  "note": "side chain: Pro-C 2's mid band on Auto has no analogue in Pro-C 3; with both cuts on, the side chain differs where they sit close together"
+ },
+ "params": {
+  "0": {
+   "to": 0,
+   "name": "Style",
+   "values": [
+    0,
+    8,
+    9,
+    10,
+    11,
+    12,
+    3,
+    13
+   ],
+   "range": [
+    0,
+    7
+   ],
+   "to_range": [
+    0,
+    13
+   ]
+  },
+  "1": {
+   "to": 1,
+   "name": "Threshold"
+  },
+  "2": {
+   "to": 4,
+   "name": "Ratio"
+  },
+  "3": {
+   "to": 5,
+   "name": "Knee"
+  },
+  "4": {
+   "to": 6,
+   "name": "Range"
+  },
+  "5": {
+   "to": 7,
+   "name": "Attack"
+  },
+  "6": {
+   "to": 8,
+   "name": "Release"
+  },
+  "7": {
+   "to": 9,
+   "name": "Auto Release"
+  },
+  "8": {
+   "to": 10,
+   "name": "Lookahead"
+  },
+  "9": {
+   "to": 11,
+   "name": "Hold"
+  },
+  "10": {
+   "to": 15,
+   "name": "Wet Gain"
+  },
+  "11": {
+   "to": 16,
+   "name": "Wet Pan"
+  },
+  "12": {
+   "to": 17,
+   "name": "Dry Gain"
+  },
+  "13": {
+   "to": 18,
+   "name": "Dry Pan"
+  },
+  "14": {
+   "to": 19,
+   "name": "Auto Gain"
+  },
+  "15": {
+   "to": 20,
+   "name": "Side Chain Expert Mode",
+   "lane": false
+  },
+  "16": {
+   "to": 21,
+   "name": "Side Chain Input",
+   "values": [
+    0,
+    1
+   ],
+   "range": [
+    0,
+    1
+   ],
+   "to_range": [
+    0,
+    3
+   ],
+   "group": "side_chain"
+  },
+  "17": {
+   "to": 22,
+   "name": "Side Chain Level",
+   "group": "side_chain"
+  },
+  "18": {
+   "to": 26,
+   "name": "Stereo Link",
+   "group": "side_chain"
+  },
+  "19": {
+   "to": 27,
+   "name": "Stereo Link Mode",
+   "group": "side_chain"
+  },
+  "20": {
+   "to": 33,
+   "name": "Side Chain Low Enabled",
+   "group": "side_chain"
+  },
+  "21": {
+   "to": 34,
+   "name": "Side Chain Low Frequency",
+   "range": [
+    4.321928,
+    14.287712
+   ],
+   "to_range": [
+    3.321928,
+    14.872674
+   ],
+   "group": "side_chain"
+  },
+  "22": {
+   "to": 38,
+   "name": "Side Chain Low Slope",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "range": [
+    0,
+    8
+   ],
+   "to_range": [
+    0,
+    9
+   ],
+   "group": "side_chain"
+  },
+  "23": {
+   "to": null,
+   "name": "Side Chain Mid Auto"
+  },
+  "24": {
+   "to": 42,
+   "name": "Side Chain Mid Enabled",
+   "group": "mid"
+  },
+  "25": {
+   "to": 43,
+   "name": "Side Chain Mid Frequency",
+   "range": [
+    4.321928,
+    14.287712
+   ],
+   "to_range": [
+    3.321928,
+    14.872674
+   ],
+   "group": "mid"
+  },
+  "26": {
+   "to": 44,
+   "name": "Side Chain Mid Gain",
+   "group": "mid"
+  },
+  "27": {
+   "to": 45,
+   "name": "Side Chain Mid Q",
+   "group": "mid"
+  },
+  "28": {
+   "to": 46,
+   "name": "Side Chain Mid Shape",
+   "values": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    7
+   ],
+   "range": [
+    0,
+    5
+   ],
+   "to_range": [
+    0,
+    9
+   ],
+   "group": "mid"
+  },
+  "29": {
+   "to": 51,
+   "name": "Side Chain High Enabled",
+   "group": "side_chain"
+  },
+  "30": {
+   "to": 52,
+   "name": "Side Chain High Frequency",
+   "range": [
+    4.321928,
+    14.287712
+   ],
+   "to_range": [
+    3.321928,
+    14.872674
+   ],
+   "group": "side_chain"
+  },
+  "31": {
+   "to": 56,
+   "name": "Side Chain High Slope",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "range": [
+    0,
+    8
+   ],
+   "to_range": [
+    0,
+    9
+   ],
+   "group": "side_chain"
+  },
+  "32": {
+   "to": null,
+   "name": "Audition Side Chain",
+   "group": "side_chain",
+   "report": {
+    "at": 1,
+    "note": "Audition Side Chain on: a monitoring switch, not carried"
+   }
+  },
+  "33": {
+   "to": 87,
+   "name": "Audition Triggering"
+  },
+  "34": {
+   "to": 88,
+   "name": "Mix"
+  },
+  "35": {
+   "to": 89,
+   "name": "Input Level"
+  },
+  "36": {
+   "to": 90,
+   "name": "Input Pan"
+  },
+  "37": {
+   "to": 91,
+   "name": "Output Level"
+  },
+  "38": {
+   "to": 92,
+   "name": "Output Pan"
+  },
+  "39": {
+   "to": 93,
+   "name": "Bypass"
+  },
+  "40": {
+   "to": 94,
+   "name": "Oversampling",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "range": [
+    0,
+    2
+   ],
+   "to_range": [
+    0,
+    5
+   ]
+  },
+  "41": {
+   "to": 95,
+   "name": "Lookahead Enabled",
+   "values": [
+    0,
+    5
+   ],
+   "range": [
+    0,
+    1
+   ],
+   "to_range": [
+    0,
+    5
+   ]
+  },
+  "42": {
+   "to": 96,
+   "name": "Midi State"
+  },
+  "43": {
+   "to": 97,
+   "name": "Meter Scale"
+  },
+  "44": {
+   "to": null,
+   "name": "Display Enabled"
+  },
+  "45": {
+   "to": 98,
+   "name": "Knee Display Enabled"
+  }
+ }
+}

@@ -23,6 +23,10 @@ class SlotNamesTest(unittest.TestCase):
     def test_a_third_party_answers_to_its_code_and_its_map_name(self):
         self.assertEqual(slot_names(au_payload({1: -18.0}), MAPS), {"fabf/fc2p", "pro-c 2"})
 
+    def test_pro_c_3_answers_to_its_code_and_its_map_name(self):
+        from logic.test_translate_proc3 import proc3_payload
+        self.assertEqual(slot_names(proc3_payload(), MAPS), {"fabf/fc3p", "pro-c 3"})
+
     def test_an_unknown_native_answers_to_its_type_id_alone(self):
         self.assertEqual(slot_names(native_payload([0.0] * 5, type_id=9999), MAPS), {"9999"})
 

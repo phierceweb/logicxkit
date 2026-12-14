@@ -141,6 +141,35 @@ def missing_strips(mapping: dict[str, str], library: Path) -> list[str]:
     return sorted(wanted - present)
 
 
+def _repoint_all(project: Path, left: dict, mapping: dict[str, str], category: str, write: bool) -> tuple[list, dict]:
+    """`retrack` over every alternative of ``project`` not in ``left``, each written back when
+    ``write`` -> the per-alternative reports and their totals."""
+    alts, total = [], {"repointed": 0, "changes": [], "untouched": [], "left": left}
+    for data_file in sorted(project.glob("Alternatives/*/ProjectData")):
+        if data_file.parent.name in left:
+            continue
+        before = data_file.read_bytes()
+        after, report = retrack(before, mapping, category)
+        if len(after) != len(before):
+            raise AssertionError(f"{data_file} changed length")
+        if write:
+            data_file.write_bytes(after)
+        alts.append((data_file.parent.name, report))
+        total["repointed"] += report["repointed"]
+        total["changes"] += report["changes"]
+        total["untouched"] = sorted(set(total["untouched"]) | set(report["untouched"]))
+    return alts, total
+
+
+def retrack_plan(src: Path, mapping: dict[str, str], category: str) -> dict:
+    """What `retrack_bundle` would report, with nothing copied or written."""
+    project = find_project(src)
+    alts, total = _repoint_all(project, stale_alternatives(project), mapping, category, write=False)
+    if not alts:
+        raise ValueError(f"no Alternatives/*/ProjectData under {project} — nothing was changed")
+    return {"source": project, "alternatives": alts, **total}
+
+
 def retrack_bundle(src: Path, dest_dir: Path, mapping: dict[str, str], category: str) -> dict:
     """Copy a project and repoint every alternative's references. Input is never written.
 
@@ -166,20 +195,7 @@ def retrack_bundle(src: Path, dest_dir: Path, mapping: dict[str, str], category:
     _clone_tree(root, staging)
     staged_project = staging if root == project else staging / project.relative_to(root)
 
-    alts, total = [], {"repointed": 0, "changes": [], "untouched": [], "left": left}
-    for data_file in sorted(staged_project.glob("Alternatives/*/ProjectData")):
-        if data_file.parent.name in left:
-            continue
-        before = data_file.read_bytes()
-        after, report = retrack(before, mapping, category)
-        if len(after) != len(before):
-            raise AssertionError(f"{data_file} changed length")
-        data_file.write_bytes(after)
-        alts.append((data_file.parent.name, report))
-        total["repointed"] += report["repointed"]
-        total["changes"] += report["changes"]
-        total["untouched"] = sorted(set(total["untouched"]) | set(report["untouched"]))
-
+    alts, total = _repoint_all(staged_project, left, mapping, category, write=True)
     if not alts:
         shutil.rmtree(staging)
         raise ValueError(f"no Alternatives/*/ProjectData under {project} — nothing was changed")

@@ -19,7 +19,8 @@ carry third-party records whose +84/+118/+119 disagree with the channel (29 acro
 corpus), so the width check stays native-only. A plug-in record whose index disagrees with its
 key is no slot to those checks; the key check reports it. Two of Logic's own are left out: a
 MIDI effect's record, keyed past the audio slots with an index of its own, and the width of a
-channel's instrument, which is the chain's input where the channel's width is its output.
+channel's instrument, which is the chain's input where the channel's width is its output; and one of
+Logic's mono effects ahead of the first Mono → Stereo plug-in of an audio channel fed mono (`chain_width`).
 """
 
 from __future__ import annotations
@@ -29,16 +30,13 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 from ..._binary import find_blocks
-from ..mixer.mixer import CHANNEL_FMT_AT, CHANNEL_TAG, channel_formats, is_mixer_record
+from ..mixer.chain_width import fed_mono, kept_stereo, mono_effect, turn
+from ..mixer.mixer import CHANNEL_FMT_AT, CHANNEL_TAG, STEREO_INPUT_AT, channel_formats, is_mixer_record
 from ..mixer.slot_identity import slot_header
 from ..mixer.slot_width import slot_format
 from ..mixer.slots import SLOT_INDEX_AT, _PLUGIN_MARKS, slot_index_base
 from .stream import BODY_START, HEADER, NO_KEY, TOTAL_AT, project_records
-from ..mixer.slot_width import one_build
 from ..mixer.slots import archive_index, is_plugin_slot, property_key_base
-
-STEREO_INPUT_AT = 86                 # the channel's input is stereo: an instrument channel's instrument (`channel_width`)
-
 
 def _is_midi_effect(raw: bytes) -> bool:
     """A MIDI effect's record: keyed past the audio slots, its index counted among its own."""
@@ -86,6 +84,7 @@ def validate_project(data: bytes) -> list[str]:
 
     inputs = {r.owner: r.raw[HEADER + STEREO_INPUT_AT] for r in records
               if r.tag == CHANNEL_TAG and r.key == NO_KEY and len(r.raw) - HEADER > STEREO_INPUT_AT}
+    mono_fed = fed_mono(records)
     for owner, found in sorted(slots.items()):
         keys = [r.key for r in found]
         if len(set(keys)) != len(keys):
@@ -96,8 +95,10 @@ def validate_project(data: bytes) -> list[str]:
             problems.append(
                 f"channel {owner}: colliding slot index {sorted(indices)} — Logic will hide a plugin")
 
-        # past a one-build plug-in the chain is stereo, and Logic stores the chain's output width
-        want = None if any(one_build(r.raw) for r in found) else formats.get(owner)
+        # Logic keeps a stereo Fuzz-Wah, Spectral Gate or Rotor Cabinet on a channel of either width
+        want = None if any(kept_stereo(r.raw) for r in found) else formats.get(owner)
+        # an audio channel fed mono reads stereo from its first Mono → Stereo plug-in on; ahead of it the chain is mono
+        turns_at = turn(found) if owner in mono_fed else None
         for record in found:
             got = slot_format(record.raw) if b"GAMETSPP" in record.raw else None
             head = slot_header(record.raw[HEADER:])
@@ -105,6 +106,8 @@ def validate_project(data: bytes) -> list[str]:
                 if got and owner in inputs and inputs[owner] != (1 if got == 2 else 0):
                     problems.append(f"channel {owner} key {record.key}: a {'stereo' if got == 2 else 'mono'} instrument "
                                     f"over a channel whose input byte reads {inputs[owner]}")
+                continue
+            if turns_at is not None and record.key < turns_at and mono_effect(record.raw):
                 continue
             if want and got and got != want:
                 problems.append(

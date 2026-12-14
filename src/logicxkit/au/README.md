@@ -41,7 +41,17 @@ Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
   FabFilter (Pro-Q 4) uses a `FabFilterPluginState` blob in the `.ffp` layout
   (`FFBS`, a version, 600 float32 LE values by parameter id, then a trailer
   with the preset name); band n is the 23 values from id 23(n−1), 24 bands
-  (`data/translate/FabF_FQ4p.json` names them).
+  (`data/translate/FabF_FQ4p.json` names them). Pro-C 3 keeps its state the
+  same way: `FFBS`, version 1, 100 float32 LE values, value i the parameter id
+  i (100 of 100 against the host at its defaults and on a random state,
+  2026-11-27), then a trailer: `FC3p`, u32 3, u32 0, i32 -1, u32 1, a
+  length-prefixed string, u32 0, and `CuSV` with one custom value,
+  `_PerTrackIndex` = `-1`. The string is the track's name in a Logic save
+  (`Audio 2`, `Audio 1`; `proc3-defaults-13-0-logic`) and `Pro-C` from a bare
+  host; Logic rewrites it to the slot's own track when it saves
+  (`proc3-other-track-ours-resave-13-0-logic`). Pro-Q 4's trailer names its
+  track in the same place. A fresh Pro-C 3's 100 values in Logic are its
+  parameter table's defaults.
 - **iZotope Neutron 5** — its `data` blob is not pairs: a 16-byte header
   (magic `0x0080fb83`, a version, the packed and the plain length) over
   zlib-compressed JSON of typed values in real units, under
@@ -51,7 +61,7 @@ Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
   record's XML plist holds the state as base64 `<data>`, wrapped at 68
   characters with a tab per line. A value is patched into the decoded blob (a
   pair's float32 BE by id for Pro-C 2 and Pro-MB, a float32 LE by id in the
-  FFBS blob for Pro-Q 4) and re-encoded into the same span, the whitespace
+  FFBS blob for Pro-Q 4 and Pro-C 3) and re-encoded into the same span, the whitespace
   kept, so the XML's length word and every byte around it stay as Logic wrote
   them.
 - **A state against the plug-in's own reading** (`services/state_check.py`) —
@@ -60,7 +70,16 @@ Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
   600 as decoded (`write-proc`, `translate-proq`); Pro-Q 4 keeps a band's
   frequency in its range and its shape among its shapes (1e6 Hz came back
   14.8727, shape 99 came back 9), Pro-C 2 reports a pair past its range as
-  written. `chains --verify` reads third-party slots this way.
+  written. Pro-C 3 reports all 100 (`proc3-defaults-13-0-logic` and each
+  re-saved write). `chains --verify` reads third-party slots this way.
+- **Pro-C 3 will not take a Pro-C 2 state from a host** (2026-11-27). A
+  ClassInfo restore of anything tagged Pro-C 2 is refused (-10851): the pairs
+  plist, the same with the subtype rewritten, Pro-C 2's `.ffp` bytes as the
+  blob. An FFBS with an `FC3p` trailer loads, by position, so Pro-C 2's id 4
+  lands on Pro-C 3's ratio. Neither AU migration property is implemented
+  (-10879). FabFilter's own conversion sits behind the plug-in's window, so
+  the Pro-C 2 to Pro-C 3 carry is a measured map
+  (`logic/services/translate/successor.py`).
 - **Waves `Waves_XPst`** — binary head + `<PresetChunkXMLTree>` XML whose
   `RealWorld` parameter text is positional real-unit values (`*` = unset).
   WaveShell AUs crash headless (objc class collision), so XPst is the only

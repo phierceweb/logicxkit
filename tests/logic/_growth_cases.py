@@ -9,7 +9,8 @@ MIDI effects and on one laid out off Logic's count, appends on those and on one 
 need, one a writer left with the reference under its slots, and a synthetic chain whose next slot would reach a record
 kept with the reference; `transplant` of one channel's chain onto the other and chain plans through `insert_slots`, as
 `chains` writes them. With a strip or a patch there: Logic's own such saves grown on every channel, two of them also
-shown sixteen slots and grown by an append, a chain plan and a transplant, and two synthetic projects, one with its
+by a chain plan one slot longer than the mixer shows, and shown sixteen slots and grown by an append, a chain plan and
+a transplant, and two synthetic projects, one with its
 reference two keys over the chain (grown on each channel, and by a chain plan ending on its highest key) and one
 carrying MIDI effects. Each case keeps what the writer left or its refusal, whatever its message, the facts read from
 the input, and the last slot key the edit leaves on its channel, read from the input's chain and the edit."""
@@ -256,6 +257,7 @@ def growth_cases() -> list[Growth]:
                 append(f"{key} {n}", data, "Audio 1")
                 data = chain(data, "Audio 1", 1)
     for key in REFERENCE_SAVES[:2]:
+        plan(key, project_data(_goldens.path(key)), "Audio 1", layout(project_data(_goldens.path(key))).shown + 1)
         sixteen = show_slots(project_data(_goldens.path(key)), 16)
         append(f"{key} showing sixteen", sixteen, "Audio 1")
         plan(f"{key} showing sixteen", sixteen, "Audio 1", 3)

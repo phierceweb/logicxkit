@@ -1,13 +1,16 @@
 """`logic migrate`: propose-map (or a map file), apply-template, the output renamed
-`CLAUDE migrated - <song>.logicx`, the checklist, and with `--verify` Logic's re-save compared."""
+`CLAUDE migrated - <song>.logicx`, the checklist, and with `--verify` Logic's re-save compared;
+with `--plan` the same run in memory, nothing written."""
 
 from __future__ import annotations
 
 import shutil
+import tempfile
 from pathlib import Path
 
 from ._apply_template import _copy_display, _left_alone, _rebased, _skip
-from ._edit import CommandError, bump_track_count, edit_copy, first_project_data
+from ._edit import (CommandError, bump_track_count, closing, edit_copy, first_project_data, needs_out, plan_step,
+                    planning)
 from .orchestrators import migrate
 from .orchestrators.apply_template import apply_template, session_only
 from .services.project.project import project_metadata
@@ -88,16 +91,32 @@ def _place(dest: Path, staging: Path, out_dir: Path, name: str) -> Path:
     return bundle.rename(bundle.with_name(name))
 
 
+def _display(template_project: Path, alternative: Path, plan: bool) -> list[str]:
+    """`_copy_display`'s lines; for a plan, made on a scratch copy of the alternative's display files."""
+    if not plan:
+        return _copy_display(template_project, alternative)
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in alternative.iterdir():
+            if f.is_file() and f.name != "ProjectData":
+                shutil.copy2(f, tmp)
+        return _copy_display(template_project, Path(tmp))
+
+
 def cmd_migrate(args) -> int:
     if args.map and args.save_map:
         print("  --save-map writes propose-map's draft; with --map nothing is proposed")
+        return 2
+    if planning(args) and (args.save_map or args.verify):
+        print(f"  --plan writes nothing and makes no copy: leave out {'--save-map' if args.save_map else '--verify'}")
+        return 2
+    if needs_out(args):
         return 2
     if args.verify and (problem := migrate.verify_problem()):
         print(f"  --verify refused: {problem}")
         return 2
     try:
         skip = _skip(args.skip)
-        song, out_dir = Path(args.project).expanduser(), Path(args.out).expanduser()
+        song, out_dir = Path(args.project).expanduser(), Path(args.out).expanduser() if args.out else None
         project, template_project = find_project(song), find_project(Path(args.template).expanduser())
         template, session = first_project_data(template_project), first_project_data(project)
         _one_song(song, project)
@@ -105,7 +124,7 @@ def cmd_migrate(args) -> int:
         print(f"  {e}")
         return 2
     name = migrate.output_name(project)
-    taken = [p for p in (out_dir / name, out_dir / Path(name).stem) if p.exists()]
+    taken = [p for p in (out_dir / name, out_dir / Path(name).stem) if p.exists()] if out_dir else []
     if taken:
         print(f"  REFUSING — {taken[0]} already exists; migrate never overwrites an output")
         return 2
@@ -134,7 +153,7 @@ def cmd_migrate(args) -> int:
         for op in ops:
             print("  " + op.line())
         if "display" not in skip:
-            for line in _copy_display(template_project, data_file.parent):
+            for line in _display(template_project, data_file.parent, planning(args)):
                 print("  " + line)
         if "modes" not in skip:
             from .services.song.modes import copy_modes
@@ -149,6 +168,14 @@ def cmd_migrate(args) -> int:
         outcomes.append(migrate.Outcome(alt, ops, kept))
         return out
 
+    if planning(args):
+        try:
+            plan_step(project, step)
+        except (CommandError, ValueError) as e:
+            print(f"  {e}")
+            return 1
+        closing(args)
+        return 1 if any(op.status == "failed" for o in outcomes for op in o.ops) else 0
     staging = out_dir / f".{Path(name).stem}.partial"
     fresh = not out_dir.exists()
     try:
@@ -198,7 +225,9 @@ def register(sub) -> None:
     ap = sub.add_parser("migrate", help="give a song a template's layout in one run (writes a renamed copy)")
     ap.add_argument("project", metavar="SONG", help="the song to migrate (a copy is made)")
     ap.add_argument("--template", required=True, help="the template project (read only)")
-    ap.add_argument("--out", required=True, help="output directory; the copy is 'CLAUDE migrated - <song>.logicx'")
+    ap.add_argument("--out", help="output directory; the copy is 'CLAUDE migrated - <song>.logicx'; not needed with --plan")
+    ap.add_argument("--plan", action="store_true",
+                    help="run the same migration in memory and print the lines the write would; writes nothing")
     ap.add_argument("--map", metavar="FILE", help="pair tracks as this map file says, instead of propose-map's draft")
     ap.add_argument("--save-map", metavar="FILE", help="write propose-map's draft here (never overwrites)")
     ap.add_argument("--skip", metavar="KIND,...", help="ops to leave out, as apply-template's --skip")

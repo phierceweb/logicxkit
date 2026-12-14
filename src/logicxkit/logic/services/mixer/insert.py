@@ -155,14 +155,16 @@ def _clones(plan: dict, formats: dict[int, int], owner: int,
 
 
 def insert_slots(data: bytes, plan: dict[int, list[tuple[bytes, int, object, int]]],
-                 drop: dict[int, set[int]] | None = None, grow: bool = True) -> bytes:
+                 drop: dict[int, set[int]] | None = None, grow: bool = True,
+                 keep_shown: bool = False) -> bytes:
     """Add slot records to channels. ``plan`` maps owner -> [(donor_raw, key, floats, limit)].
 
     Any existing record whose owner and key the plan writes is dropped, so re-running is
     idempotent rather than stacking duplicates. The match is on ``(owner, key)`` alone, not on
     the record's tag. ``drop`` removes further ``owner -> {key}`` records — the caller's way to
     clear a superseded copy the plan's own keys do not reach. The shown-slot count is raised to
-    the longest chain written plus one empty slot (`shown.show_slots`), and the reference and
+    the longest chain written plus one empty slot (`shown.show_slots`; ``keep_shown`` leaves it as
+    it stands), and the reference and
     the records around it move up by `key_range.growth` (``grow=False`` for a caller that moved
     the range itself): Logic's re-save of a three-slot chain written under a reference two keys
     up moved it, and every channel's archives, one key (`strip-reference-chains-resave-logic`).
@@ -224,7 +226,7 @@ def insert_slots(data: bytes, plan: dict[int, list[tuple[bytes, int, object, int
     head = bytearray(data[:BODY_START])
     struct.pack_into("<I", head, TOTAL_AT, len(body))
     result = bytes(head) + body
-    if any(plan.values()):
+    if any(plan.values()) and not keep_shown:
         needed = needed_shown(result, {o: max(e[1] for e in slots) for o, slots in plan.items() if slots}, index_base)
         result = show_slots(result, min(needed, MOST_SHOWN))
         if shown_slots(result) > MOST_SHOWN:

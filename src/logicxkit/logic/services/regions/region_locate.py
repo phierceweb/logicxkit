@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 from .audio_regions import AUDIO_ENTRY, AudioRegion, read_audio_regions
 from .flexmarkers import samples_per_tick
-from ..midi.midi import MIDI_ENTRY, MidiRegion, read_midi
+from ..midi.midi import MIDI_ENTRY, MidiRegion, read_midi, require_no_key_event
 from ..song.tempo import project_tempo, read_tempo_events
 
 
@@ -58,6 +58,14 @@ def located(data: bytes, number: int, track_count: int | None = None) -> Located
     if not 1 <= number <= len(regions):
         raise ValueError(f"region {number}: the listing has {len(regions)} region(s)")
     return regions[number - 1]
+
+
+def editable(data: bytes, number: int, track_count: int | None = None) -> Located:
+    """`located`, for an edit: a MIDI region holding a key signature event is refused."""
+    loc = located(data, number, track_count)
+    if loc.midi:
+        require_no_key_event(loc.midi)
+    return loc
 
 
 def renumbered(data: bytes, ident: tuple, track_count: int | None = None) -> int:

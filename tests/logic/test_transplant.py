@@ -152,13 +152,14 @@ class KeyFlagTest(unittest.TestCase):
         self.assertEqual(flag_errors(out), [])
 
     def test_transplant_sets_the_flags_of_the_new_keys(self):
+        """Three slots onto an empty channel show two slots more, and the reference follows them from 10 to 12."""
         from logicxkit.logic.services.stream.stream import project_records
         from logicxkit.logic.services.stream.keyflags import flag_errors, key_flags
         src = proj(chan(0, "Audio 1"), slot(0, 4, b"A"), slot(0, 5, b"B"), slot(0, 6, b"C"), ref(0, 10))
         dst = proj(chan(3, "Audio 1"), ref(3, 10))
         out, _ = transplant(src, dst, src_owner=0, dst_owner=3)
         payload = next(r.raw[HDR:] for r in project_records(out) if r.tag == b"OCuA" and r.owner == 3)
-        self.assertEqual([k for k, f in enumerate(key_flags(payload)) if f], [4, 5, 6, 10])
+        self.assertEqual([k for k, f in enumerate(key_flags(payload)) if f], [4, 5, 6, 12])
         self.assertEqual(flag_errors(out), [])
 
 

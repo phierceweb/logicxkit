@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ._edit import CommandError, edit_copy, owner_by_label
-from ._plugin_settings import dialled, donor_table, replace_slot, set_specs
+from ._edit import CommandError, closing, needs_out, out_or_plan, owner_by_label, run_step
+from ._plugin_settings import dialled, donor_table, replace_slot, set_specs, width_note
 
 
 def cmd_add_plugin(args) -> int:
@@ -17,6 +17,8 @@ def cmd_add_plugin(args) -> int:
     from .services.mixer.plugin_library import load_library
     from .services.mixer.transplant import slot_class_version
 
+    if needs_out(args):
+        return 2
     if not (args.channel or args.stack):
         print("  name the channels with --channel or --stack")
         return 2
@@ -52,25 +54,26 @@ def cmd_add_plugin(args) -> int:
             lanes = f", {report['lanes_moved']} automation point(s) with them" if report["lanes_moved"] else ""
             ids = "" if offsets else "  id copied"
             keyed = f"  side chain {args.side_chain} ({report['side_chain']})" if report["side_chain"] else ""
+            turned = f"  {width_note(report['channel_width'])}" if report["channel_width"] else ""
             print(f"  {alt}: {label:11s} {donor.label} into slot {report['position']}{moved}{lanes}"
-                  f"{'  bypassed' if args.bypass else ''}{ids}{keyed}")
+                  f"{'  bypassed' if args.bypass else ''}{ids}{keyed}{turned}")
             for note in notes:
                 print(f"      {note}")
             total += 1
         return data
 
-    try:
-        edit_copy(Path(args.project), Path(args.out), step)
-    except CommandError as e:
-        print(f"  {e}")
-        return 1
-    print(f"\nAdded {total} slot(s). Open the copy in Logic before trusting it.")
-    return 0
+    code = run_step(args, step)
+    if code == 0:
+        closing(args, wrote=f"Added {total} slot(s). Open the copy in Logic before trusting it.",
+                would=f"Would add {total} slot(s).")
+    return code
 
 
 def cmd_remove_plugin(args) -> int:
     from .services.mixer.remove_plugin import remove_plugin
 
+    if needs_out(args):
+        return 2
     if not (args.channel or args.stack):
         print("  name the channels with --channel or --stack")
         return 2
@@ -89,26 +92,27 @@ def cmd_remove_plugin(args) -> int:
                 raise CommandError(f"{alt}: {label}: {e}") from None
             moved = f", {len(report['moved'])} moved up" if report["moved"] else ""
             dropped = f", its {report['lanes_dropped']} automation point(s) dropped" if report["lanes_dropped"] else ""
-            print(f"  {alt}: {label:11s} slot {args.at} removed, {report['slots']} left{moved}{dropped}")
+            turned = f", {width_note(report['channel_width'])}" if report["channel_width"] else ""
+            print(f"  {alt}: {label:11s} slot {args.at} removed, {report['slots']} left{moved}{dropped}{turned}")
             total += 1
         return data
 
-    try:
-        edit_copy(Path(args.project), Path(args.out), step)
-    except CommandError as e:
-        print(f"  {e}")
-        return 1
-    print(f"\nRemoved {total} slot(s). Open the copy in Logic before trusting it.")
-    return 0
+    code = run_step(args, step)
+    if code == 0:
+        closing(args, wrote=f"Removed {total} slot(s). Open the copy in Logic before trusting it.",
+                would=f"Would remove {total} slot(s).")
+    return code
 
 
 def cmd_replace_plugin(args) -> int:
-    """A removal and an insert at the same slot, one gate."""
+    """Another plug-in in a slot's place, one gate."""
     from ..utils.data import data_dirs
     from .services.mixer.mixer import channel_formats
     from .services.mixer.plugin_library import load_library
     from .services.mixer.transplant import slot_class_version
 
+    if needs_out(args):
+        return 2
     if not (args.channel or args.stack):
         print("  name the channels with --channel or --stack")
         return 2
@@ -142,13 +146,11 @@ def cmd_replace_plugin(args) -> int:
             total += 1
         return data
 
-    try:
-        edit_copy(Path(args.project), Path(args.out), step)
-    except CommandError as e:
-        print(f"  {e}")
-        return 1
-    print(f"\nReplaced {total} slot(s). Open the copy in Logic before trusting it.")
-    return 0
+    code = run_step(args, step)
+    if code == 0:
+        closing(args, wrote=f"Replaced {total} slot(s). Open the copy in Logic before trusting it.",
+                would=f"Would replace {total} slot(s).")
+    return code
 
 
 def _side_chain(data, args):
@@ -193,7 +195,7 @@ def _channels(args, data: bytes, count: int | None) -> list[str]:
 def register(sub) -> None:
     ap = sub.add_parser("add-plugin", help="a library plug-in into one slot of a channel (writes a copy)")
     ap.add_argument("project")
-    ap.add_argument("--out", required=True, help="output directory")
+    out_or_plan(ap)
     ap.add_argument("--plugin", required=True, metavar="NAME",
                     help="a library plug-in: its name, a Manufacturer/Subtype code or a type id")
     ap.add_argument("--channel", action="append", metavar="LABEL", help="mixer label, e.g. 'Audio 5' (repeatable)")
@@ -212,14 +214,14 @@ def register(sub) -> None:
     ap.set_defaults(func=cmd_add_plugin)
     rm = sub.add_parser("remove-plugin", help="one slot out of a channel, the rest closed up (writes a copy)")
     rm.add_argument("project")
-    rm.add_argument("--out", required=True, help="output directory")
+    out_or_plan(rm)
     rm.add_argument("--at", type=int, required=True, metavar="N", help="the mixer slot, from 1, empty slots counted")
     rm.add_argument("--channel", action="append", metavar="LABEL", help="mixer label (repeatable)")
     rm.add_argument("--stack", action="append", metavar="NAME", help="every member of this folder stack (repeatable)")
     rm.set_defaults(func=cmd_remove_plugin)
     rp = sub.add_parser("replace-plugin", help="another library plug-in in a slot's place (writes a copy)")
     rp.add_argument("project")
-    rp.add_argument("--out", required=True, help="output directory")
+    out_or_plan(rp)
     rp.add_argument("--at", type=int, required=True, metavar="N", help="the mixer slot, from 1, empty slots counted")
     rp.add_argument("--plugin", required=True, metavar="NAME", help="the library plug-in to put there")
     rp.add_argument("--channel", action="append", metavar="LABEL", help="mixer label (repeatable)")

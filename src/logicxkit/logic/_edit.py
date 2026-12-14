@@ -21,6 +21,11 @@ class CommandError(Exception):
     """A user-facing failure: printed, exit 1."""
 
 
+PLANNED = "Planned only: nothing was written."
+NEEDS_OUT = "  name the copy's directory with --out, or ask for --plan"
+_planned_tracks: dict[Path, int] | None = None      # while a plan's step runs: the track count it would store
+
+
 Step = Callable[[bytes, "int | None", Path], bytes]
 Moved = Callable[[bytes, "int | None", Path], Iterable[tuple[int, int, int]]]
 
@@ -111,18 +116,70 @@ def plan_alternatives(bundle: Path) -> list[Path]:
 
 def plan_step(project: Path, step: Step) -> None:
     """`edit_copy` with nothing copied or written: ``step`` over every alternative a write would
-    edit, each with the input's own flaws tolerated and the same gate after."""
+    edit, each with the input's own flaws tolerated and the same gate after. A track count the
+    step moves (`bump_track_count`) is worked out for the gate and not stored."""
+    global _planned_tracks
     for data_file in plan_alternatives(project):
         count = project_metadata(data_file.parents[2], data_file.parent.name).get("tracks")
         before = data_file.read_bytes()
-        with tolerating(before):
-            after = step(before, count, data_file)
+        _planned_tracks = {}
         try:
-            require_no_regression(before, after, track_counts=(count, count))
+            with tolerating(before):
+                after = step(before, count, data_file)
+            now = _planned_tracks.get(data_file, count)
+        finally:
+            _planned_tracks = None
+        try:
+            require_no_regression(before, after, track_counts=(count, now))
         except ValueError as e:
             raise CommandError(f"{data_file.parent.name}: {e}") from None
         for loop in new_loops(before, after):
             print(f"  {data_file.parent.name}: warning: this leaves a routing loop: {' -> '.join(loop)}")
+
+
+def planning(args) -> bool:
+    """Whether ``args`` asks for a plan; a namespace built without the flag asks for the write."""
+    return bool(getattr(args, "plan", False))
+
+
+def needs_out(args) -> bool:
+    """Whether a writer was given neither a place for its copy nor ``--plan``; it says so."""
+    if planning(args) or args.out:
+        return False
+    print(NEEDS_OUT)
+    return True
+
+
+def out_or_plan(parser, out_help: str = "output directory (a copy)") -> None:
+    """The two arguments a writer of a copy takes: where the copy goes, or a plan in its place."""
+    parser.add_argument("--out", help=f"{out_help}; not needed with --plan")
+    parser.add_argument("--plan", action="store_true",
+                        help="run the same edit in memory and print the lines the write would; writes nothing")
+
+
+def run_step(args, step: Step) -> int:
+    """A writer's ``step`` on a copy under ``args.out``, or with ``args.plan`` in memory with nothing
+    written -> the exit code: 2 with neither named, 1 on a refusal, which is printed."""
+    if needs_out(args):
+        return 2
+    try:
+        if planning(args):
+            plan_step(find_project(Path(args.project)), step)
+        else:
+            edit_copy(Path(args.project), Path(args.out), step)
+    except CommandError as e:
+        print(f"  {e}")
+        return 1
+    return 0
+
+
+def closing(args, wrote: str = "", would: str = "") -> None:
+    """A writer's last lines: its own after a write; after a plan what it would have done, and that
+    nothing was written."""
+    if planning(args):
+        print("\n" + (f"{would}\n" if would else "") + PLANNED)
+    elif wrote:
+        print(f"\n{wrote}")
 
 
 def display_source(bundle: Path) -> Path | None:
@@ -143,9 +200,13 @@ def first_project_data(project: Path) -> bytes:
 
 
 def bump_track_count(data_file: Path, by: int = 1) -> int:
-    """``NumberOfTracks`` in the alternative's MetaData.plist, moved by ``by``."""
+    """``NumberOfTracks`` in the alternative's MetaData.plist, moved by ``by``; under `plan_step`
+    worked out and not stored."""
     md_path = data_file.parent / "MetaData.plist"
     md = plistlib.loads(md_path.read_bytes())
+    if _planned_tracks is not None:
+        _planned_tracks[data_file] = _planned_tracks.get(data_file, int(md.get("NumberOfTracks", 0))) + by
+        return _planned_tracks[data_file]
     md["NumberOfTracks"] = int(md.get("NumberOfTracks", 0)) + by
     atomic_write_bytes(md_path, plistlib.dumps(md))
     return md["NumberOfTracks"]

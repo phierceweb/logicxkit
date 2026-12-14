@@ -121,6 +121,29 @@ def translation_of(old: bytes, donor, family: str | None = None):
     return out
 
 
+def succession_of(old: bytes, donor):
+    """The old slot's whole state carried into ``donor`` through a successor map (Pro-C 2 into
+    Pro-C 3), with its side chain; None when no such map joins the two plug-ins, and the family
+    vocabulary carries the settings instead."""
+    from .services.mixer.sidechain import side_chain
+    from .services.stream.stream import HEADER
+    from .services.translate.successor import load_successors, succession
+    out = succession(old, donor.raw[HEADER:], load_successors())
+    if out is not None:
+        out.side_chain = side_chain(old)
+    return out
+
+
+def carry_heir_lanes(data, owner: int, at: int, heir, lanes) -> tuple[bytes, list[str]]:
+    """``lanes``, the old slot's automation, carried by parameter id through the successor map."""
+    from .services.mixer.insert_lanes import channel_object
+    from .services.translate.successor import carry_slot
+    obj = channel_object(data, owner)
+    if obj is None:
+        return data, ["automation: the channel is bound to no track; nothing to carry"]
+    return carry_slot(data, obj, at, lanes, heir)
+
+
 def carry_lanes(data, owner: int, at: int, carried, raw: bytes, old_raw: bytes, lanes) -> tuple[bytes, list[str]]:
     """``lanes``, the old slot's automation taken before it was emptied, carried through the
     plan's maps onto insert ``at`` (`automation_remap`)."""
@@ -162,12 +185,20 @@ def donor_table(donor):
     return table
 
 
+def width_note(*turned: int | None) -> str:
+    """What a command says when its edit left the channel reading another width: the last of ``turned``, the
+    widths the edit's steps wrote, unless a later step wrote the first one back."""
+    wrote = [w for w in turned if w]
+    return f"channel now {'stereo' if wrote[-1] == 2 else 'mono'}" if len(wrote) % 2 else ""
+
+
 def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict[str, str] | None = None,
                  translate: bool = False, keep_automation: bool = False, bypass: bool = False,
                  side_chain: str | None = None, force: bool = False,
                  translate_hint: str = "--translate") -> tuple[bytes, list[str]]:
     """Mixer slot ``at`` of channel ``owner`` replaced by ``donor`` — the old slot's settings
-    carried when ``translate``, its lanes carried after them (or kept as they were, or dropped
+    carried when ``translate`` (whole, where a successor map joins the two plug-ins; else through
+    the family vocabulary), its lanes carried after them (or kept as they were, or dropped
     with a note naming ``translate_hint``, the calling command's way to translate), ``--set``
     values dialled in — one gate. Returns the data and the report lines."""
     from .services.mixer.add_plugin import add_plugin
@@ -181,21 +212,29 @@ def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict
     old_key = side_chain_of(old.raw[HEADER:]) if old is not None else None
     dropped = source_name(data, old_key) if old_key and not side_chain and not translate else None
     lanes = insert_lanes(data, owner, at)
-    carried = translation(data, owner, at, donor) if translate else None
+    heir = succession_of(old.raw[HEADER:], donor) if translate and old is not None else None
+    carried = translation(data, owner, at, donor) if translate and heir is None else None
     raw, kept = donor.raw, []
-    if carried:
+    if heir:
+        raw = raw[:HEADER] + heir.write(raw[HEADER:])
+    elif carried:
         payload, kept = write_plan(raw[HEADER:], carried)
         raw = raw[:HEADER] + payload
     raw, by_table, notes = dialled(donor, settings or {}, raw)
     notes = kept + notes
-    data, gone = remove_plugin(data, owner, at)
+    data, gone = remove_plugin(data, owner, at, close_up=False)
     data, report = add_plugin(data, owner, raw, at=at, id_offsets=id_offsets, type_id=donor.type_id,
-                              bypass=bypass or bool(carried and carried.bypass),
+                              bypass=bypass or bool(carried and carried.bypass), keep_range=True,
                               force=force, settings=by_table, table=donor_table(donor) if by_table else None,
-                              side_chain=resolve(data, side_chain) if side_chain else (carried.side_chain if carried else None))
+                              side_chain=resolve(data, side_chain) if side_chain
+                              else (heir or carried).side_chain if heir or carried else None)
     if lanes and keep_automation:
         data = restore_lanes(data, owner, at, lanes)
-        notes.append(f"automation: {len(lanes)} lane(s) kept on slot {at} as they were")
+        notes.append(f"automation: {len(lanes)} lane(s) kept on slot {at} as they were"
+                     + (f"; they address {heir.map.target}'s parameters of those numbers, not {heir.map.plugin}'s" if heir else ""))
+    elif lanes and heir:
+        data, more = carry_heir_lanes(data, owner, at, heir, lanes)
+        notes += more
     elif lanes and carried:
         data, more = carry_lanes(data, owner, at, carried, raw, old.raw, lanes)
         notes += more
@@ -203,11 +242,15 @@ def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict
         carry = "" if translate else f"{translate_hint} carries them, "
         notes.append(f"automation: {len(lanes)} lane(s) of the old plug-in dropped "
                      f"({gone['lanes_dropped']} point(s)); {carry}--keep-automation keeps them")
+    if width_note(gone["channel_width"], report["channel_width"]):
+        notes.append(width_note(gone["channel_width"], report["channel_width"]))
     if dropped:
         notes.append(f"side chain {dropped} dropped with the old plug-in"
                      + ("" if translate else f"; {translate_hint} carries it"))
     keyed = f"  side chain {side_chain or 'carried'} ({report['side_chain']})" if report["side_chain"] else ""
     lines = [f"slot {at}: {donor.label} in, key {gone['key']} out{keyed}"]
+    if heir:
+        lines += [f"    {heir.summary()}"] + [f"    {note}" for note in heir.notes]
     if carried:
         lines += [f"    {name} = {value}" for name, value in carried.values.items()]
         lines += [f"    band {band.number}: {band.label()}" for band in carried.bands]

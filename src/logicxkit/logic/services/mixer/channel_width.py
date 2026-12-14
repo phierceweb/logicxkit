@@ -5,7 +5,8 @@ from __future__ import annotations
 import struct
 
 from ..._binary import find_blocks
-from .mixer import CHANNEL_FMT_AT, CHANNEL_TAG
+from .chain_width import chain, fed_mono, mono_effect, turn
+from .mixer import CHANNEL_FMT_AT, CHANNEL_TAG, STEREO_INPUT_AT, channel_formats
 from .routing import fit_input
 from .slot_width import MONO, STEREO, set_slot_format
 from ..stream.stream import BODY_START, HEADER, NO_KEY, TOTAL_AT, project_records
@@ -39,9 +40,6 @@ def stereo_strips(records) -> set[int]:
             and r.raw[HEADER + STEREO_BIT_AT] & STEREO_BIT}
 
 
-STEREO_INPUT_AT = 86                 # what feeds the chain is stereo: on an instrument channel, its instrument
-
-
 def with_channel_io(data: bytes, owner: int, *, stereo_input: bool, output: int | None = None) -> bytes:
     """The project with ``owner``'s channel record saying its input is stereo or not and, with
     ``output``, its width — its slots as they are. The two are separate: under a stereo
@@ -55,6 +53,22 @@ def with_channel_io(data: bytes, owner: int, *, stereo_input: bool, output: int 
             raw = bytes(buf)
         out.append(raw)
     return data[:BODY_START] + b"".join(out)
+
+
+def follow_chain(before: bytes, after: bytes, owner: int) -> tuple[bytes, int | None]:
+    """``after`` with ``owner``'s channel record following its chain, and the width it now reads when that changed.
+    An audio channel fed mono reads stereo once the edit brings the first Mono → Stereo plug-in of Logic's own:
+    `+78` and `+123`, as Logic's slot menu leaves them (`monochain-rotor-last-13-0-logic`). It reads mono again once
+    the edit takes the last one and leaves nothing but Logic's mono effects, as Logic's own removal does
+    (`monochain-fuzzwah-removed-13-0-logic`)."""
+    if owner not in fed_mono(project_records(after)):
+        return after, None
+    was, now, width = turn(chain(before, owner)), chain(after, owner), channel_formats(after).get(owner)
+    if was is None and turn(now) is not None and width == MONO:
+        return with_channel_io(after, owner, stereo_input=False, output=STEREO), STEREO
+    if was is not None and turn(now) is None and width == STEREO and all(mono_effect(r.raw) for r in now):
+        return with_channel_io(after, owner, stereo_input=False, output=MONO), MONO
+    return after, None
 
 
 def widen_channels(data: bytes, want: dict[int, int]) -> tuple[bytes, list[int]]:

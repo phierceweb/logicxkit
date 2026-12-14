@@ -30,6 +30,11 @@ def headroom(data: bytes, first: int, base: int) -> int:
     return max(3, base - max(keys) - taken) if keys else 3
 
 
+def _is_midi(r, index_base: int, base: int) -> bool:
+    return (r.tag == b"UCuA" and index_base <= r.key < base and len(r.raw) - HEADER > KIND_AT + 2
+            and struct.unpack_from("<H", r.raw, HEADER + KIND_AT)[0] == MIDI_KIND)
+
+
 def _from_highest(data: bytes, ends: dict[int, int], index_base: int, base: int) -> int:
     """The headroom kept once the chains pass the project's highest slot key; nothing moves below it."""
     highest = max((r.key for r in project_records(data) if is_plugin_slot(r, base, index_base)), default=None)
@@ -40,17 +45,20 @@ def _from_highest(data: bytes, ends: dict[int, int], index_base: int, base: int)
 
 
 def growth(data: bytes, ends: dict[int, int], index_base: int, base: int) -> int:
-    """Keys the range moves up for chains of ``ends``'s owners ending at those keys, the rest as they stand. With a
-    strip or patch at the reference's key Logic's re-saves of chains written over one such project keep its distance
-    from the highest slot key, an instrument counted (`strip-reference-chains-resave-logic`); without one Logic keeps
-    one key between the last slot shown and the reference, an instrument not counted (every such public save at the
-    count with no MIDI effect: `instrument-fx-chromaglow-logic`, fifteen shown for fifteen effects in
-    `stockfx-dist-mono-12-4`), or one past the last MIDI effect where that is higher
-    (`instrument-fx-three-midi-logic`), held by a MIDI effect at the key under it
+    """Keys the range moves up for chains of ``ends``'s owners ending at those keys, the rest as they stand: as many
+    as the slots shown rise, an instrument not counted. With a strip or patch at the reference's key Logic's saves
+    hold the lowest record of the reference's block two keys past the last slot shown, whichever chain is the highest
+    (`strip-reference-chains-resave-logic`, `midi-import-resave-logic`), and the block keeps the place the input
+    gives it; with a MIDI effect as well, one save (`drummer-20-acoustic-13-0-logic`), the distance from the highest
+    slot key is kept, an instrument counted. Without a strip or patch Logic keeps one key between the last slot shown
+    and the reference (every such public save at the count with no MIDI effect: `instrument-fx-chromaglow-logic`,
+    fifteen shown for fifteen effects in `stockfx-dist-mono-12-4`), or one past the last MIDI effect where that is
+    higher (`instrument-fx-three-midi-logic`), held by a MIDI effect at the key under it
     (`instrument-fx-two-midi-one-audio-logic`)."""
-    if carries_reference(data):
-        return _from_highest(data, ends, index_base, base)
     records = project_records(data)
+    referenced = carries_reference(data)
+    if referenced and any(_is_midi(r, index_base, base) for r in records):
+        return _from_highest(data, ends, index_base, base)
     highest: dict[int, int] = {}
     for r in records:
         if is_plugin_slot(r, base, index_base):
@@ -66,7 +74,7 @@ def growth(data: bytes, ends: dict[int, int], index_base: int, base: int) -> int
     held_by_midi = any(r.tag == b"UCuA" and r.key == base - 1 and len(r.raw) - HEADER > KIND_AT + 2
                        and struct.unpack_from("<H", r.raw, HEADER + KIND_AT)[0] == MIDI_KIND for r in records)
     kept = 0 if held_by_midi else after - before
-    return max(0, kept, index_base + after + 1 - base, clear)
+    return max(0, kept, 0 if referenced else index_base + after + 1 - base, clear)
 
 
 def refuse_past_fifteenth(data: bytes, ends: dict[int, int], index_base: int) -> None:
@@ -108,8 +116,7 @@ def grow_range(data: bytes, base: int, by: int, index_base: int) -> bytes:
 def at_rest(data: bytes, index_base: int, base: int) -> bool:
     """Whether the project's shown-slot count is the one its chains need — the layout Logic writes
     — and no channel carries a MIDI effect, whose keys sit in the range `settle_range` moves."""
-    midi = any(r.tag == b"UCuA" and index_base <= r.key < base and len(r.raw) - HEADER > KIND_AT + 2
-               and struct.unpack_from("<H", r.raw, HEADER + KIND_AT)[0] == MIDI_KIND for r in project_records(data))
+    midi = any(_is_midi(r, index_base, base) for r in project_records(data))
     return not midi and shown_slots(data) == chains_need(data, index_base, base)
 
 

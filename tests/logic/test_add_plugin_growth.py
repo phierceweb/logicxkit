@@ -69,10 +69,9 @@ class GrowthTest(unittest.TestCase):
         self.assertEqual(flag_errors(out), [])
         self.assertIn(ref(OWNER, 11), out)
 
-    def test_the_projects_own_headroom_is_kept(self):
-        """Reference 13 over slots to key 7 is a six-key headroom: a slot at key 8 moves the reference to 14 and the
-        archives to 16 and 17, the project's own distance kept as Logic's re-save restored a strip project's four
-        (`strip-reference-chains-resave-logic`); three keys would leave the second archive past the flag words."""
+    def test_a_reference_further_up_keeps_its_place_over_the_slots_shown(self):
+        """Reference 13 over slots to key 7: a slot at key 8 shows one slot more and moves the reference to 14 and
+        the archives to 16 and 17, the block as far past the slots shown as the input had it."""
         from logicxkit.logic.services.stream.keyflags import flag_errors
         data = proj(mono_chan(OWNER, "Audio 3"), *(native(OWNER, 4 + i, i) for i in range(4)), ref(OWNER, 13),
                     archive(OWNER, 15, 1), archive(OWNER, 16, 2),
@@ -101,18 +100,21 @@ class GrowthTest(unittest.TestCase):
                     archive(OWNER, 11, 1), archive(OWNER, 12, 2),
                     mono_chan(5, "Audio 5"), native(5, 4, 50), archive(5, 11, 1), archive(5, 12, 2))
 
-    def test_with_a_strip_at_the_reference_the_distance_from_the_highest_key_is_kept(self):
-        """The same chains with a saved strip at the reference's key, five keys over the highest slot key: an add on
-        `Audio 5` that lands on key 7, the highest key already, moves nothing, and a fourth effect on `Inst 3` moves
-        the range a key."""
+    def test_with_a_strip_at_the_reference_the_range_rises_with_the_slots_shown(self):
+        """The same chains with a saved strip at the reference's key: an add on `Audio 5` that lands on key 7, the
+        highest key already, needs a fifth slot shown and moves the range a key, as a fourth effect on `Inst 3` does;
+        one that lands on key 6 needs no more than the four the instrument's effects do and moves nothing."""
         data = proj(mono_chan(OWNER, "Inst 3"), *(native(OWNER, 4 + i, i) for i in range(4)), ref(OWNER, 12),
                     archive(OWNER, 14, 1), archive(OWNER, 15, 2),
                     mono_chan(5, "Audio 5"), native(5, 4, 50), ref(5, 12), archive(5, 14, 1), archive(5, 15, 2))
         out, report = add_plugin(data, 5, au(9, 4, 7), at=4)
-        self.assertEqual((report["key"], report["grown"]), (7, 0))
-        self.assertEqual(_keyed(out, 5), [4, 7, 12, 14, 15])
+        self.assertEqual((report["key"], report["grown"]), (7, 1))
+        self.assertEqual(_keyed(out, 5), [4, 7, 13, 15, 16])
         out, report = add_plugin(data, OWNER, au(9, 4, 7))
         self.assertEqual((report["key"], report["grown"], property_key_base(out)), (8, 1, 13))
+        out, report = add_plugin(data, 5, au(9, 4, 7), at=3)
+        self.assertEqual((report["key"], report["grown"]), (6, 0))
+        self.assertEqual(_keyed(out, 5), [4, 6, 12, 14, 15])
 
     def test_an_audio_chain_as_long_as_the_instruments_moves_the_range_a_key(self):
         """Four effects on `Audio 5` need five slots shown, where the instrument's three effects needed four: the

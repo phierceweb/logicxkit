@@ -1,7 +1,8 @@
 """A write command's report must name the alternative each line came from.
 
-`edit_copy` and `edit_display` run their step once per `Alternatives/*/ProjectData`, so anything
-the step reports repeats once per alternative. Unlabelled, one edit on a two-alternative project
+`edit_copy` and `edit_display` run their step once per `Alternatives/*/ProjectData`, and `run_step`
+hands its step to `edit_copy` or runs it as a plan the same way, so anything the step reports repeats
+once per alternative. Unlabelled, one edit on a two-alternative project
 reads as two, and the printed report is all the operator gets before "Unverified until opened in
 Logic." Half the commands already labelled; ten had drifted.
 
@@ -17,6 +18,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "logicxkit" / "logic"
 LABELS = (".parent.name", "alternative.name")
+RUNNERS = ("edit_copy", "edit_display", "run_step")
 
 
 def reporting_calls(node: ast.FunctionDef) -> list[str]:
@@ -37,7 +39,7 @@ def steps():
     """(file, line, source) for every per-alternative step closure that reports."""
     for path in sorted(SRC.rglob("*.py")):
         source = path.read_text()
-        if "edit_copy" not in source and "edit_display" not in source:
+        if not any(runner in source for runner in RUNNERS):
             continue
         lines = source.splitlines()
         for node in ast.walk(ast.parse(source, str(path))):

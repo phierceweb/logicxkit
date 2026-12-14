@@ -30,6 +30,7 @@ from ..._binary import find_blocks, read_block_floats
 from ..mixer.plugin_params import decode, load_tables, table_for
 from ..mixer.slider import interp
 from ..mixer.slot_width import plugin_variant
+from .translate_cap import held
 from .translate_izotope import izotope_module, izotope_values
 
 VOCABULARY: dict[str, dict[str, str]] = {                  # family -> item -> unit
@@ -120,7 +121,9 @@ def load_maps(dirs: list[Path] | None = None) -> list[Map]:
     out: dict[str, Map] = {}
     for d in dirs:
         for path in sorted(Path(d).glob("*.json")):
-            out.setdefault(path.stem, Map.from_dict(json.loads(path.read_text())))
+            doc = json.loads(path.read_text())
+            if not doc.get("successor"):                   # a successor map is `successor`'s, not a family's
+                out.setdefault(path.stem, Map.from_dict(doc))
     return list(out.values())
 
 
@@ -183,8 +186,8 @@ def read_settings(payload: bytes, m: Map, tables: dict | None = None) -> Setting
             if not blob:
                 raise ValueError(f"{m.plugin}: the state holds no FabFilterPluginState")
             values = parse_ffp(blob).values
-            stored = {name: (values[item.id] if item.id is not None and item.id < len(values) else None)
-                      for name, item in m.items.items()}
+            stored = held(m, {name: (values[item.id] if item.id is not None and item.id < len(values) else None)
+                              for name, item in m.items.items()}, values)
         else:
             pairs = dict(state.param_pairs or [])
             if not pairs:

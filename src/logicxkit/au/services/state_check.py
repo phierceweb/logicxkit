@@ -18,7 +18,9 @@ from .ffp import parse_ffp
 from .host import AuHost, is_headless_safe
 
 TOLERANCE = 1e-5                # relative: the host prints six significant digits
-BLOB_BY_ID = {"FQ4p"}           # the FabFilter states whose blob holds a value per AU id, in id order (Pro-Q 4, 600 of 600)
+# the FabFilter states whose blob holds a value per AU id, in id order: Pro-Q 4 (600 of 600) and
+# Pro-C 3 (100 of 100 at its defaults and on a random state, through the host, 2026-11-27)
+BLOB_BY_ID = {"FQ4p", "FC3p"}
 
 
 @dataclass

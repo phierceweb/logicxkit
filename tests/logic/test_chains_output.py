@@ -4,7 +4,7 @@ import unittest
 
 from _fixtures import chunk
 from logicxkit.logic import chain_plan
-from logicxkit.logic.services.mixer.binding import LABEL_AT
+from logicxkit.logic.services.mixer.mixer import LABEL_AT
 from logicxkit.logic.services.mixer.output_params import PARAMS
 from logicxkit.logic.services.mixer.slots import slot_index_base
 from test_chains import proj, rec

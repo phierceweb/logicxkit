@@ -37,7 +37,7 @@ from .region_entry import (
     EDITED_BIT, ENTRY_FLAGS_AT, _anchors_after, _container, _entry, _finish, _flagged, _frames, _piece_entry, _record_with_name, _require_sole,
     _require_unflexed, _rewrite, _shifted, _with_length, _with_loop, _with_offset, _with_start,
 )
-from .region_locate import located
+from .region_locate import editable
 from .regions import TRACK_OBJECT_AT, TRACK_ROW_AT, _rows
 from ..arrange.stacks import read_tracks
 from ..arrange.tracklist import arrange_run, row_object, with_content
@@ -51,7 +51,7 @@ SPLIT_KIND = 0x1E                                                    # registry 
 
 
 def move_region(data: bytes, number: int, tick: int, track_count: int | None = None) -> bytes:
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     if tick < BAR_ONE:
         raise ValueError("a region starts at or after bar 1")
     _require_sole(loc, "moving")
@@ -82,7 +82,7 @@ def move_to_track(data: bytes, number: int, track: str, track_count: int | None 
     row flagged as holding a region (`tracklist.with_content`), which Logic 13.0's re-save of a move
     onto a bare row set (2026-11-13). An audio region onto an audio track; a MIDI region's sequence
     names its track too, and no move of one is measured."""
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     if loc.audio is None:
         raise ValueError(f"region {number} is a MIDI region; moving one onto another track is unmeasured")
     object_id = audio_track(read_tracks(data, track_count), track)
@@ -106,7 +106,7 @@ def trim_region(data: bytes, number: int, *, start: int | None = None, length: i
                 spt: float | None = None, track_count: int | None = None, validate: bool = True) -> bytes:
     """Region ``number`` starting at tick ``start`` (its content kept in place) and lasting
     ``length`` ticks."""
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     r = loc.region
     if start is not None and start < BAR_ONE:
         raise ValueError("a region starts at or after bar 1")
@@ -153,7 +153,7 @@ def trim_region(data: bytes, number: int, *, start: int | None = None, length: i
 def split_region(data: bytes, number: int, tick: int, *, spt: float | None = None,
                  track_count: int | None = None, validate: bool = True) -> bytes:
     """Region ``number`` cut at absolute ``tick``; the part from the cut becomes a new region."""
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     r = loc.region
     if r.loop:
         raise ValueError("a looping region is not split; switch its loop off first")
@@ -233,7 +233,7 @@ def split_region(data: bytes, number: int, tick: int, *, spt: float | None = Non
 
 
 def set_loop(data: bytes, number: int, on: bool, *, spt: float | None = None, track_count: int | None = None) -> bytes:
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     _require_sole(loc, "looping")
     records = project_records(data)
     song, payload = _container(records, track_count)
@@ -251,7 +251,7 @@ def set_loop(data: bytes, number: int, on: bool, *, spt: float | None = None, tr
 
 
 def set_mute(data: bytes, number: int, on: bool, track_count: int | None = None) -> bytes:
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     records = project_records(data)
     song, payload = _container(records, track_count)
     out = [r.raw for r in records]
@@ -265,7 +265,7 @@ def set_mute(data: bytes, number: int, on: bool, track_count: int | None = None)
 
 
 def rename_region(data: bytes, number: int, name: str, track_count: int | None = None, validate: bool = True) -> bytes:
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     _require_sole(loc, "renaming")
     records = project_records(data)
     out = [r.raw for r in records]
@@ -278,7 +278,7 @@ def rename_region(data: bytes, number: int, name: str, track_count: int | None =
 
 
 def set_fade(data: bytes, number: int, fade: Fade, track_count: int | None = None, validate: bool = True) -> bytes:
-    loc = located(data, number, track_count)
+    loc = editable(data, number, track_count)
     if loc.audio is None:
         raise ValueError(f"region {number} is a MIDI region; fades are an audio region's")
     records = project_records(data)

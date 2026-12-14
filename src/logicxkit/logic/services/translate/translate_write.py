@@ -10,10 +10,12 @@ from dataclasses import replace
 
 from ....au.services.austate_write import patch_ffbs, patch_pairs, replace_data
 from ....au.services.embed import find_au_plists
+from ....au.services.ffp import parse_ffp
 from ..mixer.plugin_params import load_tables, set_by_name, table_for
 from ..mixer.slot_width import plugin_variant
 from ..mixer.slider import interp, slider_curve, snap
 from .translate import VOCABULARY, Item, Map, _show, clamp, read_settings
+from .translate_cap import caps, raised
 from .translate_plan import Plan
 from .translate_eq import BRICKWALL, Band, held, parse_band
 
@@ -45,7 +47,14 @@ def write_settings(payload: bytes, m: Map, values: dict, tables: dict | None = N
     if m.component is None:
         by_param = {m.items[n].param: ("On" if v else "Off") if m.items[n].switch else v for n, v in stored.items()}
         return set_by_name(_table(payload, m, tables), payload, by_param), notes
-    return write_state(payload, m, {m.items[n].id: v for n, v in stored.items()}), notes
+    by_id = {m.items[n].id: v for n, v in stored.items()}
+    if m.decoder == "ffbs" and caps(m):
+        unit = VOCABULARY[m.family]
+        for name, cap, top in raised(m, stored, _blob_values(payload, m)):
+            by_id[cap["id"]] = float(cap["raise"])
+            notes.append(f"{name} {_show(stored[name], unit[name])}: above {m.plugin}'s {cap['param']} "
+                         f"({_show(top, unit[name])}); {cap['param']} set to {_show(cap['values'][cap['raise']], unit[name])}")
+    return write_state(payload, m, by_id), notes
 
 
 def write_bands(payload: bytes, m: Map, bands: list[Band], master: float | None = None,
@@ -174,6 +183,14 @@ def split_specs(values: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]
     """``--set`` pairs split into band specs (``band N``) and the rest."""
     bands = {k: v for k, v in values.items() if k.lower().startswith("band ") and k.split()[-1].isdigit()}
     return bands, {k: v for k, v in values.items() if k not in bands}
+
+
+def _blob_values(payload: bytes, m: Map) -> tuple[float, ...]:
+    plist = next((pl for _off, pl in find_au_plists(payload) if "manufacturer" in pl), None)
+    blob = plist.get("FabFilterPluginState") if plist else None
+    if not isinstance(blob, bytes):
+        raise ValueError(f"{m.plugin}: the state holds no FabFilterPluginState")
+    return parse_ffp(blob).values
 
 
 def write_state(payload: bytes, m: Map, by_id: dict[int, float]) -> bytes:

@@ -1,6 +1,6 @@
 # logicxkit
 
-[![PyPI](https://img.shields.io/pypi/v/logicxkit)](https://pypi.org/project/logicxkit/)
+[![PyPI](https://img.shields.io/pypi/v/logicxkit)](https://pypi.org/project/logicxkit/) · [Project page](https://phierceweb.com/projects/logicxkit/)
 
 Read and change Logic Pro projects from the command line without opening Logic: tracks, regions,
 the mixer, plug-in settings and MIDI, in one project or across a batch.

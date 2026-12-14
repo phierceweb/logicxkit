@@ -61,7 +61,9 @@ CONTENT_ROWS = (
                "bytes this tool leaves to Logic; its re-save of the import rewrote the file record for its own copy "
                "of the WAV, gave it 13.0's leading word and set the row's content flags — `--audio` writes the project's "
                "leading word and the row flags itself since, so a fresh import differs from Logic's own in the words of "
-               "Logic's copy of the WAV and the selection alone (2026-11-12)",
+               "Logic's copy of the WAV and the selection alone (2026-11-12). A MIDI region whose sequence holds a key "
+               "signature event, as each Drummer region Logic 13.0 generates does, is listed, and every edit of it is "
+               "refused: none has been re-saved by Logic (`drummer-20-acoustic-13-0-logic`)",
                derived=("unverified",), formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("markers",), "CONFIRMED", "yes, on a copy",
                "Reads the marker track — a marker's bar, name and length — matching Logic's Marker List on "
@@ -199,8 +201,9 @@ CONTENT_ROWS = (
     Capability(("sessionplayer",), "—", "yes, read-only",
                "A Session Player region's settings from the JSON in its MneG record — Complexity "
                "(`rComp`), Fill Amount (`fillsAmount`) and Swing pinned by one editor move per save "
-               "(2026-09-13) — with the drummer, preset and the generated notes' count. One region "
-               "measured; records pair with drummer sequences in file order"),
+               "(2026-09-13) — with the drummer, preset and the generated notes' count. Records pair with "
+               "drummer sequences in file order: one region on those saves, and twenty on a Logic 13.0 save, nineteen "
+               "of them by the drummer's own name (`drummer-20-acoustic-13-0-logic`)"),
     Capability(("automation",), "CONFIRMED", "read-only until `--set`, `--copy` or `--clear`, which need `--out`",
                "Reads track automation: the per-channel `*Automation` folders under the Track Automation "
                "Root Folder, their fader points (0x50: value byte, fader id) and plug-in parameter points "
@@ -264,7 +267,11 @@ CONTENT_ROWS = (
                "every region and event as written (2026-09-15, `midi-transform-*`); swing's tick is the one "
                "Logic's Piano Roll wrote at 60% (`midi-qswing-60-logic`)"
                ". On a Logic 13.0 save (format 2514) `--transpose` came back from Logic 13.0's re-save byte for byte (2026-11-12, `midi-ours-resave-13-0-logic`)"
-               ". Also on 2514 (2026-11-13): `--region` with `--note`, the transforms (`--velocity`, `--move`, `--quantize`) and `--copy-region` with `--delete` each came back from Logic 13.0's re-save byte for byte (`midi-region-note-ours-resave-13-0-logic`, `midi-transforms-ours-resave-13-0-logic`, `midi-copy-delete-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--region` with `--note`, the transforms (`--velocity`, `--move`, `--quantize`) and `--copy-region` with `--delete` each came back from Logic 13.0's re-save byte for byte (`midi-region-note-ours-resave-13-0-logic`, `midi-transforms-ours-resave-13-0-logic`, `midi-copy-delete-ours-resave-13-0-logic`)"
+               ". A region whose sequence holds a key signature event, as each Drummer region Logic 13.0 generates does, is "
+               "read with the notes Logic's own MIDI export of the project holds in number, pitch and velocity, each onset "
+               "within one of the export's ticks (twenty regions, `drummer-20-acoustic-13-0-logic`, 2026-11-30). Every edit "
+               "of such a region is refused: none has been re-saved by Logic", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("beats",), "CONFIRMED", "yes, on a copy",
                "The patterns, their index and the picking are groovebin's (`groovebin index`, `search`, "
                "`show`, `generate`); this writes them into a project. `place` lays one pattern, "

@@ -185,8 +185,8 @@ class TrackRegion:
 
 
 def track_regions(data: bytes, track: str, track_count: int | None = None) -> list[TrackRegion]:
-    """The MIDI regions `read_midi` reads on every track named ``track``, found by the entry's
-    type and track object, in the song container's order."""
+    """The MIDI regions `read_midi` reads on every track named ``track``, less any holding a key
+    signature event, found by the entry's type and track object, in the song container's order."""
     object_ids = {r["object_id"] for r in rows_named(read_tracks(data, track_count), track)}
     if not object_ids:
         raise ValueError(f"no track named {track!r}")

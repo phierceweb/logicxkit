@@ -49,7 +49,7 @@ WRITER_ROWS = (
                "`band N=<shape> <freq> …`, rewriting that band and no other. `--at` is the mixer slot. "
                "Three items written into a Pro-C 2 came back from Logic's re-save shown as written, the "
                "other nine and the side chain untouched (`write-proc-*`, 2026-09-23)"
-               ". On Logic 13.0 saves (format 2514) `--set` into a Compressor's table and into a Pro-C 2's pairs each came back from Logic 13.0's re-save byte for byte (2026-11-13, `settings-ours-resave-13-0-logic`, `settings-proc-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". On Logic 13.0 saves (format 2514) `--set` into a Compressor's table and into a Pro-C 2's pairs each came back from Logic 13.0's re-save byte for byte (2026-11-13, `settings-ours-resave-13-0-logic`, `settings-proc-ours-resave-13-0-logic`). Pro-C 3 reads and writes by parameter id in its binary state (100 values); its lookahead reads as the lower of the knob and Maximum Lookahead, and one set above the maximum sets it to 20 ms with a note. Threshold, ratio, attack and a 5 ms lookahead set into a Pro-C 3 came back from Logic 13.0's re-save byte for byte, the maximum at 20 ms (2026-12-05, `proc3-set-ours-resave-13-0-logic`); Pro-C 3 itself, through the AU host, printed twelve written values as written", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("transplant",), "CONFIRMED", "yes",
                "Each slot's side chain follows its source's name into the destination (payload "
                "+144/+145, the `sidechain-*` goldens) or is cleared with a report line. A chain that "
@@ -127,12 +127,28 @@ WRITER_ROWS = (
                "archive and channel record as written but a per-plug-in token on the new slot "
                "(2026-09-21, `addplugin-mid-*`, `addplugin-end-*`), and Auto-Align 2 into slot 1 "
                "of a tracked song's drum channels in front of their chains, the range "
-               "grown, the project's own distance from its highest slot key kept (`addplugin-front-*`). On a "
+               "grown (`addplugin-front-*`). On a project with a strip or patch at the reference's key and no "
+               "MIDI effect a grown chain leaves the reference's block as far past the slots shown as the "
+               "input had it, two keys on Logic's saves (`strip-reference-chains-resave-logic`); Logic has not "
+               "re-saved such a write where an `Inst` channel's chain is the highest. On a "
                "project with no strip or patch at the reference's key an effect after an `Inst` channel's "
                "instrument lands where Logic's own insert puts it, the reference included "
                "(`instrument-fx-chromaglow-logic`), and a slot past the fifteenth audio effect slot "
                "is refused, as is one that would reach one of the channel's MIDI effects more than two keys "
-               "under the reference (`instrument-fx-three-midi-logic`). Third-party plug-ins "
+               "under the reference (`instrument-fx-three-midi-logic`). On a mono audio channel holding only mono "
+               "effects of Logic's own a Rotor Cabinet or EVOC 20 Filterbank after them is written as Logic's slot "
+               "menu inserts it, Mono → Stereo with the channel record reading stereo (Logic 13.0, 2026-12-13, "
+               "`monochain-rotor-last-13-0-logic`; 2026-09-22, `stockfx-dist-mono`), and a Fuzz-Wah or Spectral Gate "
+               "goes in mono with the channel left mono (Logic 13.0, 2026-12-13, `monochain-fuzzwah-last-13-0-logic`, "
+               "`monochain-fuzzwah-slot4-13-0-logic`, `monochain-spectralgate-last-13-0-logic`): the width bytes of "
+               "Logic's own records, and Logic 13.0.1 re-saved each of the four writes with every record outside "
+               "the per-save ones as written (2026-12-14, `monochain-fuzzwah-mono-ours-resave-13-0-1-logic`, "
+               "`monochain-spectralgate-mono-*`, `monochain-rotor-turn-*`, `monochain-evoc-turn-*`). One of Logic's effects with a mono build added "
+               "ahead of a Mono → Stereo plug-in goes in mono, as Logic 13.0 re-saved a Limiter added ahead of a stereo "
+               "Fuzz-Wah it had kept (2026-12-13, `monochain-limiter-ahead-ours-resave-13-0-logic`); and ahead of one "
+               "of Logic's mono effects a Mono → Stereo plug-in is refused, where Logic's menu lists none, as is a "
+               "second ahead of the channel's first, a chain no save of Logic's holds. "
+               "Third-party plug-ins "
                "come from `logic donors PROJECT [--as NAME] [--refresh]`, one donor per width. A side "
                "chain may also be an input of the interface or an instrument track "
                "(`sidechain-input2-logic`, `sidechain-inst-*`)"
@@ -148,7 +164,7 @@ WRITER_ROWS = (
                "EQ and Compressor it became, both Controls views on the carried values, and a re-save kept every "
                "swap and every bypass on two channels and the output. An instrument channel keeps its "
                "instrument, whatever it is (2026-09-27)"
-               ". On Logic 13.0 saves (format 2514) a Pro-Q 4 made a Channel EQ came back from Logic 13.0's re-save as written but two frequencies a single-precision step under (8 kHz, 16 kHz; `tracking-chains-eq-ours-resave-13-0-logic`); a Pro-C 2 made a Compressor beside two other slots had 13.0 re-lay the records as after `replace-plugin` — the trailing keyed archives of every channel carrying them moved down one key, byte for byte (the staged write had them a key above the input's; `tracking-chains-comp-ours-resave-13-0-logic`, 2026-11-13), and those channels' records 4 B shorter. The writer keeps that save's range, and a fresh write of that case is 13.0's re-save of the staged one but a byte of the new Compressor's slot. Logic 13.0 re-saved a write laid out that way with every record as written but that byte (2026-11-23, `tracking-chains-comp-fresh-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". On Logic 13.0 saves (format 2514) a Pro-Q 4 made a Channel EQ came back from Logic 13.0's re-save as written but two frequencies a single-precision step under (8 kHz, 16 kHz; `tracking-chains-eq-ours-resave-13-0-logic`); a Pro-C 2 made a Compressor beside two other slots had 13.0 re-lay the records as after `replace-plugin` — the trailing keyed archives of every channel carrying them moved down one key, byte for byte (the staged write had them a key above the input's; `tracking-chains-comp-ours-resave-13-0-logic`, 2026-11-13), and those channels' records 4 B shorter. The writer keeps that save's range, and a fresh write of that case is 13.0's re-save of the staged one but a byte of the new Compressor's slot. Logic 13.0 re-saved a write laid out that way with every record as written but that byte (2026-11-23, `tracking-chains-comp-fresh-ours-resave-13-0-logic`). A Pro-C 3 becomes a Compressor by the same carry, which Logic 13.0 re-saved through `swap-plugin` (`proc3-into-compressor-ours-resave-13-0-logic`); this command's own write of one is not opened in Logic", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("swap-plugin",), "CONFIRMED", "yes, on a copy",
                "Every slot holding one plug-in replaced by another across the project, each through the "
                "`replace-plugin --translate` path: settings through the family vocabulary, side chains and "
@@ -163,13 +179,21 @@ WRITER_ROWS = (
                "donor had read 0. The 2026-09-24 copies, and the `translate-*` ones, took a Compressor donor "
                "harvested from a real project — the packaged donor's layout and length, its preset name, "
                "values and instance id aside"
-               ". Measured on a Logic 13.0 save (2026-11-12, `swap-plugin-ours-resave-13-0-logic`, Gain → Limiter without translation): the chain reads as written after Logic 13.0's re-save, but 13.0 moves the trailing keyed archives of every channel carrying them down one key, byte for byte (the staged swap had them a key above the input's), and shortens those channels' records by 4 B, as after `replace-plugin`. The writer keeps that save's range, and a fresh swap on that save is 13.0's re-save of the staged write record for record. Logic 13.0 re-saved a swap laid out that way with every record as written (2026-11-23, `swap-plugin-fresh-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Measured on a Logic 13.0 save (2026-11-12, `swap-plugin-ours-resave-13-0-logic`, Gain → Limiter without translation): the chain reads as written after Logic 13.0's re-save, but 13.0 moves the trailing keyed archives of every channel carrying them down one key, byte for byte (the staged swap had them a key above the input's), and shortens those channels' records by 4 B, as after `replace-plugin`. The writer keeps that save's range, and a fresh swap on that save is 13.0's re-save of the staged write record for record. Logic 13.0 re-saved a swap laid out that way with every record as written (2026-11-23, `swap-plugin-fresh-ours-resave-13-0-logic`). A Pro-C 2 into a Pro-C 3 crosses whole through a successor map (`data/translate/successor-*.json`), not the vocabulary: styles by name, lookahead on as Maximum Lookahead 20 ms, the side chain only while Expert Mode is on (its filters as side-chain EQ bands), the lanes by the same table, and what Pro-C 3 cannot follow reported. Each rule is a render of one signal through both plug-ins in the AU host that nulls (the map's `evidence`; 190 random states, each nulling or carrying a report line), not a reading in Logic. Ten writes on Logic 12.3.1 and 13.0 saves — every style, lookahead, the cuts with a manual and an Auto mid band, a tilt with link and level, oversampling, External side chain, lanes carried by table and lanes dropped — each came back from Logic 13.0's re-save with its Pro-C 3 state byte for byte and its lanes as written, Logic adding its own record per lane on the ids the table gave (2026-12-05, `proc3-swap-*-ours-resave-13-0-logic`); on the 13.0 inputs nothing else moved either. A Pro-C 3 with three lanes into the Compressor came back as written but for the ratio, which Logic sets to its lane's first point, as after Pro-C 2 (`proc3-into-compressor-ours-resave-13-0-logic`). Pro-C 3's own window was not read, so External side chain showing its bus is unconfirmed", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("remove-plugin", "replace-plugin"), "CONFIRMED", "yes, on a copy",
                "The plug-in in mixer slot N out of a channel, the slots after it moved up a key with their "
                "automation lanes and Smart Control mappings, the removed slot's dropped (`slots-remove-*`, "
                "Logic's Event List named the rest on their own plug-ins, 2026-09-23); an instrument "
                "channel's instrument leaves its slot empty. "
-               "`replace-plugin` is that removal and an `add-plugin` at the same slot; `--at 1` on an "
+               "`replace-plugin` puts another plug-in in the slot and moves no other: every plug-in after it stays "
+               "in the slot it was in, with an empty slot after the replaced one too (a chain no Logic "
+               "re-save of a replacement covers). A mono audio channel's width is its chain's output: taking out a "
+               "Mono → Stereo plug-in (Rotor Cabinet, EVOC 20 Filterbank) that is last on the channel with only "
+               "Logic's mono effects ahead of it, or putting an effect of Logic's own with a mono build in its place, "
+               "writes the channel record mono again, and the other of the two in its place leaves it stereo; Logic has "
+               "not re-saved those writes. The same holds with a stereo Fuzz-Wah Logic kept there, where the removal "
+               "and a Limiter in its place read as Logic 13.0's own and Logic re-saved both as written (2026-12-13, "
+               "`monochain-fuzzwah-removed-*`, `monochain-fuzzwah-to-limiter-*`); `--at 1` on an "
                "instrument channel swaps its instrument for a library one, as `add-plugin` writes it "
                "(`instrument-write-*`). Logic "
                "re-saved both with every slot as written, the replace's archives and channel "
@@ -220,7 +244,7 @@ WRITER_ROWS = (
                "compressor, the plan naming the side; that side's lanes carry (the expander's threshold, "
                "ratio and reduction onto an expand band's threshold, ratio and range) and the other "
                "side's stay behind with the reason"
-               ". Measured on a Logic 13.0 save (2026-11-12, `remove-plugin-ours-resave-13-0-logic`, `replace-plugin-ours-resave-13-0-logic`): the chain reads as written after Logic 13.0's re-save, but 13.0 re-laid what that write left — after a removal the shown-slot word every channel repeats at `OCuA +30` (and its copy at `nCuA +61`) lowered to the shorter chain, after both the trailing keyed archives of every channel carrying them moved down one key, byte for byte (the staged replace had them a key above the input's), and those channels' records 4 B shorter. That is the move 12.3.1 made. On that save the writer lowers a removal's range itself and leaves a replacement's where the input had it, so a fresh remove or replace there is 13.0's re-save of the staged write record for record. Logic 13.0 re-saved a remove and a replace laid out that way with every record as written (2026-11-23, `remove-plugin-fresh-ours-resave-13-0-logic`, `replace-plugin-fresh-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Measured on a Logic 13.0 save (2026-11-12, `remove-plugin-ours-resave-13-0-logic`, `replace-plugin-ours-resave-13-0-logic`): the chain reads as written after Logic 13.0's re-save, but 13.0 re-laid what that write left — after a removal the shown-slot word every channel repeats at `OCuA +30` (and its copy at `nCuA +61`) lowered to the shorter chain, after both the trailing keyed archives of every channel carrying them moved down one key, byte for byte (the staged replace had them a key above the input's), and those channels' records 4 B shorter. That is the move 12.3.1 made. On that save the writer lowers a removal's range itself and leaves a replacement's where the input had it, so a fresh remove or replace there is 13.0's re-save of the staged write record for record. Logic 13.0 re-saved a remove and a replace laid out that way with every record as written (2026-11-23, `remove-plugin-fresh-ours-resave-13-0-logic`, `replace-plugin-fresh-ours-resave-13-0-logic`). A Pro-C 3 replacement takes a Pro-C 2's whole state (`swap-plugin`'s row) and another compressor's through the vocabulary: Logic's Compressor in slot 1, with two lanes, into a Pro-C 3 came back from Logic 13.0's re-save with the slot byte for byte and the lanes as written; around it Logic regenerated the channel's two Smart Controls archives, cleared the channel record's `+80` and re-keyed its per-lane records, the channel's first plug-in having changed (2026-12-05, `proc3-from-compressor-ours-resave-13-0-logic`). A Pro-C 3 slot Logic had saved on a track named Audio 2, placed on Audio 1, came back with that name corrected inside its state and every value kept (`proc3-other-track-ours-resave-13-0-logic`); a name of another length is not measured", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("clear-slots",), "CONFIRMED", "yes",
                "Drops the records and their key flags; the `.cst` reference label stays. Opened in "
                "Logic with the inserts empty (2026-09-04); without the flag sync Logic refuses the file"
