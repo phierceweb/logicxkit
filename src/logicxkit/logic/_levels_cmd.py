@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ._args import JSON_HELP
 from ._edit import CommandError, edit_copy, owner_by_label, written_alternatives
 from .services.mixer.levels import (
     PAN_CENTRE, UNITY, copy_levels, db_text, fader_word, read_levels, set_levels)
@@ -92,7 +93,7 @@ def cmd_levels(args) -> int:
 
     print(f"levels from : {src_project}")
     try:
-        edit_copy(Path(args.to), Path(args.out), step)
+        edit_copy(Path(args.to), Path(args.out), step, reads=[src_project])
     except CommandError as e:
         print(f"  {e}")
         return 1
@@ -112,5 +113,5 @@ def register(sub) -> None:
     lv.add_argument("--out", help="output directory, required to write")
     lv.add_argument("--by", choices=("reference", "owner", "label"), default="reference",
                     help="how --to pairs channels (default: channel-strip reference)")
-    lv.add_argument("--json", action="store_true")
+    lv.add_argument("--json", action="store_true", help=JSON_HELP)
     lv.set_defaults(func=cmd_levels)

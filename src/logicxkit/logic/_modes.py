@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
 from .services.song.modes import COUNT_IN, COUNT_INS, MODES, copy_modes, read_modes, set_modes
 from .services.arrange.project_copy import find_project
@@ -63,7 +64,7 @@ def cmd_modes(args) -> int:
         return data
 
     try:
-        edit_copy(project, Path(args.out), step)
+        edit_copy(project, Path(args.out), step, reads=[src] if src else [])
     except CommandError as e:
         print(f"  {e}")
         return 1
@@ -73,7 +74,7 @@ def cmd_modes(args) -> int:
 
 def register(sub) -> None:
     md = sub.add_parser("modes", help="read or set the transport modes and count-in on a copy, or copy them from another project")
-    md.add_argument("project")
+    md.add_argument("project", help=PROJECT_HELP)
     md.add_argument("--out", help="output directory (needed to write)")
     md.add_argument("--set", action="append", metavar="NAME=VALUE",
                     help=f"e.g. Cycle=on, 'Metronome Click=off', 'Count-in=2 Bars' ({', '.join(COUNT_INS[:3])} ...)")

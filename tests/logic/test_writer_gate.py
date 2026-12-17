@@ -2,20 +2,30 @@
 `--out` or an existing image is refused before anything is written."""
 
 import plistlib
+import shutil
+import struct
 import tempfile
 import unittest
 from argparse import Namespace
 from pathlib import Path
 from unittest import mock
 
+import _goldens
+from _cli import data as project_data
+from _cli import owner
 from _records import chan, uuid
 from test_stack_create import TRACKS, session
 
-from logicxkit.logic._edit import CommandError, bump_track_count, edit_copy
+from logicxkit.logic._edit import CommandError, bump_track_count, edit_copy, plan_step
 from logicxkit.logic._inspect import cmd_stacks
 from logicxkit.logic._levels_cmd import cmd_levels
-from logicxkit.logic.services.mixer.levels import read_levels
+from logicxkit.logic.services.mixer.levels import read_levels, set_levels
 from logicxkit.logic.services.arrange.stacks import read_tracks
+from logicxkit.logic.services.arrange.tracklist import arrange_run
+from logicxkit.logic.services.regions.regions import ROW_COUNT_FROM_END, ROW_UNIT, row_count, song_container
+from logicxkit.logic.services.stream.stream import project_records, reassemble
+
+UNASSIGNED_ROW = "stack-convert-holding-folder-after-logic"     # 4 tracks; with no count another list, of 9 rows, is read as theirs
 
 
 def bundle(root: Path, name: str, data: bytes) -> Path:
@@ -118,6 +128,98 @@ class StepRaisesTest(unittest.TestCase):
             with mock.patch("builtins.print"):
                 edit_copy(src, root / "out", step)
         self.assertEqual(seen, {"000": TRACKS, "001": TRACKS + 3})
+
+
+def a_row_too_many(data: bytes, tracks: int = 4) -> bytes:
+    """The song container says one row more than the track list read for ``tracks`` holds."""
+    records = project_records(data)
+    song = song_container(records, arrange_run(records, tracks))
+    raw = bytearray(records[song.start].raw)
+    struct.pack_into("<I", raw, len(raw) - ROW_COUNT_FROM_END, ROW_UNIT * (row_count(records, song) + 1))
+    out = [r.raw for r in records]
+    out[song.start] = bytes(raw)
+    return reassemble(data, out)
+
+
+@_goldens.needs(UNASSIGNED_ROW)
+class TrackCountTest(unittest.TestCase):
+    """The gate of a write and of a plan, and a step's own region moves, read the track list by the track count of the
+    alternative at hand. 001 is the save; 000 is the same with a count that names the other list, and no step edits it."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.song, self.out = Path(tmp.name, "Song.logicx"), Path(tmp.name, "out")
+        shutil.copytree(_goldens.path(UNASSIGNED_ROW), self.song)
+        first = self.song / "Alternatives/000"
+        shutil.copytree(first, self.song / "Alternatives/001")
+        metadata = plistlib.loads((first / "MetaData.plist").read_bytes())
+        (first / "MetaData.plist").write_bytes(plistlib.dumps(metadata | {"NumberOfTracks": 8}))
+        self.data_file = self.song / "Alternatives/001/ProjectData"
+        quiet = mock.patch("builtins.print")
+        quiet.start()
+        self.addCleanup(quiet.stop)
+
+    def runs(self, edit, more_tracks: int = 0):
+        """A write and a plan of a step that makes ``edit`` of 001 and adds to its track count."""
+        def step(data, _count, data_file):
+            if data_file.parent.name == "000":
+                return data
+            if more_tracks:
+                bump_track_count(data_file, more_tracks)
+            return edit(data)
+        return {"write": lambda: edit_copy(self.song, self.out, step), "plan": lambda: plan_step(self.song, step)}
+
+    def test_a_row_count_the_step_breaks_is_refused(self):
+        for name, run in self.runs(a_row_too_many).items():
+            with self.subTest(name), self.assertRaisesRegex(CommandError, r"(?s)^001: .*row count off"):
+                run()
+        self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_one_that_was_off_before_is_no_refusal(self):
+        self.data_file.write_bytes(a_row_too_many(self.data_file.read_bytes()))
+        for name, run in self.runs(lambda data: data).items():
+            with self.subTest(name):
+                run()
+
+    def test_the_result_is_read_by_the_count_the_step_leaves(self):
+        for name, run in self.runs(a_row_too_many, more_tracks=4).items():       # 8 tracks: the list of 9 rows is the nearest
+            with self.subTest(name):
+                run()
+
+    def test_a_count_the_step_leaves_is_refused_when_the_list_it_names_is_off(self):
+        self.data_file.write_bytes(a_row_too_many(self.data_file.read_bytes(), tracks=8))
+        for name, run in self.runs(lambda data: data, more_tracks=4).items():
+            with self.subTest(name), self.assertRaisesRegex(CommandError, r"(?s)^001: .*row count off"):
+                run()
+
+    def test_the_steps_region_moves_are_asked_for_with_the_count_before_it(self):
+        asked = {}
+
+        def step(data, _count, data_file):
+            bump_track_count(data_file, 1)
+            return data if data_file.parent.name == "000" else set_levels(data, {owner(data, "Audio 1"): {"fader": 50}})[0]
+        edit_copy(self.song, self.out, step, moved=lambda data, count, data_file: asked.update(
+            {data_file.parent.name: (count, data == self.data_file.read_bytes())}) or ())
+        self.assertEqual(asked, {"000": (8, True), "001": (4, True)})
+
+
+class FailedRunTest(unittest.TestCase):
+    def test_a_run_that_exits_1_replaces_the_folder_once_a_byte_changed_though_the_length_did_not(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("builtins.print"):
+            root = Path(tmp)
+            src, earlier = bundle(root, "Song", quiet_fader()), root / "out/Song.logicx"
+            for after, kept in ((quiet_fader(), True), (session(), False)):
+                self.assertEqual(len(after), len(quiet_fader()))
+                shutil.rmtree(root / "out", ignore_errors=True)
+                earlier.mkdir(parents=True)
+                (earlier / "MY-NOTES.txt").write_text("keep")
+                with self.subTest(kept=kept):
+                    copy = edit_copy(src, root / "out", lambda _data, _count, _file, after=after: after, failed=lambda: True)
+                    self.assertEqual(copy, None if kept else earlier)
+                    self.assertEqual((earlier / "MY-NOTES.txt").exists(), kept)
+                    if not kept:
+                        self.assertEqual(project_data(earlier), after)
 
 
 class LevelsSourceTest(unittest.TestCase):

@@ -6,9 +6,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ._edit import closing, needs_out, out_or_plan, planning
+from ._edit import closing, copying, needs_out, out_or_plan, planning
 from .services.arrange.project_copy import left_line
-from .services.arrange.retrack import missing_strips, retrack_bundle, retrack_plan
+from .services.arrange.retrack import missing_strips, retrack_copy, retrack_plan
 from .services.mixer.library import strip_library
 
 
@@ -33,7 +33,8 @@ def cmd_retrack(args) -> int:
         r = retrack_plan(Path(args.project), mapping, category)
         print(f"in  : {r['source']}\n")
     else:
-        r = retrack_bundle(Path(args.project), Path(args.out), mapping, category)
+        with copying(Path(args.project), Path(args.out)) as copied:
+            r = retrack_copy(copied, mapping, category)
         print(f"in  : {r['source']}\nout : {r['dest']}\n")
     for name, rep in r["alternatives"]:
         print(f"  Alternatives/{name}: {rep['repointed']} reference(s) repointed")

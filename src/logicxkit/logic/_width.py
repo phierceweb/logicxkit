@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
 from .services.mixer.binding import channels, input_labels
 from .services.mixer.channel_width import widen_channels
@@ -80,7 +81,7 @@ def cmd_width(args) -> int:
 
 def register(sub) -> None:
     wd = sub.add_parser("width", help="read every channel's width, or make channels mono or stereo on a copy")
-    wd.add_argument("project")
+    wd.add_argument("project", help=PROJECT_HELP)
     wd.add_argument("--out", help="output directory (needed to write)")
     wd.add_argument("--stereo", action="append", metavar="LABEL", help="a channel to make stereo, e.g. 'Aux 13'")
     wd.add_argument("--mono", action="append", metavar="LABEL", help="a channel to make mono")

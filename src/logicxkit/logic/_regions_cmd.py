@@ -10,6 +10,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
 from ._midi_cmd import events_count
 from .services.regions.audio_regions import read_audio_files
@@ -232,9 +233,9 @@ def cmd_regions(args) -> int:
 
 def register(sub) -> None:
     ap = sub.add_parser("regions", help="every MIDI and audio region, numbered, with events or files; edits on a copy")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--track", metavar="NAME", help="only this track's regions")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--out", help="output directory (needed to write)")
     ap.add_argument("--audio", action="append", metavar="TRACK:BAR:FILE.wav", help="import a PCM WAV at the project's sample rate as a region")
     for flag, shape, text in (("move", "N=BAR", "start region N at BAR"),

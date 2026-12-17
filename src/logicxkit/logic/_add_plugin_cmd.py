@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, closing, needs_out, out_or_plan, owner_by_label, run_step
 from ._plugin_settings import dialled, donor_table, replace_slot, set_specs, width_note
 
@@ -194,7 +195,7 @@ def _channels(args, data: bytes, count: int | None) -> list[str]:
 
 def register(sub) -> None:
     ap = sub.add_parser("add-plugin", help="a library plug-in into one slot of a channel (writes a copy)")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     out_or_plan(ap)
     ap.add_argument("--plugin", required=True, metavar="NAME",
                     help="a library plug-in: its name, a Manufacturer/Subtype code or a type id")
@@ -213,14 +214,14 @@ def register(sub) -> None:
                          "plug-in of the other width, which loads at its saved width")
     ap.set_defaults(func=cmd_add_plugin)
     rm = sub.add_parser("remove-plugin", help="one slot out of a channel, the rest closed up (writes a copy)")
-    rm.add_argument("project")
+    rm.add_argument("project", help=PROJECT_HELP)
     out_or_plan(rm)
     rm.add_argument("--at", type=int, required=True, metavar="N", help="the mixer slot, from 1, empty slots counted")
     rm.add_argument("--channel", action="append", metavar="LABEL", help="mixer label (repeatable)")
     rm.add_argument("--stack", action="append", metavar="NAME", help="every member of this folder stack (repeatable)")
     rm.set_defaults(func=cmd_remove_plugin)
     rp = sub.add_parser("replace-plugin", help="another library plug-in in a slot's place (writes a copy)")
-    rp.add_argument("project")
+    rp.add_argument("project", help=PROJECT_HELP)
     out_or_plan(rp)
     rp.add_argument("--at", type=int, required=True, metavar="N", help="the mixer slot, from 1, empty slots counted")
     rp.add_argument("--plugin", required=True, metavar="NAME", help="the library plug-in to put there")

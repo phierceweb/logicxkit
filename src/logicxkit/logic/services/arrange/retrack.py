@@ -19,13 +19,12 @@ length — no record sizes, no header total, no offsets — and `retrack` assert
 from __future__ import annotations
 
 import re
-import shutil
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..stream.validate import require_valid
-from .project_copy import _clone_tree, _refuse_destructive_output, find_project, project_folder, stale_alternatives
+from .project_copy import copy_project, find_project, finish_copy, stale_alternatives, undo_copy
 
 NAME_AT = 52          # bytes from the UCuA tag to the name field
 FIELD = 64            # both the name and the category field
@@ -162,7 +161,7 @@ def _repoint_all(project: Path, left: dict, mapping: dict[str, str], category: s
 
 
 def retrack_plan(src: Path, mapping: dict[str, str], category: str) -> dict:
-    """What `retrack_bundle` would report, with nothing copied or written."""
+    """What `retrack_copy` would report, with nothing copied or written."""
     project = find_project(src)
     alts, total = _repoint_all(project, stale_alternatives(project), mapping, category, write=False)
     if not alts:
@@ -170,38 +169,19 @@ def retrack_plan(src: Path, mapping: dict[str, str], category: str) -> dict:
     return {"source": project, "alternatives": alts, **total}
 
 
+def retrack_copy(copied: dict, mapping: dict[str, str], category: str) -> dict:
+    """Repoint every alternative's references in a copy `copy_project` made, which the caller finishes or undoes."""
+    alts, total = _repoint_all(copied["dest"], copied["left"], mapping, category, write=True)
+    return {"source": copied["source"], "dest": copied["dest"], "alternatives": alts, **total}
+
+
 def retrack_bundle(src: Path, dest_dir: Path, mapping: dict[str, str], category: str) -> dict:
-    """Copy a project and repoint every alternative's references. Input is never written.
-
-    Copies exactly what ``src`` points at: a project FOLDER comes across whole, keeping the
-    sibling ``Audio Files`` directory that Logic stores takes in (the bundle's own ``Media``
-    folder is empty in that layout, so copying only the .logicx would lose the audio).
-
-    The copy is staged beside the destination and moved into place only once it is complete,
-    so an interrupted or failing run never destroys a previous output.
-    """
-    project = find_project(src)
-    root = src if src.is_dir() and src.suffix != ".logicx" else project_folder(project)
-    dest_root = dest_dir / root.name
-    _refuse_destructive_output(project, root, dest_root)
-    left = stale_alternatives(project)
-
-    if dest_dir.exists() and not dest_dir.is_dir():
-        raise ValueError(f"--out {dest_dir} is a file, not a directory")
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    staging = dest_dir / f".{root.name}.partial"
-    if staging.exists():
-        shutil.rmtree(staging)
-    _clone_tree(root, staging)
-    staged_project = staging if root == project else staging / project.relative_to(root)
-
-    alts, total = _repoint_all(staged_project, left, mapping, category, write=True)
-    if not alts:
-        shutil.rmtree(staging)
-        raise ValueError(f"no Alternatives/*/ProjectData under {project} — nothing was changed")
-
-    if dest_root.exists():
-        shutil.rmtree(dest_root)
-    staging.rename(dest_root)
-    dest = dest_root if root == project else dest_root / project.relative_to(root)
-    return {"source": project, "dest": dest, "alternatives": alts, **total}
+    """Copy a project into ``dest_dir`` as `copy_project` does and repoint every alternative's references; on any
+    failure the copy is undone. ``left_over`` in the report: an earlier folder that could not be removed, or None."""
+    copied = copy_project(src, dest_dir)
+    try:
+        report = retrack_copy(copied, mapping, category)
+    except BaseException:
+        undo_copy(copied)
+        raise
+    return {**report, "left_over": finish_copy(copied)}

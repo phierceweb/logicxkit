@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pw_foundation.utils.io import atomic_write_bytes
 
+from ._args import PROJECT_HELP
 from ._edit import (PLANNED, CommandError, closing, first_project_data, needs_out, out_or_plan, owner_by_label, pairs,
                     planning, run_step)
 from .services.arrange.project_copy import find_project
@@ -109,7 +110,7 @@ def cmd_send(args) -> int:
             print(f"  {alt}: {dst_label:11s} <- {src_label:11s} sends {report['keys']} to buses "
                   f"{report['buses']}{' replacing ' + str(report['replaced']) if report['replaced'] else ''}")
         return data
-    return _run(args, step, note="Unverified until opened in Logic.")
+    return _run(args, step, note="Unverified until opened in Logic.", reads=[Path(args.src)] if args.src else [])
 
 
 def cmd_transplant(args) -> int:
@@ -144,7 +145,7 @@ def cmd_transplant(args) -> int:
             total += report["slots"]
         return data
     args.project = args.dst
-    code = run_step(args, step)
+    code = run_step(args, step, reads=[src_project])
     if code == 0:
         closing(args, wrote=f"Transplanted {total} slot(s). Open the copy in Logic before trusting it.",
                 would=f"Would transplant {total} slot(s).")
@@ -228,8 +229,8 @@ def cmd_strip_save(args) -> int:
     return 0
 
 
-def _run(args, step, note: str = "") -> int:
-    code = run_step(args, step)
+def _run(args, step, note: str = "", reads=()) -> int:
+    code = run_step(args, step, reads=reads)
     if code == 0:
         closing(args, wrote=note)
     return code
@@ -252,25 +253,27 @@ def register(sub) -> None:
                          "another record class is written as it is")
     tp.set_defaults(func=cmd_transplant)
     bp = sub.add_parser("bypass", help="bypass every slot on a channel (writes a copy)")
-    bp.add_argument("project")
+    bp.add_argument("project", help=PROJECT_HELP)
     out_or_plan(bp)
-    bp.add_argument("--channel", action="append", required=True, metavar="LABEL")
+    bp.add_argument("--channel", action="append", required=True, metavar="LABEL",
+                    help="mixer label, e.g. 'Audio 5' (repeatable)")
     bp.add_argument("--enable", action="store_true", help="un-bypass instead")
     bp.set_defaults(func=cmd_bypass)
     cs = sub.add_parser("clear-slots", help="remove every plugin slot from a channel (writes a copy)")
-    cs.add_argument("project")
+    cs.add_argument("project", help=PROJECT_HELP)
     out_or_plan(cs)
-    cs.add_argument("--channel", action="append", required=True, metavar="LABEL")
+    cs.add_argument("--channel", action="append", required=True, metavar="LABEL",
+                    help="mixer label, e.g. 'Audio 5' (repeatable)")
     cs.set_defaults(func=cmd_clear_slots)
     rt = sub.add_parser("route", help="set a channel's output or input by label (writes a copy)")
-    rt.add_argument("project")
+    rt.add_argument("project", help=PROJECT_HELP)
     out_or_plan(rt)
     rt.add_argument("--output", action="append", metavar="CHANNEL=DEST", help="e.g. 'Inst 6=Output 1-2'")
     rt.add_argument("--input", action="append", metavar="CHANNEL=INPUT", help="e.g. 'Audio 27=Input 3'")
     rt.set_defaults(func=cmd_route)
     sd = sub.add_parser("send",
                         help="add, set, copy or remove sends by channel label (writes a copy)")
-    sd.add_argument("project")
+    sd.add_argument("project", help=PROJECT_HELP)
     out_or_plan(sd)
     sd.add_argument("--add", action="append", metavar="CHANNEL=BUS", help="e.g. 'Audio 5=Bus 15'")
     sd.add_argument("--set", action="append", metavar="CHANNEL=BUS",
@@ -287,10 +290,10 @@ def register(sub) -> None:
     sd.add_argument("--from", dest="src", metavar="SRC_PROJECT", help="project the copied sends come from")
     sd.set_defaults(func=cmd_send)
     ss = sub.add_parser("strip-save", help="export a channel as a .cst channel strip setting")
-    ss.add_argument("project")
+    ss.add_argument("project", help=PROJECT_HELP)
     ss.add_argument("--channel", required=True, metavar="LABEL", help="e.g. 'Audio 1'")
     ss.add_argument("-o", "--out", help="output .cst path; under Logic's own library only with --install; not needed with --plan")
     ss.add_argument("--plan", action="store_true", help="build the strip in memory and say what would be written; writes nothing")
-    ss.add_argument("--overwrite", action="store_true")
+    ss.add_argument("--overwrite", action="store_true", help="replace an existing .cst")
     ss.add_argument("--install", action="store_true", help="allow writing into Logic's own library (refused without it)")
     ss.set_defaults(func=cmd_strip_save)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
 from .services.song.metronome import BITS, PREROLL, copy_metronome, read_metronome, set_metronome
 from .services.arrange.project_copy import find_project
@@ -72,7 +73,7 @@ def cmd_metronome(args) -> int:
         return data
 
     try:
-        edit_copy(project, Path(args.out), step)
+        edit_copy(project, Path(args.out), step, reads=[src] if src else [])
     except CommandError as e:
         print(f"  {e}")
         return 1
@@ -82,7 +83,7 @@ def cmd_metronome(args) -> int:
 
 def register(sub) -> None:
     mt = sub.add_parser("metronome", help="read or set the Metronome and Recording project settings on a copy, or copy them from another project")
-    mt.add_argument("project")
+    mt.add_argument("project", help=PROJECT_HELP)
     mt.add_argument("--out", help="output directory (needed to write)")
     mt.add_argument("--set", action="append", metavar="NAME=VALUE", help="e.g. 'Simple mode=on', 'Click while recording=off', 'Pre-roll seconds=2'")
     mt.add_argument("--from", dest="src", metavar="PROJECT", help="copy every metronome and recording setting from this project or template")

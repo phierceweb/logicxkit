@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import plistlib
-import shutil
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from pw_foundation.utils.io import atomic_write_bytes
 
 from .services.stream.integrity import require_no_regression
 from .services.project.project import project_metadata
-from .services.arrange.project_copy import copy_project, find_project, left_line, stale_alternatives
+from .services.arrange.project_copy import (copy_project, find_project, finish_copy, left_line, stale_alternatives,
+                                            undo_copy)
 from .services.mixer.routing_loops import new_loops
 from .services.mixer.transplant import owner_of
 from .services.stream.validate import tolerating
@@ -30,18 +31,51 @@ Step = Callable[[bytes, "int | None", Path], bytes]
 Moved = Callable[[bytes, "int | None", Path], Iterable[tuple[int, int, int]]]
 
 
-def edit_copy(project: Path, out: Path, step: Step, moved: Moved | None = None) -> Path:
+@contextmanager
+def copying(project: Path, out: Path, reads: Iterable[Path] = ()) -> Iterator[dict]:
+    """`copy_project` as a block. When it ends, the folder set aside is removed; when it raises, the copy is
+    discarded and that folder put back, since part of the copy may already be written.
+    A block that sets ``copied["unchanged"]``, its run failing with nothing changed, has that folder put back too
+    and ``copied["dest"]`` None."""
+    copied = copy_project(project, out, reads)
+    root = copied["dest_root"]
+    if copied["recovered"]:
+        print(f"put back : {root}, set aside by a run that did not finish")
+    try:
+        yield copied
+    except BaseException:
+        _discard(copied)
+        raise
+    if copied.get("unchanged") and copied["previous"] is not None:
+        _discard(copied)
+        copied["dest"] = None
+        return
+    left_over = finish_copy(copied)
+    if left_over:
+        print(f"left over: {left_over} could not be removed; delete it by hand")
+
+
+def _discard(copied: dict) -> None:
+    put_back = undo_copy(copied)
+    print(f"discarded: {copied['dest_root']}")
+    if put_back:
+        print(f"put back : {copied['dest_root']} as it was before this run")
+
+
+def edit_copy(project: Path, out: Path, step: Step, moved: Moved | None = None, reads: Iterable[Path] = (),
+              failed: Callable[[], bool] = lambda: False) -> Path | None:
     """Copy ``project`` into ``out`` and run ``step(data, track_count, data_file)`` over every
     ProjectData in the copy. Each result is held against its input before it is written and read
     back after; any failure discards the whole copy. ``moved(data, track_count, data_file)`` names
     the region keys the step moves or removes on purpose in that alternative
-    (`integrity_regions.region_keys`)."""
-    copied = copy_project(project, out)
-    dest, root, left = copied["dest"], copied["dest_root"], copied["left"]
-    print(f"into : {dest}\n")
-    for name, word in left.items():
-        print(f"  {left_line(name, word)}")
-    try:
+    (`integrity_regions.region_keys`). ``reads``: the other projects ``step`` takes from. ``failed``,
+    asked at the end: whether the run exits 1; if ``step`` changed nothing either, an earlier folder stays and
+    the result is None."""
+    with copying(project, out, reads) as copied:
+        dest, left, changed = copied["dest"], copied["left"], False
+        print(f"into : {dest}\n")
+        for name, word in left.items():
+            print(f"  {left_line(name, word)}")
         for data_file in sorted(dest.rglob("Alternatives/*/ProjectData")):
             if data_file.parent.name in left:
                 continue
@@ -59,40 +93,28 @@ def edit_copy(project: Path, out: Path, step: Step, moved: Moved | None = None) 
             if data_file.read_bytes() != after:
                 raise CommandError(f"{data_file.parent.name}: the bytes on disk are not the bytes "
                                    "that passed the gate — the write did not land intact")
+            changed = changed or after != before
             for loop in new_loops(before, after):
                 print(f"  {data_file.parent.name}: warning: this leaves a routing loop: {' -> '.join(loop)}")
-    except BaseException:
-        _discard(root)
-        raise
-    return dest
+        copied["unchanged"] = not changed and failed()
+    return copied["dest"]
 
 
-def edit_display(project: Path, out: Path, step: Callable[[Path], None]) -> Path:
+def edit_display(project: Path, out: Path, step: Callable[[Path], None], reads: Iterable[Path] = ()) -> Path:
     """Copy ``project`` into ``out`` and run ``step(alternative)`` over every alternative of the
     copy — the DisplayState writers, which have no byte gate. A failure discards the copy, so no
     half-edited bundle is left under ``out``."""
     from .services.song.controlbar import alternative_dirs
-    copied = copy_project(project, out)
-    dest, root, left = copied["dest"], copied["dest_root"], copied["left"]
-    print(f"into : {dest}\n")
-    for name, word in left.items():
-        print(f"  {left_line(name, word)}")
-    try:
+    with copying(project, out, reads) as copied:
+        dest, left = copied["dest"], copied["left"]
+        print(f"into : {dest}\n")
+        for name, word in left.items():
+            print(f"  {left_line(name, word)}")
         for alternative in alternative_dirs(dest):
             if alternative.name in left:
                 continue
             step(alternative)
-    except BaseException:
-        _discard(root)
-        raise
     return dest
-
-
-def _discard(root: Path) -> None:
-    """Remove the copy: earlier alternatives or ``NumberOfTracks`` may already be written."""
-    if root.exists():
-        shutil.rmtree(root)
-        print(f"discarded: {root}")
 
 
 def written_alternatives(bundle: Path) -> list[Path]:
@@ -157,7 +179,7 @@ def out_or_plan(parser, out_help: str = "output directory (a copy)") -> None:
                         help="run the same edit in memory and print the lines the write would; writes nothing")
 
 
-def run_step(args, step: Step) -> int:
+def run_step(args, step: Step, reads: Iterable[Path] = ()) -> int:
     """A writer's ``step`` on a copy under ``args.out``, or with ``args.plan`` in memory with nothing
     written -> the exit code: 2 with neither named, 1 on a refusal, which is printed."""
     if needs_out(args):
@@ -166,7 +188,7 @@ def run_step(args, step: Step) -> int:
         if planning(args):
             plan_step(find_project(Path(args.project)), step)
         else:
-            edit_copy(Path(args.project), Path(args.out), step)
+            edit_copy(Path(args.project), Path(args.out), step, reads=reads)
     except CommandError as e:
         print(f"  {e}")
         return 1

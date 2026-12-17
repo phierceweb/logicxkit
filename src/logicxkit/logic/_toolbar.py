@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import display_source, edit_display
 from .services.arrange.project_copy import find_project
 from .services.song.toolbar import (BUTTONS, alternative_dirs, buttons_of, copy_toolbar, read_toolbar, set_buttons,
@@ -57,7 +58,7 @@ def cmd_toolbar(args) -> int:
         _print(alt, state)
 
     try:
-        edit_display(project, Path(args.out), step)
+        edit_display(project, Path(args.out), step, reads=[Path(args.src)] if args.src else [])
     except ValueError as e:
         print(f"  {e}")
         return 1
@@ -67,10 +68,11 @@ def cmd_toolbar(args) -> int:
 
 def register(sub) -> None:
     tb = sub.add_parser("toolbar", help="read or set the toolbar's buttons on a copy, or copy them from another project")
-    tb.add_argument("project")
+    tb.add_argument("project", help=PROJECT_HELP)
     tb.add_argument("--out", help="output directory (needed to write)")
     tb.add_argument("--show", action="append", metavar="BUTTON", help="e.g. Crop, 'Nudge Value'")
-    tb.add_argument("--hide", action="append", metavar="BUTTON")
+    tb.add_argument("--hide", action="append", metavar="BUTTON",
+                    help="a button to hide, named as --show names it (repeatable)")
     tb.add_argument("--from", dest="src", metavar="PROJECT", help="copy the whole toolbar from this project or template")
     tb.add_argument("--row", choices=("show", "hide"), help="show or hide the toolbar row itself")
     tb.set_defaults(func=cmd_toolbar)

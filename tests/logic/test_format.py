@@ -15,6 +15,7 @@ import _goldens
 from _cli import run, wrapped
 from _paths import REPO
 from _records import chan, proj
+from logicxkit.logic.services.arrange.project_copy import copy_project
 
 THREE = "tracks-three-audio-logic"
 BASE = "controlbar-base"
@@ -135,6 +136,9 @@ class EveryWriterRefusesTest(unittest.TestCase):
         (stale / "ProjectData").write_bytes(b"\x07" * 5000)
         text = self.refused("rename", project, "--track", "Audio 2=Snare")
         self.assertIn("Alternatives/001: not a Logic project file", text)
+        with self.assertRaisesRegex(ValueError, "^Alternatives/001: not a Logic project file$"):
+            copy_project(project, self.out)                  # a caller that did not come through the command line
+        self.assertFalse(self.out.exists())
 
     def test_the_readers_still_run(self):
         project = restamped(self.root, THREE, LOGIC_11_2)

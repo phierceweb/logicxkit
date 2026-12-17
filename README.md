@@ -1,9 +1,13 @@
-# logicxkit
+# <img src="https://raw.githubusercontent.com/phierceweb/logicxkit/main/.github/images/icon.png" alt="" width="32" height="32" align="absmiddle"> logicxkit
 
 [![PyPI](https://img.shields.io/pypi/v/logicxkit)](https://pypi.org/project/logicxkit/) · [Project page](https://phierceweb.com/projects/logicxkit/)
 
 Read and change Logic Pro projects from the command line without opening Logic: tracks, regions,
 the mixer, plug-in settings and MIDI, in one project or across a batch.
+
+![Two Logic channel strips, the second with Pro-C 2 and Neutron 5 replaced by Logic's Compressor and Channel EQ, beside the Channel EQ's window showing three bands in use.](https://raw.githubusercontent.com/phierceweb/logicxkit/main/.github/images/plug-ins-swapped.jpg)
+
+<sub>A test project and the copy `tracking-chains` made of it, both open in Logic Pro 13. The Pro-C 2 and the Neutron 5 became Logic's own plug-ins, and the Channel EQ has the Neutron's three bands. Some settings have no equivalent, and the command names the ones it left out.</sub>
 
 ## Why logicxkit
 
@@ -208,8 +212,9 @@ Most of those writers go through `_edit.edit_copy`, which holds the result again
 with `services/stream/integrity.py` and refuses on any structural regression — new record-level
 problems, more sequence link errors, objects whose mixer index stopped matching their channel,
 channels whose send flags stopped matching their sends — then reads the file back to confirm the
-bytes that landed are the bytes that passed. A refused run discards the whole copy rather than
-leaving a bundle that disagrees with its own metadata.
+bytes that landed are the bytes that passed. A run that is refused, or stopped by an error or Ctrl-C
+while it makes or edits its copy, removes that copy and leaves a folder of the project's name that was
+already under `--out` as it was.
 
 A write by a command that has not been confirmed in Logic prints a one-line notice naming its
 level before it runs, so you get the warning without having to have read

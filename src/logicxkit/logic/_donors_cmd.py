@@ -59,7 +59,7 @@ def cmd_donors(args) -> int:
 
 def register(sub) -> None:
     dn = sub.add_parser("donors", help="harvest plugin-slot donors from a project")
-    dn.add_argument("project")
+    dn.add_argument("project", help="a .logicx, a .cst or a folder of .cst strips")
     dn.add_argument("--library", default=None, help="donor library (default: the data root's donors/)")
     dn.add_argument("--as", dest="as_name", metavar="[SUBTYPE=]NAME",
                     help="the name for the third-party plug-in harvested; with several in the project, "

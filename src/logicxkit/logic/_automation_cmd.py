@@ -8,6 +8,7 @@ import math
 import re
 from pathlib import Path
 
+from ._args import JSON_HELP, PROJECT_HELP
 from ..au.services.tables import load_table
 from ._automation_list import list_lanes
 from ._edit import CommandError, edit_copy, object_by_name
@@ -221,9 +222,9 @@ def cmd_automation(args) -> int:
 
 def register(sub) -> None:
     ap = sub.add_parser("automation", help="track automation lanes and points; --set, --copy and --clear write a copy")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--all", action="store_true", help="list tracks whose folder holds no lane too")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--set", action=_Edit, metavar="TRACK:LANE=V@BAR,...",
                     help="replace a lane's points: values 0-127 (Volume 90 and Pan 64 are unity), bars as the display shows them; "
                          "lanes Volume, Pan, Mute, Solo, ±Volume — or `slot N NAME` for a plug-in parameter lane, its values in the "

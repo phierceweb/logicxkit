@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, plan_alternatives
 from ._quantize_cmd import _wav_finder
 from ._silence_spec import KEYS, Group, read_spec, settings_from
@@ -115,7 +116,7 @@ def register(sub) -> None:
     s = Settings()
     p = sub.add_parser("strip-silence", help="cut the silent stretches out of audio tracks' regions and fade the cuts, "
                        "on a copy; without --out, the plan")
-    p.add_argument("project")
+    p.add_argument("project", help=PROJECT_HELP)
     p.add_argument("--track", action="append", metavar="NAME", help="an audio track to cut (repeatable)")
     p.add_argument("--spec", metavar="FILE.json", help="groups of tracks, each with its own settings, cut in one run — "
                    "instead of --track and the flags; config/example-strip-silence.json is the shape")

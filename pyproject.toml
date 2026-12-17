@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "logicxkit"
-version = "0.19.0"
+version = "0.20.0"
 description = "Logic Pro project and channel-strip tooling, and Audio Unit preset and state decoding"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -31,6 +31,7 @@ dependencies = [
 ]
 
 [project.urls]
+Homepage = "https://phierceweb.com/projects/logicxkit/"
 Repository = "https://github.com/phierceweb/logicxkit"
 Issues = "https://github.com/phierceweb/logicxkit/issues"
 Changelog = "https://github.com/phierceweb/logicxkit/blob/main/CHANGELOG.md"

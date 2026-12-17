@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pw_foundation.utils.io import atomic_write_bytes
 
+from ._args import JSON_HELP
 from ._binary import find_blocks, identify_plugin, read_block_floats
 from .services.mixer.comp import decode_comp
 from .services.mixer.eq import BAND_ORDER, decode_eq
@@ -181,21 +182,21 @@ def cmd_decode(args) -> int:
 
 def register(sub) -> None:
     b = sub.add_parser("build", help="build .cst strips from a JSON spec")
-    b.add_argument("spec")
+    b.add_argument("spec", help="a JSON strip spec, as config/example-strips.json")
     b.add_argument("--overwrite", action="store_true", help="replace existing .cst files")
     b.add_argument("--install", action="store_true",
                    help="allow writing into Logic's own library (refused without it)")
     b.set_defaults(func=cmd_build)
     v = sub.add_parser("verify", help="round-trip check a spec without writing files")
-    v.add_argument("spec")
+    v.add_argument("spec", help="a JSON strip spec, as config/example-strips.json")
     v.set_defaults(func=cmd_verify)
     ps = sub.add_parser("pst", help="build single-plugin .pst settings from a spec")
-    ps.add_argument("spec")
+    ps.add_argument("spec", help="a JSON settings spec, as config/example-psts.json")
     ps.add_argument("--overwrite", action="store_true", help="replace existing .pst files")
     ps.add_argument("--install", action="store_true",
                     help="allow writing into Logic's own library (refused without it)")
     ps.set_defaults(func=cmd_pst)
     d = sub.add_parser("decode", help="dump EQ/Comp params from a .cst or .pst")
-    d.add_argument("file")
-    d.add_argument("--json", action="store_true")
+    d.add_argument("file", help="a .cst or .pst file")
+    d.add_argument("--json", action="store_true", help=JSON_HELP)
     d.set_defaults(func=cmd_decode)

@@ -3,6 +3,34 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.20.0 — 2026-12-17
+
+### Changed
+
+- `--help` says what every argument of every command is.
+- Every `logic` command refuses a project whose `ProjectData` is cut short or is not a Logic project file;
+  the readers used to print what they found. One such project in a folder given to `plugins` refuses the
+  whole run, by name.
+- Most `logic` reads of a project saved before Logic 11.2 say so on stderr, naming the alternative;
+  `LOGICXKIT_NO_NOTICE=1` silences the line.
+
+### Fixed
+
+- `logic midi --help` prints the `--swing` line as written.
+- `logic patch` expands a quoted `~`.
+- A write that is refused, or stopped by an error or Ctrl-C while it makes or edits its copy, no longer
+  removes a folder of the project's name that was already under `--out`. A killed one can leave that folder
+  hidden beside its unfinished copy.
+- A `chains` or `swap-plugin` run that changes nothing and exits 1 no longer replaces a folder of the project's
+  name that was already under `--out`.
+- `retrack --map` no longer leaves a hidden partial copy when it fails.
+- A song folder given as `.`, or a project by its file name from inside its folder, is copied beside what
+  `--out` holds; the run used to delete all of that and fail.
+- An edit of a project given through a symbolic link no longer lands in the original.
+- An `--out` where the copy would go over the project is refused in other capitals too; the copy used to
+  replace the project.
+- A write whose copy would go over another project it reads is refused; that project used to be deleted.
+
 ## 0.19.0 — 2026-12-14
 
 ### Added

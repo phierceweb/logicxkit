@@ -1,12 +1,14 @@
 """The display and settings commands run in-process on public corpus bundles, and the copy read
 back: controlbar, toolbar and header write DisplayState; modes and metronome write records."""
 
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
 import _goldens
 from _cli import data, run, source, written
+from test_format import with_stale_alternative
 
 from logicxkit.logic.services.song.controlbar import alternative_dirs, read_controls
 from logicxkit.logic.services.stream.header import read_components
@@ -46,6 +48,23 @@ class DisplayCommandsTest(unittest.TestCase):
         self.assertNotIn(BUTTONS["Crop"], read_toolbar(alt(hidden)))
         shown = written(self, "toolbar", hidden, "--show", "Crop", out=self.out / "shown")
         self.assertEqual(sorted(read_toolbar(alt(shown))), sorted(read_toolbar(alt(TOOLBAR))))
+
+    def test_each_names_the_copy_and_leaves_an_alternative_an_earlier_logic_saved(self):
+        for command, key, *change in (("controlbar", BASE, "--show", "Pause"), ("toolbar", TOOLBAR, "--hide", "Crop"),
+                                      ("header", HEADER, "--hide", "Mute")):
+            with self.subTest(command):
+                song = self.out / command / "Song.logicx"
+                shutil.copytree(source(key), song)
+                older = with_stale_alternative(song, 2000).parent
+                code, text = run(command, song, *change, "--out", self.out / "out" / command)
+                copy = self.out / "out" / command / "Song.logicx"
+                self.assertEqual(code, 0, text)
+                self.assertTrue(text.startswith(f"into : {copy}\n\n  Alternatives/001 left as it is: saved by an earlier Logic "
+                                                "(file format 2000)\n  000:\n"), text)
+                for name, same in (("000", False), ("001", True)):
+                    display = [(at / "Alternatives" / name / "DisplayState.plist").read_bytes() for at in (song, copy)]
+                    self.assertEqual(display[0] == display[1], same, name)
+                self.assertEqual((copy / "Alternatives/001/ProjectData").read_bytes(), (older / "ProjectData").read_bytes())
 
     def test_a_source_with_no_display_state_is_refused_by_each_from(self):
         bare = self.out / "bare.logicx" / "Alternatives" / "000"

@@ -78,7 +78,8 @@ The variables fall into five groups:
   is also the base for a strip spec's relative paths and where `logic diff --library` looks.
 - **Where your rig's specs and reference files live.** These point outside the repo (see below).
 - **The write notice.** `LOGICXKIT_NO_NOTICE=1` silences the line a write by a command that is not
-  CONFIRMED prints (`docs/EVIDENCE.md` says which those are).
+  CONFIRMED prints (`docs/EVIDENCE.md` says which those are), and the line a read of a project
+  saved before Logic 11.2 prints.
 - **Test behaviour.** Most usefully `LOGICXKIT_REQUIRE_GOLDENS=1`, which turns a missing
   golden into a failure instead of a skip (`=public` fails only on keys the public corpus
   should supply, which is what CI runs), and `LOGICXKIT_GOLDENS=owner`, which prefers the

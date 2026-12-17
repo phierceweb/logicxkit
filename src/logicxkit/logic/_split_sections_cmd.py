@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, plan_alternatives
 from ._silence_cmd import _clock
 from ._silence_spec import LONGEST_S
@@ -87,7 +88,7 @@ def cmd_split_sections(args) -> int:
 def register(sub) -> None:
     p = sub.add_parser("split-sections", help="cut audio tracks' regions at the edges of the arrangement sections of one "
                        "name and, with --to, move what plays inside them onto another track, on a copy; without --out, the plan")
-    p.add_argument("project")
+    p.add_argument("project", help=PROJECT_HELP)
     p.add_argument("--section", required=True, metavar="NAME", help="the arrangement sections to cut at, by name")
     p.add_argument("--track", action="append", required=True, metavar="NAME", help="an audio track whose regions are cut (repeatable)")
     p.add_argument("--to", dest="onto", action="append", metavar="NAME",

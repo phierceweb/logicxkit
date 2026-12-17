@@ -14,7 +14,7 @@ from pw_foundation.utils.io import atomic_write_bytes
 from .services.mixer.chain_checks import describe_duplicates, duplicate_chain_slots, verify_channel_values, verify_strip_values
 from .services.mixer.chain_donors import base_donors, load_extra_donors
 from .services.mixer.chains import chain_plan, load_chain_config, width_plan
-from ._edit import _discard, plan_alternatives
+from ._edit import copying, plan_alternatives
 from .services.mixer.chain_report import chain_changes
 from .services.mixer.donors import load_donor_library
 from .services.mixer.channel_width import widen_channels
@@ -22,7 +22,7 @@ from .services.mixer.insert import insert_slots
 from .services.mixer.slot_width import MONO, STEREO
 from .services.stream.stream import project_records
 from .services.stream.integrity import regressions
-from .services.arrange.project_copy import copy_project, find_project, left_line
+from .services.arrange.project_copy import find_project, left_line
 
 _REPORT_LABELS = (("unmatched", "no chain configured"),
                   ("missing_from_project", "configured but absent here"),
@@ -96,11 +96,12 @@ def _print_changes(changes: list) -> int:
     return len(losing)
 
 
-def _apply_chains(dest: Path, cfg, library: Path, *, strict: bool, left: dict[str, int]) -> int:
-    """Patch every alternative in the copy. Raises before or after any write — a refusal or any
+def _apply_chains(dest: Path, cfg, library: Path, *, strict: bool, left: dict[str, int]) -> tuple[int, bool]:
+    """Patch every alternative in the copy -> the slots put on, and whether any alternative changed (a chain may
+    set a channel's width alone). Raises before or after any write — a refusal or any
     ValueError from planning — and the caller discards the whole copy, so no half-patched bundle
     is left."""
-    total = 0
+    total, changed = 0, False
     for data_file in sorted(dest.glob("Alternatives/*/ProjectData")):
         if data_file.parent.name in left:
             continue
@@ -125,9 +126,10 @@ def _apply_chains(dest: Path, cfg, library: Path, *, strict: bool, left: dict[st
                                     "bytes that passed the gate")
         applied = sum(len(v) for v in p["plan"].values())
         total += applied
+        changed = changed or p["patched"] != p["original"]
         print(f"  {data_file.parent.name}: {len(p['plan'])} channel(s), {applied} slot(s); "
               f"{len(p['data'])} -> {len(p['patched'])} bytes")
-    return total
+    return total, changed
 
 
 def _verify(args, cfg: dict) -> int:
@@ -184,18 +186,12 @@ def cmd_chains(args) -> int:
         print(f"\n{'Nothing would be replaced.' if not losing else str(losing) + ' channel(s) would lose a chain.'}")
         return 0
 
-    copied = copy_project(Path(args.project), Path(args.out))
-    dest = copied["dest"]
-    print(f"in  : {copied['source']}\nout : {dest}\n")
-    for name, word in copied["left"].items():
-        print(f"  {left_line(name, word)}")
-
-    try:
-        total = _apply_chains(dest, cfg, library, strict=args.strict, left=copied["left"])
-    except (PreconditionError, ValueError):
-        # An earlier alternative may already be patched; a half-written bundle is worse than none.
-        _discard(copied["dest_root"])
-        raise
+    with copying(Path(args.project), Path(args.out)) as copied:
+        print(f"in  : {copied['source']}\nout : {copied['dest']}\n")
+        for name, word in copied["left"].items():
+            print(f"  {left_line(name, word)}")
+        total, changed = _apply_chains(copied["dest"], cfg, library, strict=args.strict, left=copied["left"])
+        copied["unchanged"] = not total and not changed
     if not total:
         print("\nNOTHING APPLIED — check the config's reference names against `logic project`.")
         return 1

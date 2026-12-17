@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ._add_plugin_cmd import _channels, _offsets, _pick
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, owner_by_label, plan_step, written_alternatives
 from ._plugin_settings import replace_slot, set_specs
 
@@ -133,22 +134,23 @@ def cmd_swap_plugin(args) -> int:
     try:
         if (why := _refusal(project, args, donors, maps)):
             raise CommandError(why)
+        copy = None
         if args.plan:
             plan_step(project, step)
         else:
-            edit_copy(project, Path(args.out), step)
+            copy = edit_copy(project, Path(args.out), step, failed=lambda: bool(skipped))
     except (CommandError, LookupError) as e:
         print(f"  {e}")
         return 1
     verb = "Would swap" if args.plan else "Swapped"
     print(f"\n{verb} {swapped} slot(s) on {len(channels)} channel(s)" + (f", {skipped} left as they are" if skipped else "")
-          + ("." if args.plan else ". Open the copy in Logic before trusting it."))
+          + ("." if copy is None else ". Open the copy in Logic before trusting it."))
     return 1 if skipped else 0
 
 
 def register(sub) -> None:
     ap = sub.add_parser("swap-plugin", help="every slot holding one plug-in replaced by another, settings and lanes carried (writes a copy)")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--from", required=True, dest="source", metavar="NAME",
                     help="the plug-in to replace: Logic's name, a `Manufacturer/Subtype` code, a native type id, a coded "
                          "plug-in's four-letter code or its map's name; an id several plug-ins share is refused")

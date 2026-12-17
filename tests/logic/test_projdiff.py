@@ -4,10 +4,14 @@ Pure functions tested on synthetic reports; CLI tested on synthetic .logicx bund
 goldens (skip-if-missing) pin the known Recording-vs-Mix delta (the mix-only Stealth
 limiter) on the real templates."""
 
+import contextlib
+import io
 import plistlib
 import tempfile
 import unittest
 from pathlib import Path
+
+from _records import proj, rec
 from logicxkit.cli import main
 from logicxkit.logic.services.stream.projdiff import diff_against_library, diff_projects
 
@@ -101,10 +105,11 @@ class DiffAgainstLibraryTest(unittest.TestCase):
         self.assertEqual(rows, [])
 
 
-def _bundle(d: str, name: str, project_data: bytes, bpm: int = 215) -> str:
+def _bundle(d: str, name: str, strips: bytes, bpm: int = 215) -> str:
+    """A bundle whose ProjectData is whole: its header, and the strips' bytes as one record's content."""
     alt = Path(d, name, "Alternatives", "000")
     alt.mkdir(parents=True)
-    (alt / "ProjectData").write_bytes(project_data)
+    (alt / "ProjectData").write_bytes(proj(rec(b"gnoS", 0xFFFF, 0xFFFF, strips)))
     (alt / "MetaData.plist").write_bytes(plistlib.dumps(
         {"NumberOfTracks": 2, "BeatsPerMinute": bpm, "SongKey": "C",
          "SongSignatureNumerator": 4, "SongSignatureDenominator": 4,
@@ -149,8 +154,11 @@ class CliImageTest(unittest.TestCase):
     def test_missing_image_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as d:
             bundle = _bundle(d, "A.logicx", b"OCuA\x06\x00\x0e\x00")
-            self.assertEqual(
-                main(["logic", "image", bundle, "-o", str(Path(d, "x.jpg"))]), 1)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                self.assertEqual(
+                    main(["logic", "image", bundle, "-o", str(Path(d, "x.jpg"))]), 1)
+            self.assertEqual(said.getvalue(), "no WindowImage.jpg in A.logicx/Alternatives/000\n")
 
 
 if __name__ == "__main__":

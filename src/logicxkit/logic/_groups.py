@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, object_by_name
 from .services.arrange.groups import FLAGS
 
@@ -68,7 +69,7 @@ def cmd_group(args) -> int:
 def register(sub) -> None:
     gp = sub.add_parser("group", help="read the groups, or make one / assign tracks / set its "
                         "boxes on a copy")
-    gp.add_argument("project")
+    gp.add_argument("project", help=PROJECT_HELP)
     gp.add_argument("--out", help="output directory (needed to write)")
     gp.add_argument("--create", metavar="NAME", help="make a group ('' for an unnamed one)")
     gp.add_argument("--track", action="append", metavar="TRACK", help="a member for --create (repeatable)")

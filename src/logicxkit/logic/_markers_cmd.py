@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
 from .services.song.markers import TO_NEXT, marker_number, read_markers
 from .services.song.markers_write import add_marker, delete_marker, move_marker, rename_marker
@@ -125,8 +126,8 @@ def cmd_markers(args) -> int:
 
 def register(sub) -> None:
     ap = sub.add_parser("markers", help="the marker track; add, rename, move or delete on a copy")
-    ap.add_argument("project")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("project", help=PROJECT_HELP)
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--out", help="output directory (needed to write)")
     for flag, shape, text in (("add", "BAR[:BARS]:NAME", "a marker at BAR, to the next marker or for BARS"),
                               ("rename", "N=NAME", "rename marker N"),

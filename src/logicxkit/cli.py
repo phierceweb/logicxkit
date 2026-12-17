@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     # pw-foundation logging, adopted at the CLI boundary; the library imports only pw_foundation.utils
     # foundation helpers (atomic writes), never logging/exceptions.
     # Console stays clean (invocations log at debug); set LOG_FILE=... for a JSON-lines
-    # audit trail of every run — useful since these tools mutate scenes loaded on live gear.
+    # record of every run.
     setup_logging(app_logger_name="logicxkit")
     log = get_logger("logicxkit")
 
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not argv or argv[0] in ("-h", "--help"):
         print("usage: logicxkit {" + "|".join(GROUPS) + "} <subcommand> [args]")
-        print("  logicxkit logic --help   Logic channel-strip tools")
+        print("  logicxkit logic --help   Logic projects and channel strips")
         print("  logicxkit au --help      AU preset/state decoder")
         print("  logicxkit --version      print the installed version")
         return 0
@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
         rc = GROUPS[group](rest)
     except Exception as e:  # library/validation errors -> clean stderr message; detail to file log
         log.debug("error", group=group, error=str(e), exc_info=True)
-        print(f"logicxkit {group}: {e}", file=sys.stderr)
+        print(f"logicxkit {group}: {str(e) or type(e).__name__}", file=sys.stderr)
         return 1
     log.debug("done", group=group, rc=rc)
     return rc

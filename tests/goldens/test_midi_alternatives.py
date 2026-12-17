@@ -20,6 +20,14 @@ TWO, METER = "midi-two-notes-logic", "meter-song"
 BAR = 3840
 
 
+def listed(project: Path) -> tuple[int, list[dict]]:
+    """`midi --json` as a pipe reads it: stdout alone, the older-Logic line being on stderr."""
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        rc = main(["logic", "midi", str(project), "--json"])
+    return rc, json.loads(out.getvalue())
+
+
 def run(command: str, *argv) -> tuple[int, str]:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
@@ -81,9 +89,9 @@ class ListingCountTest(unittest.TestCase):
         data, count = project_data(p), project_metadata(p).get("tracks")
         regions = read_midi(data, count)
         self.assertNotEqual(len(read_midi(data)), len(regions))          # the metadata count picks the list here
-        rc, text = run("midi", p, "--json")
-        self.assertEqual(rc, 0, text)
-        self.assertEqual([(r["number"], r["start"]) for r in json.loads(text)],
+        rc, rows = listed(p)
+        self.assertEqual(rc, 0)
+        self.assertEqual([(r["number"], r["start"]) for r in rows],
                          [(n, r.start) for n, r in enumerate(regions, 1)])
         for command in ("midi", "regions"):
             rc, text = run(command, p)

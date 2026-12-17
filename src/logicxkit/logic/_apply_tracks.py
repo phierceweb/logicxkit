@@ -4,6 +4,7 @@ is one step an orchestrator can chain."""
 
 from __future__ import annotations
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, bump_track_count, closing, object_by_name, out_or_plan, run_step
 
 UNVERIFIED = "Unverified until opened in Logic."
@@ -132,30 +133,33 @@ def _run(args, step, note: str = "") -> int:
 
 def register(sub) -> None:
     ro = sub.add_parser("reorder", help="move a track before/after another (writes a copy)")
-    ro.add_argument("project")
+    ro.add_argument("project", help=PROJECT_HELP)
     out_or_plan(ro)
-    ro.add_argument("--move", action="append", required=True, metavar="TRACK:before|after:OTHER")
+    ro.add_argument("--move", action="append", required=True, metavar="TRACK:before|after:OTHER",
+                    help="a track, before or after, and the track it goes beside (repeatable)")
     ro.set_defaults(func=cmd_reorder)
     co = sub.add_parser("colour", help="set track colours by palette index (writes a copy)")
-    co.add_argument("project")
+    co.add_argument("project", help=PROJECT_HELP)
     out_or_plan(co)
-    co.add_argument("--track", action="append", required=True, metavar="NAME=INDEX")
+    co.add_argument("--track", action="append", required=True, metavar="NAME=INDEX",
+                    help="a track and its palette index (repeatable)")
     co.set_defaults(func=cmd_colour)
     rn = sub.add_parser("rename", help="rename tracks (writes a copy)")
-    rn.add_argument("project")
+    rn.add_argument("project", help=PROJECT_HELP)
     out_or_plan(rn)
-    rn.add_argument("--track", action="append", required=True, metavar="OLD=NEW")
+    rn.add_argument("--track", action="append", required=True, metavar="OLD=NEW",
+                    help="a track's name and its new name (repeatable)")
     rn.set_defaults(func=cmd_rename)
     hd = sub.add_parser("hide", help="hide tracks in the arrange window (writes a copy)")
-    hd.add_argument("project")
+    hd.add_argument("project", help=PROJECT_HELP)
     out_or_plan(hd)
-    hd.add_argument("--track", action="append", required=True, metavar="NAME")
+    hd.add_argument("--track", action="append", required=True, metavar="NAME", help="a track to hide (repeatable)")
     hd.add_argument("--show", action="store_true", help="unhide instead")
     hd.set_defaults(func=cmd_hide)
     at = sub.add_parser("add-track", help="add a track after another (writes a copy)")
-    at.add_argument("project")
+    at.add_argument("project", help=PROJECT_HELP)
     out_or_plan(at)
-    at.add_argument("--name", required=True)
+    at.add_argument("--name", required=True, help="the new track's name")
     at.add_argument("--after", required=True, metavar="TRACK", help="an existing track")
     at.add_argument("--input", type=int, default=1, metavar="N", help="Input N (default 1)")
     at.add_argument("--stereo", action="store_true",
@@ -163,7 +167,7 @@ def register(sub) -> None:
     at.add_argument("--instrument", action="store_true", help="a software instrument track")
     at.set_defaults(func=cmd_add_track)
     sc = sub.add_parser("stack-create", help="make a folder or summing stack from tracks (writes a copy)")
-    sc.add_argument("project")
+    sc.add_argument("project", help=PROJECT_HELP)
     out_or_plan(sc)
     sc.add_argument("--name", required=True, help="the stack's name")
     sc.add_argument("--track", action="append", required=True, metavar="NAME",

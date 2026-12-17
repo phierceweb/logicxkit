@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from .services.stream.header import (
     COMPONENTS,
     alternative_dirs,
@@ -68,7 +69,7 @@ def cmd_header(args) -> int:
                   "hides the name column, so the widest it could be was used")
 
     try:
-        edit_display(project, Path(args.out), step)
+        edit_display(project, Path(args.out), step, reads=[Path(args.src)] if args.src else [])
     except ValueError as e:
         print(f"  {e}")
         return 1
@@ -78,9 +79,10 @@ def cmd_header(args) -> int:
 
 def register(sub) -> None:
     hd = sub.add_parser("header", help="read or set the track header components (writes a copy)")
-    hd.add_argument("project")
+    hd.add_argument("project", help=PROJECT_HELP)
     hd.add_argument("--out", help="output directory (needed to write)")
     hd.add_argument("--show", action="append", metavar="COMPONENT", help="e.g. Volume, Mute, 'Track Numbers'")
-    hd.add_argument("--hide", action="append", metavar="COMPONENT")
+    hd.add_argument("--hide", action="append", metavar="COMPONENT",
+                    help="a component to hide, named as --show names it (repeatable)")
     hd.add_argument("--from", dest="src", metavar="PROJECT", help="copy the set from this project or template")
     hd.set_defaults(func=cmd_header)

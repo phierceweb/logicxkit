@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ._add_plugin_cmd import _channels, _offsets, _pick
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, owner_by_label, plan_step
 from ._plugin_settings import replace_slot, translation_of
 
@@ -166,7 +167,7 @@ def cmd_tracking_chains(args) -> int:
 def register(sub) -> None:
     ap = sub.add_parser("tracking-chains", help="every third-party plug-in made its native counterpart with its settings, the rest removed, "
                                                 "lookahead bypassed — a low-latency copy for tracking")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--out", help="output directory (a copy)")
     ap.add_argument("--plan", action="store_true", help="run the same edit in memory and say what each slot would become; writes nothing")
     ap.add_argument("--channel", action="append", metavar="LABEL", help="only this mixer label (repeatable; default: every channel)")

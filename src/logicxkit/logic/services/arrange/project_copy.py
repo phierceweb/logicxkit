@@ -1,11 +1,13 @@
 """Copy a project for an edit: find the bundle, refuse an output that overlaps the input, leave
-the alternatives an earlier Logic saved, and stage the copy beside its destination so an
-interrupted run never leaves a hole where a previous output was. The input is never written."""
+the alternatives an earlier Logic saved, stage the copy beside its destination, and set a folder
+already there aside until the caller finishes the copy or undoes it. The input is never written."""
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
 
 from ..stream.validate import FORMAT_AT, MEASURED_FORMAT, file_format, require_measured_format, writes_format
@@ -43,20 +45,32 @@ def _clone_tree(src: Path, dest: Path) -> None:
             autosave.unlink()
 
 
-def _refuse_destructive_output(project: Path, root: Path, dest_root: Path) -> None:
-    """Never let the output path alias the input — the copy would delete the source first.
+def _inside(path: Path, folder: Path) -> bool:
+    """Whether ``path`` is ``folder`` or in it, by the files themselves: one folder answers to its name in
+    other capitals and through a link."""
+    return folder.exists() and any(p.exists() and p.samefile(folder) for p in (path, *path.parents))
 
-    ``--out in`` is one keystroke from the documented ``--out out``, and the destination is
-    removed before the copy, so without this the input project and all its audio are gone.
-    Paths are resolved because a symlinked --out defeats a plain equality check.
+
+def _refuse_destructive_output(project: Path, root: Path, dest_root: Path) -> None:
+    """Never let the output path alias the input — the run would delete the source.
+
+    ``--out in`` is one keystroke from the documented ``--out out``, and a folder at the destination
+    is deleted once the copy is finished, so without this the input project and all its audio are gone.
     """
-    src_r, dest_r = root.resolve(), dest_root.resolve()
-    if src_r == dest_r or src_r.is_relative_to(dest_r) or dest_r.is_relative_to(src_r):
+    if _inside(root, dest_root) or _inside(dest_root.resolve(), root):
         raise ValueError(
             f"refusing: output '{dest_root}' overlaps the input '{root}' — "
             "this would delete the source project. Choose an --out outside it.")
     if not project.exists():
         raise ValueError(f"input project does not exist: {project}")
+
+
+def _refuse_over_a_read(reads: Iterable[Path], dest_root: Path) -> None:
+    """Refuse a copy that would take the place of a project the run reads: it would be deleted, and what is
+    read once the copy is made would be the copy's own."""
+    for read in map(find_project, reads):
+        if _inside(Path(os.path.abspath(read)), dest_root) or _inside(read.resolve(), dest_root):
+            raise ValueError(f"refusing: the copy would go over {read}, which this run reads. Choose another --out.")
 
 
 def _refuse_nested_output(root: Path, dest_dir: Path) -> None:
@@ -116,29 +130,107 @@ def project_folder(project: Path) -> Path:
     return parent if (parent / "Audio Files").is_dir() else project
 
 
-def copy_project(src: Path, dest_dir: Path) -> dict:
-    """Safely copy a project into ``dest_dir`` — the whole project folder when the bundle has
-    an `Audio Files` sibling. Input is never written.
+def source_of(src: Path) -> tuple[Path, Path]:
+    """The bundle ``src`` names and the folder copied for it, in full and with links followed: a link copied
+    as a link leaves the edit in the original, and ``.`` has no name to give the copy."""
+    project, folder = find_project(src).resolve(), src.resolve()
+    if src.suffix != ".logicx" and project.is_relative_to(folder):
+        return project, folder
+    return project, project_folder(project)
 
-    Staged beside the destination and moved into place only when complete, so an interrupted
-    run cannot leave a hole where a previous output was.
+
+def _beside(dest_root: Path, state: str) -> Path:
+    return dest_root.with_name(f".{dest_root.name}.{state}")
+
+
+def _put_back(dest_root: Path, aside: Path) -> None:
+    """Delete the copy at ``dest_root``, the folder set aside back in its place first: deleting takes
+    long enough for a second Ctrl-C."""
+    discard = _beside(dest_root, "discard")
+    if dest_root.exists():
+        dest_root.rename(discard)
+    if aside.exists():
+        aside.rename(dest_root)
+    if discard.exists():
+        shutil.rmtree(discard)
+
+
+def _swap_in(root: Path, dest_root: Path) -> Path | None:
+    """Clone ``root`` to ``dest_root``, the folder there set aside and returned; on any failure,
+    Ctrl-C included, the clone goes and that folder is back."""
+    staging, aside = _beside(dest_root, "partial"), _beside(dest_root, "previous")
+    if staging.exists():
+        shutil.rmtree(staging)
+    there = dest_root.exists()
+    try:
+        _clone_tree(root, staging)
+        if dest_root.exists():
+            dest_root.rename(aside)
+        staging.rename(dest_root)
+    except BaseException:
+        if aside.exists() or not there:
+            _put_back(dest_root, aside)
+        if staging.exists():
+            shutil.rmtree(staging)
+        raise
+    return aside if aside.exists() else None
+
+
+def copy_project(src: Path, dest_dir: Path, reads: Iterable[Path] = ()) -> dict:
+    """Safely copy a project into ``dest_dir`` — the whole project folder when the bundle has
+    an `Audio Files` sibling. Input is never written. ``reads`` names the other projects the run reads.
+
+    A folder already at the destination is set aside as ``.<name>.previous`` ("previous" in the
+    result, or None); the caller ends with `finish_copy` or `undo_copy`. One found set aside at the
+    start belongs to a run that was killed, so what is at the destination is that run's copy: it is
+    removed and the folder put back first ("recovered").
     """
-    project = find_project(src)
-    root = src if src.is_dir() and src.suffix != ".logicx" else project_folder(project)
+    project, root = source_of(src)
     dest_root = dest_dir / root.name
     _refuse_destructive_output(project, root, dest_root)
+    _refuse_over_a_read(reads, dest_root)
     _refuse_nested_output(root, dest_dir)
     left = stale_alternatives(project)
 
     if dest_dir.exists() and not dest_dir.is_dir():
         raise ValueError(f"--out {dest_dir} is a file, not a directory")
+    if dest_root.is_symlink() or (dest_root.exists() and not dest_root.is_dir()):
+        raise ValueError(f"refusing: {dest_root} is not a folder; move it away or choose another --out")
     dest_dir.mkdir(parents=True, exist_ok=True)
-    staging = dest_dir / f".{root.name}.partial"
-    if staging.exists():
-        shutil.rmtree(staging)
-    _clone_tree(root, staging)
-    if dest_root.exists():
-        shutil.rmtree(dest_root)
-    staging.rename(dest_root)
+    discard, aside = _beside(dest_root, "discard"), _beside(dest_root, "previous")
+    if discard.exists():
+        shutil.rmtree(discard)
+    recovered = aside.exists()
+    if recovered:
+        if dest_root.exists():
+            shutil.rmtree(dest_root)
+        aside.rename(dest_root)
+    previous = _swap_in(root, dest_root)
     dest = dest_root if root == project else dest_root / project.relative_to(root)
-    return {"source": project, "root": root, "dest_root": dest_root, "dest": dest, "left": left}
+    return {"source": find_project(src), "root": root, "dest_root": dest_root, "dest": dest, "left": left,
+            "previous": previous, "recovered": recovered}
+
+
+def finish_copy(copied: dict) -> Path | None:
+    """Remove the folder `copy_project` set aside. Returns the path when it could not be removed,
+    else None; never raises for that. It is renamed first: a delete that stops part-way must not
+    leave a folder the next run would put back over the newer output."""
+    previous = copied["previous"]
+    if previous is None:
+        return None
+    discard = _beside(copied["dest_root"], "discard")
+    try:
+        previous.rename(discard)
+    except OSError:
+        return previous
+    try:
+        shutil.rmtree(discard)
+    except OSError:
+        return discard
+    return None
+
+
+def undo_copy(copied: dict) -> bool:
+    """Remove the copy and put back the folder set aside. True when a folder was put back."""
+    _put_back(copied["dest_root"], _beside(copied["dest_root"], "previous"))
+    return copied["previous"] is not None

@@ -6,6 +6,7 @@ import contextlib
 import io
 import os
 import shutil
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ from unittest import mock
 import _goldens
 from _cli import data, owner, run, source, written
 from _paths import REPO
+from _tree import changed, tree
 
 from logicxkit.cli import main as logicxkit_main
 from logicxkit.logic.services.mixer.chains import channel_references
@@ -23,6 +25,7 @@ from logicxkit.logic.services.arrange.retrack import retrack_channels
 from logicxkit.logic.services.mixer.binding import channels
 from logicxkit.logic.services.mixer.transplant import channel_slots, copy_reference
 from logicxkit.logic.services.stream.stream import project_records
+from logicxkit.logic.services.stream.validate import FORMAT_AT
 
 INSERTS = "inserts-native-logic"            # Audio 1: Channel EQ -> Compressor; Audio 2 and 3 empty
 REFERENCE = "strip-reference-library-logic"  # a reference record as Logic writes one, renamed per channel
@@ -63,6 +66,21 @@ class ChainsCommandTest(unittest.TestCase):
         self.assertIn("1 channel(s) would lose a chain", text)
         self.assertFalse((self.out / "out").exists())
 
+    def test_an_alternative_an_earlier_logic_saved_is_left_and_named(self):
+        older = self.bundle / "Alternatives/001"
+        shutil.copytree(self.bundle / "Alternatives/000", older)
+        data_file = older / "ProjectData"
+        raw = data_file.read_bytes()
+        data_file.write_bytes(raw[:FORMAT_AT] + struct.pack("<H", 2000) + raw[FORMAT_AT + 2:])
+        before = data_file.read_bytes()
+        code, text = run("chains", self.bundle, "--config", CONFIG, "--out", self.out / "out")
+        self.assertEqual(code, 0, text)
+        alternatives = self.out / "out" / self.bundle.name / "Alternatives"
+        self.assertEqual((alternatives / "001/ProjectData").read_bytes(), before)
+        self.assertNotEqual((alternatives / "000/ProjectData").read_bytes(), raw)
+        self.assertIn("Alternatives/001 left as it is: saved by an earlier Logic (file format 2000)", text)
+        self.assertIn("\nApplied 6 plugin slot(s).\n", text)
+
     def test_the_configs_chains_go_on_the_referenced_channels(self):
         dest = written(self, "chains", self.bundle, "--config", CONFIG, out=self.out / "out")
         self.assertEqual(chain(dest, "Audio 1"), [("Channel EQ", "Demo Trk - Kick"), ("Enveloper", "Demo Trk - Kick"),
@@ -78,14 +96,17 @@ class ChainsCommandTest(unittest.TestCase):
         self.assertEqual(keyed(after), {o: [k + 1 for k in keys] for o, keys in keyed(before).items()})   # every channel's records above the chain up one
         self.assertEqual(channel_references(after), {owner(after, "Audio 1"): "Kick.cst", owner(after, "Audio 2"): "Snare.cst"})
 
-    def test_strict_refuses_a_chain_that_differs_from_its_strip_and_writes_nothing(self):
-        buf = io.StringIO()
+    def test_strict_refuses_a_chain_that_differs_from_its_strip_and_keeps_what_was_there(self):
+        earlier = self.out / "strict" / self.bundle.name
+        earlier.mkdir(parents=True)
+        (earlier / "MY-NOTES.txt").write_text("mine")
+        before, buf = tree(self.out / "strict"), io.StringIO()
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
             code = logicxkit_main(["logic", "chains", str(self.bundle), "--config", str(CONFIG),
                                    "--out", str(self.out / "strict"), "--strict"])
         self.assertNotEqual(code, 0, buf.getvalue())
         self.assertIn("source strip", buf.getvalue())
-        self.assertFalse((self.out / "strict" / self.bundle.name).exists())
+        self.assertEqual(changed(before, tree(self.out / "strict")), [])
 
 
 if __name__ == "__main__":

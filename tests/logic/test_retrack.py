@@ -10,6 +10,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from logicxkit.logic import cst_references, retrack
 
@@ -120,6 +121,39 @@ class BundleCopyTest(unittest.TestCase):
         r = retrack_bundle(proj, out, {"Kick In.cst": "Trk - Kick In.cst"}, "Cat")
         self.assertTrue((out / "Song.logicx/Alternatives/000/ProjectData").exists())
         self.assertEqual(r["repointed"], 1)
+
+    def test_the_report_names_the_project_as_it_was_given(self):
+        from logicxkit.logic import retrack_bundle
+        self._make_project(self.root / "in", with_audio=False)
+        link = self.root / "Today.logicx"
+        link.symlink_to(self.root / "in/Song.logicx")
+        r = retrack_bundle(link, self.root / "out", {"Kick In.cst": "Trk - Kick In.cst"}, "Cat")
+        self.assertEqual((r["source"], r["dest"]), (link, self.root / "out/Song.logicx"))
+
+    def test_the_folder_that_was_there_comes_back_when_it_fails_and_goes_when_it_ends(self):
+        from _tree import changed, tree
+
+        from logicxkit.logic import retrack_bundle
+        proj, out = self._make_project(self.root / "in", with_audio=False), self.root / "out"
+        (out / "Song.logicx/notes").mkdir(parents=True)
+        (out / "Song.logicx/notes/MY-NOTES.txt").write_text("mine")
+        before = tree(out)
+        for error in (ValueError, KeyboardInterrupt):
+            with mock.patch("logicxkit.logic.services.arrange.retrack.retrack", side_effect=error), self.assertRaises(error):
+                retrack_bundle(proj, out, {}, "Cat")
+            self.assertEqual(changed(before, tree(out)), [])
+        self.assertIsNone(retrack_bundle(proj, out, {}, "Cat")["left_over"])
+        self.assertEqual([p.name for p in out.rglob("*")], ["Song.logicx", "Alternatives", "000", "ProjectData"])
+
+    def test_the_report_names_an_earlier_folder_that_will_not_delete(self):
+        from logicxkit.logic import retrack_bundle
+        proj, out = self._make_project(self.root / "in", with_audio=False), self.root / "out"
+        locked, left = out / "Song.logicx/locked", out / ".Song.logicx.discard"
+        locked.mkdir(parents=True)
+        (locked / "MY-NOTES.txt").write_text("mine")
+        locked.chmod(0o500)
+        self.addCleanup(lambda: (left / "locked").chmod(0o700))
+        self.assertEqual(retrack_bundle(proj, out, {}, "Cat")["left_over"], left)
 
     def test_input_is_never_modified(self):
         from logicxkit.logic import retrack_bundle

@@ -43,7 +43,7 @@ PRESETS = {
     "double-speed": (None, "halve every position and length, the region's other events too"),
     "legato": ("[PERCENT]", "each note lasts PERCENT of the way to the next note's start (default 100)"),
     "staccato": ("[PERCENT]", "each note's length times PERCENT (default 50)"),
-    "swing": ("PERCENT[:1/N]", "notes on the grid, every second line late by grid x (2·swing - 1); 50% straight; 1/16 by default"),
+    "swing": ("PERCENT[:1/N]", "notes on the grid, every second line late by grid x (2·swing - 1); 50%% straight; 1/16 by default"),
 }
 FIELDS = "position (song bars; a whole number is the whole bar), pitch, velocity, length (ticks, 240t, or a note value: 1/16, a triplet 1/8t, a dotted 1/8.) or channel"
 OPTIONAL = tuple(f for f, (shape, _t) in PRESETS.items() if shape and shape.startswith("["))

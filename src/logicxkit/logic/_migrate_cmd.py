@@ -14,22 +14,22 @@ from ._edit import (CommandError, bump_track_count, closing, edit_copy, first_pr
 from .orchestrators import migrate
 from .orchestrators.apply_template import apply_template, session_only
 from .services.project.project import project_metadata
-from .services.arrange.project_copy import find_project, project_folder
+from .services.arrange.project_copy import find_project, source_of
 
 DIFFERENCES_SHOWN = 20
 
 
-def _one_song(song: Path, project: Path) -> None:
+def _one_song(song: Path) -> None:
     """Refuse when the folder the copy takes holds another project: it would come along
     under its own name."""
-    root = song if song.is_dir() and song.suffix != ".logicx" else project_folder(project)
+    project, root = source_of(song)
     if root == project:
         return
     others = sorted(str(p.relative_to(root)) for p in root.rglob("*.logicx") if p != project
                     and not any(part.endswith(".logicx") for part in p.relative_to(root).parts[:-1]))
     if not others:
         return
-    if root == song:
+    if root == song.resolve():
         raise CommandError(f"{song} holds more than one project ({project.relative_to(root)}, "
                            f"{', '.join(others)}); name the song")
     raise CommandError(f"{root} holds another project beside {project.name} ({', '.join(others)}); "
@@ -119,7 +119,7 @@ def cmd_migrate(args) -> int:
         song, out_dir = Path(args.project).expanduser(), Path(args.out).expanduser() if args.out else None
         project, template_project = find_project(song), find_project(Path(args.template).expanduser())
         template, session = first_project_data(template_project), first_project_data(project)
-        _one_song(song, project)
+        _one_song(song)
     except (CommandError, ValueError) as e:
         print(f"  {e}")
         return 2

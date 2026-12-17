@@ -26,7 +26,10 @@ _FLATS = {"Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#", "Cb": "B",
 
 
 def _song(records) -> int:
-    return next(i for i, r in enumerate(records) if r.tag == GNOS_TAG)
+    at = next((i for i, r in enumerate(records) if r.tag == GNOS_TAG), None)
+    if at is None:
+        raise ValueError("no song record in this project")
+    return at
 
 
 def read_settings(data: bytes) -> dict:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import first_project_data
 from .services.arrange.project_copy import find_project
 from .services.regions.sessionplayer import SETTINGS_ROLES, read_session_players
@@ -32,6 +33,6 @@ def cmd_sessionplayer(args) -> int:
 
 def register(sub) -> None:
     ap = sub.add_parser("sessionplayer", help="Session Player regions: drummer, preset, settings, generated notes")
-    ap.add_argument("project")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("project", help=PROJECT_HELP)
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.set_defaults(func=cmd_sessionplayer)

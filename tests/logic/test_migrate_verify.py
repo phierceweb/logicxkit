@@ -32,10 +32,14 @@ class SongPathTest(Run):
     def test_a_folder_of_several_songs_is_refused(self):
         bundle(self.tmp / "songs" / "A", "A", session())
         bundle(self.tmp / "songs" / "B", "B", session())
-        rc, text = self.run_cli(self.tmp / "songs")
-        self.assertEqual(rc, 2, text)
-        self.assertIn("name the song", text)
-        self.assert_nothing_written()
+        (self.tmp / "links").mkdir()
+        (self.tmp / "links/all").symlink_to(self.tmp / "songs")
+        for at, given in ((self.tmp, self.tmp / "songs"), (self.tmp, "songs"), (self.tmp / "songs", "."), (self.tmp, "links/all")):
+            with self.subTest(str(given)), contextlib.chdir(at):
+                rc, text = self.run_cli(Path(given))
+                self.assertEqual(rc, 2, text)
+                self.assertIn(f"  {given} holds more than one project (A/A.logicx, B/B.logicx); name the song\n", text)
+                self.assert_nothing_written()
 
     def test_a_song_whose_folder_holds_another_project_is_refused(self):
         song = bundle(self.tmp / "s" / "Song", "Song", session())
@@ -43,8 +47,36 @@ class SongPathTest(Run):
         bundle(song.parent, "Song Old", session())
         rc, text = self.run_cli(song)
         self.assertEqual(rc, 2, text)
-        self.assertIn("Song Old.logicx", text)
+        self.assertIn(f"  {song.parent.resolve()} holds another project beside Song.logicx (Song Old.logicx); the copy takes the whole "
+                      "folder, so it would carry that too\n", text)
         self.assert_nothing_written()
+
+    def test_a_link_to_that_song_is_refused_too(self):
+        """The copy takes the folder the link leads to."""
+        song = bundle(self.tmp / "s" / "Song", "Song", session())
+        (song.parent / "Audio Files").mkdir()
+        bundle(song.parent, "Song Old", session())
+        (self.tmp / "links").mkdir()
+        (self.tmp / "links/Today.logicx").symlink_to(song)
+        rc, text = self.run_cli(self.tmp / "links/Today.logicx")
+        self.assertEqual(rc, 2, text)
+        self.assertIn(f"  {song.parent.resolve()} holds another project beside Song.logicx (Song Old.logicx); the copy takes the whole "
+                      "folder, so it would carry that too\n", text)
+        self.assert_nothing_written()
+
+    def test_a_song_named_from_inside_its_folder_brings_the_recordings(self):
+        song = bundle(self.tmp / "s" / "Song", "Song", session({"Test Bounce": "Rhythm"}))
+        (song.parent / "Audio Files").mkdir()
+        (song.parent / "Audio Files/take.wav").write_bytes(b"take")
+        for given in (".", "Song.logicx"):
+            with self.subTest(given), contextlib.chdir(song.parent):
+                rc, text = self.run_cli(Path(given))
+                self.assertEqual(rc, 0, text)
+                self.assertEqual(sorted(p.relative_to(self.out).as_posix() for p in self.out.rglob("*")
+                                        if p.suffix in (".logicx", ".wav")),
+                                 ["CLAUDE migrated - Song/Audio Files/take.wav",
+                                  "CLAUDE migrated - Song/CLAUDE migrated - Song.logicx"])
+                shutil.rmtree(self.out)
 
     def test_a_folder_of_one_song_migrates_that_song(self):
         bundle(self.tmp / "songs" / "A", "A", session({"Test Bounce": "Rhythm"}))

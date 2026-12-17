@@ -12,6 +12,7 @@ from groovebin.maps import NAMES, stroke
 
 from . import _midi_edit_cmd as edits
 from . import _midi_transform_cmd as transforms
+from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data, written_alternatives
 from .services.midi.midi import MidiRegion, read_midi
 from .services.midi.midi_write import add_note, add_region
@@ -171,10 +172,10 @@ def register(sub) -> None:
     ap = sub.add_parser("midi", help="read a song's MIDI regions, or export them as a .mid file",
                         description="Edits by region number and the transforms — --select with operations, or a preset — write "
                                     "a copy; a transform touches the regions numbered after the project, or every region on --track.")
-    ap.add_argument("project")
+    ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--track", metavar="NAME", help="only this track's regions; with a transform, every region on it")
     ap.add_argument("--export", metavar="FILE.mid", help="write a format-1 Standard MIDI File with the song's tempo map and time signatures")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--map", dest="drum_map", choices=NAMES, help="name each note's drum stroke from this map")
     ap.add_argument("--out", help="output directory (needed to write)")
     ap.add_argument("--region", action="append", metavar="TRACK:BAR:BARS[:NAME]", help="a new empty MIDI region")

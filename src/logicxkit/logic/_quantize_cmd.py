@@ -6,6 +6,7 @@ import argparse
 import re
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy
 from .services.regions.flexmarkers import GRIDS
 
@@ -107,7 +108,7 @@ def cmd_quantize(args) -> int:
 def register(sub) -> None:
     qp = sub.add_parser("quantize-drums", help="quantize a multitrack drum take to a grid on a copy, "
                         "without Logic: the drum group, Q-Reference, flex Slicing, the markers")
-    qp.add_argument("project")
+    qp.add_argument("project", help=PROJECT_HELP)
     qp.add_argument("--out", help="output directory (needed to write)")
     qp.add_argument("--stack", default="Drums", help="folder stack whose member tracks are the drums (default Drums)")
     qp.add_argument("--track", action="append", metavar="TRACK", help="a member track instead of --stack (repeatable)")

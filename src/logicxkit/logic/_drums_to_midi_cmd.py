@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy
 from ._quantize_cmd import _wav_finder
 
@@ -106,7 +107,7 @@ def register(sub) -> None:
 
     dp = sub.add_parser("drums-to-midi", help="drum hits in audio tracks to notes in a new MIDI region on a software "
                         "instrument track, on a copy, without Logic")
-    dp.add_argument("project")
+    dp.add_argument("project", help=PROJECT_HELP)
     dp.add_argument("--out", help="output directory (needed to write)")
     dp.add_argument("--hit", action="append", required=True, metavar="TRACK=TERM[:THRESHOLD]",
                     help="an audio track and the drum map term its hits play: kick, snare, hihat closed ...; THRESHOLD is that "

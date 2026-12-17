@@ -1,8 +1,8 @@
 # logicxkit.au — Audio Unit preset/state decoder
 
 Decodes 3rd-party plugin settings wherever they live: standalone preset files
-(`.ffp`, `.aupreset`, `.pst`) and the AU states **embedded in `.cst` channel
-strips and `.logicx` ProjectData** — the layer `logicxkit.logic` reports as
+(`.ffp`, `.aupreset`) and the AU states **embedded in `.cst` channel strips,
+`.pst` settings and `.logicx` ProjectData** — the layer `logicxkit.logic` reports as
 "preset name only". Everything here reads, except the in-place FabFilter state
 writer (`services/austate_write.py`) the `logic` plug-in writers go through.
 

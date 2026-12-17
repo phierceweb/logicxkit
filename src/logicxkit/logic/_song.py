@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy
 from .services.arrange.project_copy import find_project
 
@@ -165,7 +166,7 @@ def _run(project: Path, out: str, step) -> int:
 
 def register(sub) -> None:
     ar = sub.add_parser("arrangement", help="read or edit the arrangement track's sections")
-    ar.add_argument("project")
+    ar.add_argument("project", help=PROJECT_HELP)
     ar.add_argument("--out", help="output directory (needed to write)")
     ar.add_argument("--rename", action="append", metavar="N=NAME", help="rename section N")
     ar.add_argument("--move", action="append", metavar="N=BAR", help="start section N at BAR")
@@ -176,7 +177,7 @@ def register(sub) -> None:
                     "two, and after the last to the end of the last region")
     ar.set_defaults(func=cmd_arrangement)
     tp = sub.add_parser("tempo", help="read the tempo track, or set the project tempo")
-    tp.add_argument("project")
+    tp.add_argument("project", help=PROJECT_HELP)
     tp.add_argument("--out", help="output directory (needed to write)")
     tp.add_argument("--set", type=float, metavar="BPM", help="the tempo at bar 1")
     tp.add_argument("--add", action="append", metavar="BAR=BPM", help="a tempo change at BAR")
@@ -236,7 +237,7 @@ def cmd_signature(args) -> int:
 
 def register_signature(sub) -> None:
     sg = sub.add_parser("signature", help="read or set the time signature, key and division")
-    sg.add_argument("project")
+    sg.add_argument("project", help=PROJECT_HELP)
     sg.add_argument("--out", help="output directory (needed to write)")
     sg.add_argument("--time", metavar="N/D", help="the meter at bar 1 (songs with later changes are refused)")
     sg.add_argument("--key", metavar="KEY", help="the key, e.g. G, Bb or 'A minor'")

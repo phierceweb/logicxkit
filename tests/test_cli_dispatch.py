@@ -74,5 +74,26 @@ class TildeExpansionTest(unittest.TestCase):
         self.assertNotIn("~/Music", buf.getvalue())
 
 
+class ErrorTextTest(unittest.TestCase):
+    """An error with no text of its own is named by its type, never printed as an empty line."""
+
+    def said(self, error: Exception) -> str:
+        import contextlib
+        import io
+        from unittest import mock
+
+        from logicxkit import cli
+        buf = io.StringIO()
+        with contextlib.redirect_stderr(buf), mock.patch.dict(cli.GROUPS, {"logic": mock.Mock(side_effect=error)}):
+            self.assertEqual(main(["logic", "project"]), 1)
+        return buf.getvalue()
+
+    def test_an_error_without_text_prints_its_type(self):
+        self.assertEqual(self.said(StopIteration()), "logicxkit logic: StopIteration\n")
+
+    def test_an_error_with_text_prints_the_text_alone(self):
+        self.assertEqual(self.said(ValueError("no such file")), "logicxkit logic: no such file\n")
+
+
 if __name__ == "__main__":
     unittest.main()

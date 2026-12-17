@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from .services.song.controlbar import (
     CONTROLS, LCD_MODES, alternative_dirs, controls_of, copy_layout, read_layout, write_controls,
 )
@@ -64,7 +65,7 @@ def cmd_controlbar(args) -> int:
         _print_state(state, read_layout(alt)[1])
 
     try:
-        edit_display(project, Path(args.out), step)
+        edit_display(project, Path(args.out), step, reads=[Path(args.src)] if args.src else [])
     except ValueError as e:
         print(f"  {e}")
         return 1
@@ -75,10 +76,11 @@ def cmd_controlbar(args) -> int:
 def register(sub) -> None:
     cb = sub.add_parser("controlbar", help="read or set the control bar and display (Views, "
                         "Transport, Display, Modes) on a copy, or copy it from another project")
-    cb.add_argument("project")
+    cb.add_argument("project", help=PROJECT_HELP)
     cb.add_argument("--out", help="output directory (needed to write)")
     cb.add_argument("--show", action="append", metavar="CONTROL", help="e.g. Pause, 'Go to Beginning', Tuner")
-    cb.add_argument("--hide", action="append", metavar="CONTROL")
+    cb.add_argument("--hide", action="append", metavar="CONTROL",
+                    help="a control to hide, named as --show names it (repeatable)")
     cb.add_argument("--from", dest="src", metavar="PROJECT",
                     help="copy the whole control bar and LCD mode from this project or template")
     cb.set_defaults(func=cmd_controlbar)

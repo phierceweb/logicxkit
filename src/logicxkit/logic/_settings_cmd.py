@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ._args import JSON_HELP
 from ._edit import CommandError, edit_copy, first_project_data, owner_by_label
 from ._plugin_settings import repeated_name
 from .services.mixer.plugin_params import load_tables
@@ -143,7 +144,7 @@ def register(sub) -> None:
     ap.add_argument("project", help="a .logicx bundle or its folder")
     ap.add_argument("--channel", action="append", metavar="LABEL", help="mixer label (repeatable)")
     ap.add_argument("--maps", help="a directory of translation maps (default: the data root's and the package's)")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--set", action="append", metavar="NAME=VALUE",
                     help="write a vocabulary item, or `band N=<shape> <frequency> …` on an EQ, into one slot "
                          "(repeatable; needs --channel, --at and --out)")

@@ -193,7 +193,7 @@ def cmd_apply_template(args) -> int:
               f"{sum(op.status == 'skipped' for op in ops)} skipped, {outcome['failed']} failed")
         return out
     try:
-        edit_copy(Path(args.project), Path(args.out), step)
+        edit_copy(Path(args.project), Path(args.out), step, reads=[template_project])
     except CommandError as e:
         print(f"  {e}")
         return 1

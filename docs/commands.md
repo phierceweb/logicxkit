@@ -37,6 +37,15 @@ do not add an import that crosses it.
 
 Start here. These never write, so point them at anything.
 
+Every `logic` command refuses a project whose `ProjectData` is cut short or is not a Logic project
+file, naming the alternative. One such project in a folder given to `plugins` refuses the whole run,
+by name. A `ProjectData` named to `recdiff` on its own, or by its folder, is not checked.
+Damage inside the file that leaves its records in sequence is not detected.
+
+No reader refuses a save for its format. Most `logic` reads of a project saved before Logic 11.2 say
+so on stderr, naming the alternative, since a command may miss track names in it;
+`LOGICXKIT_NO_NOTICE=1` silences the line.
+
 `project` inventories a whole session — channels, chains, AU preset names, native params.
 `diff` compares two projects, or one project against your strip library, which is how you find
 a channel that has drifted from the `.cst` it claims to reference. `stacks`, `levels`,
@@ -56,6 +65,16 @@ next section before using one.
 
 **Every project-mutating command requires `--out` and works on a copy. The input is never
 modified.** There is no in-place mode and none will be added.
+
+A path given as `.`, `..` or a link is followed: the copy is of what it leads to, with the recordings
+beside it, not of the link. A run is refused when its copy would go over what it copies or inside it,
+or over another project it reads, however the paths are typed.
+
+A run that is refused, or stopped by an error or Ctrl-C while it makes or edits its copy, removes that
+copy and leaves a folder of the project's name that was already under `--out` as it was. A `chains` or
+`swap-plugin` run that changes nothing and exits 1 also leaves a folder that was already there as it
+was. A run that is killed can leave an unfinished copy there and the folder that was there hidden
+beside it, as `.<name>.previous`.
 
 With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`,
 `clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create` and
@@ -81,7 +100,7 @@ an alternative a later Logic saved, is refused before anything is copied, naming
 and the format it found: open the project in the current Logic and save it, then run the
 command. A bundle with no ProjectData at all is refused the same way. A writer's pre-read (`--plan`, a preview), the listing it prints after the write and
 a `--src` or `--from` project it copies from take the current alternatives only, `--plan` naming
-the others and refusing the bundles the run refuses. The readers take any save as they find it.
+the others and refusing the bundles the run refuses.
 
 Most editors route through `_edit.edit_copy`, which holds the result against its input using
 `logic/services/stream/integrity.py` (region, file and marker checks in `integrity_regions.py`, marker

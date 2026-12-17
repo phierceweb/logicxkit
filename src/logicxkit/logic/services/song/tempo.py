@@ -42,7 +42,9 @@ class TempoEvent:
 
 def project_tempo(data: bytes) -> tuple[float, float]:
     """(the LCD's tempo at save time, the tempo at bar 1) in bpm."""
-    g = next(r.raw[HEADER:] for r in project_records(data) if r.tag == GNOS_TAG)
+    g = next((r.raw[HEADER:] for r in project_records(data) if r.tag == GNOS_TAG), None)
+    if g is None:
+        raise ValueError("no song record in this project")
     return (struct.unpack_from("<I", g, TEMPO_AT)[0] / SCALE, struct.unpack_from("<I", g, TEMPO_ALT_AT)[0] / SCALE)
 
 

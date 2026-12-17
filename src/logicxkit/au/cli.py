@@ -1,6 +1,6 @@
 """au CLI — decode plugin presets and embedded strip states.
 
-    logicxkit au preset <file>                 .ffp / .aupreset / .pst / extracted .plist
+    logicxkit au preset <file>                 .ffp / .aupreset / extracted .plist
     logicxkit au strip  <file.cst|Song.logicx> every embedded 3rd-party state
     logicxkit au params <type> <subtype> <manu>  live AU parameter table (needs swift)
     logicxkit au tables                        list the AU parameter tables in the data root
@@ -70,25 +70,25 @@ def main(argv: list[str] | None = None) -> int:
 
     def common(p):
         p.add_argument("--all", action="store_true", help="show unchanged params too")
-        p.add_argument("--json", action="store_true")
+        p.add_argument("--json", action="store_true", help="print the result as JSON")
         p.add_argument("--no-host", action="store_true",
                        help="skip the AU host; static decode only")
 
     p = sub.add_parser("preset", help="decode a preset file")
-    p.add_argument("file")
+    p.add_argument("file", help="a .ffp, .aupreset or extracted .plist")
     common(p)
     p.set_defaults(fn=cmd_preset)
 
     p = sub.add_parser("strip", help="decode embedded states in a .cst/.pst/.logicx")
-    p.add_argument("file")
+    p.add_argument("file", help="a .cst, .pst or .logicx")
     common(p)
     p.set_defaults(fn=cmd_strip)
 
     p = sub.add_parser("params", help="live AU parameter table")
-    p.add_argument("type")
-    p.add_argument("subtype")
-    p.add_argument("manufacturer")
-    p.add_argument("--json", action="store_true")
+    p.add_argument("type", help="the Audio Unit's four-character type, e.g. aumf")
+    p.add_argument("subtype", help="its subtype, e.g. FC2p")
+    p.add_argument("manufacturer", help="its manufacturer, e.g. FabF")
+    p.add_argument("--json", action="store_true", help="print the result as JSON")
     p.set_defaults(fn=cmd_params)
 
     p = sub.add_parser("tables", help="list the AU parameter tables in the data root")

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from ._args import JSON_HELP
 from .services.mixer.library import under_live_library
 from .services.mixer.patch import build_patch, read_patch
 
@@ -75,7 +76,7 @@ def cmd_patch(args) -> int:
 def register(sub) -> None:
     ap = sub.add_parser("patch", help="read a Library .patch bundle, or every one under a folder")
     ap.add_argument("patch", nargs="?", help="a .patch bundle, or a folder to scan")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--build", metavar="STRIP.cst", help="make a patch from this channel strip")
     ap.add_argument("--name", help="the patch's name (with --build)")
     ap.add_argument("--out", help="directory to write the .patch into (with --build)")

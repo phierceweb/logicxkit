@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ._args import JSON_HELP
 from .services.stream.recdiff import diff_records, load_project_data, noise_mask, summary
 
 
@@ -80,12 +81,12 @@ def cmd_manifest(args) -> int:
 def register(sub) -> None:
     rd = sub.add_parser("recdiff", help="positional record diff of two project saves")
     rd.add_argument("a", help="ProjectData file, backup NN dir, or .logicx")
-    rd.add_argument("b")
+    rd.add_argument("b", help="the second, named as the first")
     rd.add_argument("--baseline", nargs=2, metavar=("X", "Y"),
                     help="a no-op save pair of the same file; its differences are masked")
-    rd.add_argument("--json", action="store_true")
+    rd.add_argument("--json", action="store_true", help=JSON_HELP)
     rd.set_defaults(func=cmd_recdiff)
     mf = sub.add_parser("manifest", help="tracks, stacks and channels from decoded fields")
     mf.add_argument("project", help="a .logicx, or a folder containing one")
-    mf.add_argument("--json", action="store_true")
+    mf.add_argument("--json", action="store_true", help=JSON_HELP)
     mf.set_defaults(func=cmd_manifest)

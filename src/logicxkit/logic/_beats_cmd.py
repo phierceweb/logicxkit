@@ -17,6 +17,7 @@ from groovebin.library.pattern import Pattern, pattern
 from groovebin.library.search import find_group, get
 from groovebin.maps import NAMES
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, written_alternatives
 from .services.midi.beats_compose import compose, plan
 from .services.midi.beats_place import place, place_phrase
@@ -190,7 +191,7 @@ def register(sub) -> None:
     db_help = f"the groovebin library index (default {default_db()}; `groovebin index` builds it)"
 
     pl = beats.add_parser("place", help="one pattern as a MIDI region on a software instrument track, in a copy")
-    pl.add_argument("project")
+    pl.add_argument("project", help=PROJECT_HELP)
     pl.add_argument("id", help="the id `groovebin search` prints, or a unique prefix of it")
     pl.add_argument("--out", required=True, help="output directory")
     pl.add_argument("--track", required=True, metavar="NAME", help="a software instrument track")
@@ -202,7 +203,7 @@ def register(sub) -> None:
     pl.set_defaults(func=cmd_place)
 
     co = beats.add_parser("compose", help="a region per arrangement section from one group's patterns, in a copy")
-    co.add_argument("project")
+    co.add_argument("project", help=PROJECT_HELP)
     co.add_argument("--out", required=True, help="output directory")
     co.add_argument("--track", required=True, metavar="NAME", help="a software instrument track")
     co.add_argument("--group", required=True, metavar="TEXT", help="the group: its whole name, or a substring of exactly one")
@@ -215,7 +216,7 @@ def register(sub) -> None:
                           description="Every bar is a real bar of a matching pattern: the first starts a pattern; each "
                                       "next has the kick and snare onsets nearest those of the bar that followed the "
                                       "last pick in its own pattern. Timing moves up to 5 ticks and velocity up to 6.")
-    ge.add_argument("project")
+    ge.add_argument("project", help=PROJECT_HELP)
     ge.add_argument("--out", required=True, help="output directory")
     ge.add_argument("--track", required=True, metavar="NAME", help="a software instrument track")
     ge.add_argument("--bar", required=True, type=int, metavar="N", help="the bar the region starts on; the project's meter must be --meter for every bar")

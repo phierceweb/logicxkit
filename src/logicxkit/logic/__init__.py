@@ -1,4 +1,4 @@
-"""Logic Pro channel-strip (.cst) build/decode — native Channel EQ + Compressor."""
+"""Logic Pro projects and channel strips: read them, decode them, write edited copies."""
 
 from logicxkit.logic._binary import (  # noqa: F401
     find_blocks,
@@ -58,7 +58,7 @@ from logicxkit.logic.services.mixer.slot_width import set_slot_format, slot_form
 from logicxkit.logic.services.mixer.slots import set_slot_bypass, slot_bypassed, slot_index_base  # noqa: F401
 from logicxkit.logic.services.stream.stream import ProjRecord, project_records  # noqa: F401
 from logicxkit.logic.services.stream.validate import validate_project  # noqa: F401
-from logicxkit.logic.services.arrange.project_copy import copy_project, find_project  # noqa: F401
+from logicxkit.logic.services.arrange.project_copy import copy_project, find_project, finish_copy, undo_copy  # noqa: F401
 from logicxkit.logic.services.arrange.retrack import (  # noqa: F401
     cst_references,
     missing_strips,

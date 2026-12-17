@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
+from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, plan_alternatives
 from ._quantize_cmd import _wav_finder
 from .orchestrators.songs import Settings, SongPlan, apply_songs, plan_songs
@@ -123,7 +124,7 @@ def register(sub) -> None:
     s = Settings()
     p = sub.add_parser("songs", help="a live set's songs, found where the named tracks all stop, as arrangement "
                        "sections named from a setlist, on a copy; without --out, the stops and the plan")
-    p.add_argument("project")
+    p.add_argument("project", help=PROJECT_HELP)
     p.add_argument("setlist", help="a text file: one song per line in order, a line reading 'break' after a song the "
                    "band stopped on, blank lines and lines starting with # skipped")
     p.add_argument("--track", action="append", metavar="NAME", help="a track that goes quiet between songs — a bass DI, "

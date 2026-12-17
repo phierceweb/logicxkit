@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pw_foundation.utils.io import atomic_write_bytes
 
+from ._args import JSON_HELP
 from ._edit import first_project_data
 from .services.mixer.plugins import installed_components, project_plugins, validate_components, verdict
 from .services.arrange.project_copy import find_project
@@ -156,11 +157,11 @@ def register(sub) -> None:
                                     "auval -a scan of every installed Audio Unit; with many installed it "
                                     "takes 25 seconds or more, so the scan is kept for a day while the two "
                                     "Components folders stay as they are.")
-    ap.add_argument("project", help="a .logicx bundle, or a folder to scan")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("project", help="a .logicx bundle, or a folder to scan; a damaged project in it refuses the run")
+    ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--validate", action="store_true",
                     help="open each listed third-party component with auval -v; a registry entry whose bundle is broken reads as installed otherwise")
     ap.add_argument("--rescan", action="store_true",
                     help="run the auval -a scan again instead of using the kept one (an Audio Unit inside an app "
                          "does not show in the Components folders)")
-    ap.set_defaults(func=cmd_plugins)
+    ap.set_defaults(func=cmd_plugins, walk=_projects)

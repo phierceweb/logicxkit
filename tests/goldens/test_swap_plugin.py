@@ -290,7 +290,9 @@ class PlanAsWrittenTest(unittest.TestCase):
                         code, out = _swap(key, source, target, None if plan else tmp, no_translate=True, library=lib)
                         self.assertEqual(code, 1, out)
                         self.assertIn(f"left as it is — {why}", out)
-                        self.assertIn(f"{'Would swap' if plan else 'Swapped'} 0 slot(s) on 0 channel(s), 1 left as they are", out)
+                        self.assertIn("\nWould swap 0 slot(s) on 0 channel(s), 1 left as they are.\n" if plan else
+                                      "\nSwapped 0 slot(s) on 0 channel(s), 1 left as they are. Open the copy in Logic before "
+                                      "trusting it.\n", out)
 
 
 if __name__ == "__main__":

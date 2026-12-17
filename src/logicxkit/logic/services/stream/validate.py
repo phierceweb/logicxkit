@@ -141,8 +141,9 @@ def validate_project(data: bytes) -> list[str]:
 
 SIGNATURE = bytes.fromhex("2347c0ab")
 FORMAT_AT = 4
+LOGIC_11_2 = 2511
 MEASURED_FORMAT = 2513                  # Logic 12.3.1's and 12.4's; the format of every golden
-SAVED_BY = {2509: "Logic before 11.2", 2510: "Logic before 11.2", 2511: "Logic 11.2",
+SAVED_BY = {2509: "Logic before 11.2", 2510: "Logic before 11.2", LOGIC_11_2: "Logic 11.2",
             2512: "an earlier Logic 12", 2513: "Logic 12.3.1 and 12.4", 2514: "Logic 13.0"}
 
 
@@ -151,6 +152,20 @@ def file_format(data: bytes) -> int | None:
     if len(data) < FORMAT_AT + 2 or data[:len(SIGNATURE)] != SIGNATURE:
         return None
     return struct.unpack_from("<H", data, FORMAT_AT)[0]
+
+
+def whole_problem(data: bytes) -> str | None:
+    """The first thing that says ``data`` is not a whole Logic project file, or None: no signature or
+    no room for the header, a header count that is not the file's size less 24, a record walk that
+    stops before the last byte. Damage inside a record that leaves the records in sequence is not seen."""
+    if file_format(data) is None or len(data) < BODY_START:
+        return "not a Logic project file"
+    counted, held = struct.unpack_from("<I", data, TOTAL_AT)[0], len(data) - BODY_START
+    if counted != held:
+        return (f"{'cut short: ' if held < counted else ''}its header counts {counted} bytes after the first 24 "
+                f"and the file holds {held}")
+    consumed = BODY_START + sum(len(r.raw) for r in project_records(data))
+    return None if consumed == len(data) else f"its records stop at byte {consumed} of {len(data)}"
 
 
 _WRITING: ContextVar[tuple[int, ...]] = ContextVar("writing_formats", default=(MEASURED_FORMAT,))
