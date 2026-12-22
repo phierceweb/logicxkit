@@ -31,7 +31,8 @@ from ..mixer.plugin_params import decode, load_tables, table_for
 from ..mixer.slider import interp
 from ..mixer.slot_width import plugin_variant
 from .translate_cap import held
-from .translate_izotope import izotope_module, izotope_values
+from .translate_izotope import izotope_module, izotope_state
+from .translate_tr5 import tr5_stored
 
 VOCABULARY: dict[str, dict[str, str]] = {                  # family -> item -> unit
     "compressor": {"threshold": "dB", "ratio": ":1", "attack": "ms", "release": "ms", "knee": "dB",
@@ -41,6 +42,7 @@ VOCABULARY: dict[str, dict[str, str]] = {                  # family -> item -> u
              "lookahead": "ms", "low_cut": "Hz", "high_cut": "Hz", "filter_on": ""},
     "multiband": {"mix": "%", "input_gain": "dB", "output_gain": "dB", "lookahead": "ms", "lookahead_on": "",
                   "auto_gain": ""},                       # the globals; the bands carry the rest (`translate_mb`)
+    "limiter": {"gain": "dB", "ceiling": "dB", "release": "ms", "lookahead": "ms"},
 }
 
 
@@ -85,7 +87,7 @@ class Map:
     type: int | None = None                            # one of Logic's own: block type and variant base
     variant: int | None = None
     evidence: str = ""
-    decoder: str | None = None                         # "sonible" (protobuf), "ffbs" (FabFilter), "izotope" (zlib JSON)
+    decoder: str | None = None                         # "sonible" (protobuf), "ffbs" (FabFilter), "izotope" (zlib JSON), "tr5" (XML)
     not_carried: dict[str, str] = field(default_factory=dict)   # what this plug-in has that the vocabulary does not, and why
 
     raw: dict = field(default_factory=dict, compare=False, repr=False)   # the whole map, for a structured family (eq)
@@ -101,6 +103,13 @@ class Map:
                    d.get("decoder"), dict(d.get("not_carried", {})), d)
 
 
+def unmatched(src: Map, dst: Map, name: str) -> str | None:
+    """Why ``dst``'s own control for ``name`` takes no value from ``src`` (its map's ``unmatched``),
+    or None when ``dst`` has no such control."""
+    why = dst.raw.get("unmatched", {}).get(name)
+    return why.format(source=src.plugin, target=dst.plugin) if why else None
+
+
 @dataclass
 class Settings:
     """A slot's settings in vocabulary terms; ``silent`` names items stored as off/-inf; an
@@ -111,6 +120,7 @@ class Settings:
     bands: list = field(default_factory=list)
     master: float | None = None
     notes: list[str] = field(default_factory=list)      # what the reader saw that the plan should repeat
+    mix: float | None = None                             # an EQ module's own wet mix, %
     bypassed: bool = False                               # every element the map reads is off
 
 
@@ -158,9 +168,12 @@ def read_settings(payload: bytes, m: Map, tables: dict | None = None) -> Setting
         from .translate_eq import read_bands
         out.bands, out.master = read_bands(payload, m, tables if tables is not None else load_tables())
         if m.decoder == "izotope":
-            _module, note = izotope_module(m, izotope_values(payload, m))
+            values, order = izotope_state(payload, m)
+            module, note = izotope_module(m, values, order)
             out.notes += [note] if note else []
             out.bypassed = note is not None
+            if (mix := m.raw["bands"].get("mix")) is not None:
+                out.mix = values.get(f"{module}/{mix}")
         return out
     if m.family == "multiband":
         from .translate_mb import read_mbands
@@ -175,12 +188,15 @@ def read_settings(payload: bytes, m: Map, tables: dict | None = None) -> Setting
             values = {f"3.{k}": v for k, v in block.items() if isinstance(v, (int, float))}
             stored = {name: values.get(item.field) for name, item in m.items.items()}
         elif m.decoder == "izotope":                   # zlib over typed JSON: real units by module and name
-            values = izotope_values(payload, m)
-            module, note = izotope_module(m, values)
+            values, order = izotope_state(payload, m)
+            module, note = izotope_module(m, values, order)
             if note:
                 out.notes.append(note)
                 out.bypassed = True
             stored = {name: values.get(f"{module}/{item.field}") for name, item in m.items.items()}
+        elif m.decoder == "tr5":                       # T-RackS: the current snapshot's module attributes
+            stored, notes, out.bypassed = tr5_stored(payload, m)
+            out.notes += notes
         elif m.decoder == "ffbs":                      # FabFilter's binary state: the .ffp layout, values by id
             blob = state.blobs.get("FabFilterPluginState")
             if not blob:
@@ -234,6 +250,8 @@ def clamp(item: Item, value) -> tuple[float | bool, str | None]:
 def _show(value, unit: str) -> str:
     if isinstance(value, bool):
         return "on" if value else "off"
+    if abs(value) < 1e-9:                          # a float's residue of zero: 0, not -0.0000000000000003
+        value = 0
     text = f"{value:.4g}"
     if "e" in text:                                # four figures written out: 20000, not 2e+04
         text = format(Decimal(text), "f")

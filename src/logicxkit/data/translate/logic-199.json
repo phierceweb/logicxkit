@@ -1,8 +1,34 @@
 {
+ "family": "limiter",
  "plugin": "Limiter",
  "type": 199,
  "variant": 1020,
- "evidence": "Logic 12.4 Controls view on a copy of the public save holding the three output plug-ins on a track (2026-10-30): every slider row the table names set to each of its positions and the display read, every 97th position and the top read again after a long wait, no save; `per` by the rule the 2026-09-23 maps follow (128 up to 127 units, else units x 128/127 to a quarter; Channel EQ's measured 1058 for a 1050-unit frequency slider), consistent with `slider-lanes-ours` on the seven rows its lanes cover; `tests/logic/test_native_maps.py` holds every row to the rule.",
+ "evidence": "Logic 12.4 Controls view on a copy of the public save holding the three output plug-ins on a track (2026-10-30): every slider row the table names set to each of its positions and the display read, every 97th position and the top read again after a long wait, no save; `per` by the rule the 2026-09-23 maps follow (128 up to 127 units, else units x 128/127 to a quarter; Channel EQ's measured 1058 for a 1050-unit frequency slider), consistent with `slider-lanes-ours` on the seven rows its lanes cover; `tests/logic/test_native_maps.py` holds every row to the rule. `items`: the four rows' ranges as their measured grids show them (Gain -20..20 dB and Output Level -10..1 dB in 0.1 steps, Release 2..2000 ms, Lookahead 0..10 ms in 0.1 steps).",
+ "items": {
+  "gain": {
+   "param": "Gain",
+   "min": -20.0,
+   "max": 20.0,
+   "step": 0.1
+  },
+  "ceiling": {
+   "param": "Output Level",
+   "min": -10.0,
+   "max": 1.0,
+   "step": 0.1
+  },
+  "release": {
+   "param": "Release",
+   "min": 2.0,
+   "max": 2000.0
+  },
+  "lookahead": {
+   "param": "Lookahead",
+   "min": 0.0,
+   "max": 10.0,
+   "step": 0.1
+  }
+ },
  "automation": {
   "Gain": {
    "per": 403.25,

@@ -1,0 +1,27 @@
+{
+ "family": "limiter",
+ "plugin": "Ozone 11",
+ "component": [
+  "aufx",
+  "ZAOZ",
+  "iZtp"
+ ],
+ "decoder": "izotope",
+ "modules": [
+  "Maximizer"
+ ],
+ "evidence": "iZotope Ozone 11's state: zlib over typed JSON (au/services/izotope), its Maximizer element's Gain and Margin in dB; the AU's own table names them MAX: Input Gain (0..20) and MAX: Output Level (-20..0) and the manual's Maximizer panel shows Gain and Output Level. Margin is the Output Level: Ozone 11's Controls view showed MAX: Output Level -0.30 on a Margin of -0.3 (translate-ozone-13-0-1-logic, Logic 13.0.1, 2026-12-21).",
+ "items": {
+  "gain": {
+   "field": "Gain",
+   "param": "Gain"
+  },
+  "ceiling": {
+   "field": "Margin",
+   "param": "Output Level"
+  }
+ },
+ "not_carried": {
+  "IRC mode, character, true peak, soft clip, stereo link, transient shaping": "the Maximizer's own"
+ }
+}

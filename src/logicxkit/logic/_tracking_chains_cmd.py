@@ -51,15 +51,18 @@ def tracking_natives(maps) -> dict[str, str]:
 
 
 def live_families(payload: bytes, maps) -> list:
-    """The maps of the slot's plug-in whose element is not bypassed (Neutron's gate, off in a
-    fresh instance, stays out), in the vocabulary's order: eq, gate, compressor, multiband."""
+    """The maps of the slot's plug-in whose element is live (Neutron's gate, off in a fresh
+    instance, stays out), in the order the plug-in's chain runs them; without a chain, in the
+    vocabulary's order: eq, gate, compressor, multiband."""
     from .services.translate.translate import maps_for, read_settings
+    from .services.translate.translate_izotope import in_chain_order
     order = {"eq": 0, "gate": 1, "compressor": 2, "multiband": 3}
     found = [m for m in maps_for(payload, maps) if m.family]
     if len(found) <= 1:
         return found
     live = [m for m in found if not any("bypassed" in note for note in read_settings(payload, m).notes)]
-    return sorted(live, key=lambda m: order.get(m.family, 9))
+    chained = in_chain_order(payload, live)
+    return chained if chained is not None else sorted(live, key=lambda m: order.get(m.family, 9))
 
 
 def _slot_lines(data, owner, at, payload, identity, args, donors, libraries, maps, natives, version, width):
@@ -89,13 +92,15 @@ def _slot_lines(data, owner, at, payload, identity, args, donors, libraries, map
     first, extra = families[0], families[1:]
     donor = _pick(donors, natives[first.family], width, version)
     plans = [(fam, _pick(donors, natives[fam.family], width, version)) for fam in extra]
-    data, lines = replace_slot(data, owner, at, donor, id_offsets=_offsets(data, donor, libraries), translate=True)
+    read = {mod for fam in families for mod in fam.raw.get("modules") or []}
+    data, lines = replace_slot(data, owner, at, donor, id_offsets=_offsets(data, donor, libraries), translate=True,
+                               source=first, read=read)
     lines[0] = f"slot {at}: {first.plugin} -> {lines[0]}"
     if (line := _made_latent(donor, at, args)):
         data = bypass_slot(data, owner, at)
         lines.append(line)
     for i, (fam, d) in enumerate(plans):
-        carried = translation_of(payload, d, fam.family)
+        carried = translation_of(payload, d, source=fam)
         body, notes = write_plan(d.raw[HEADER:], carried)
         data, _report = add_plugin(data, owner, d.raw[:HEADER] + body, at=at + 1 + i, id_offsets=_offsets(data, d, libraries),
                                    type_id=d.type_id, side_chain=carried.side_chain)

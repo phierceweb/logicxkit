@@ -78702,5 +78702,442 @@
     2
    ]
   }
+ },
+ "translate-tr5-13-0-1-logic": {
+  "path": "translate-tr5-13-0-1-logic.logicx",
+  "note": "a blank project with TR5 Stealth Limiter on Audio 1, Input Gain 2.00 and Output Gain -0.30 in its Controls view (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Ikmm/T532 (limiter): gain 2 dB, ceiling -0.3 dB"
+   ]
+  }
+ },
+ "translate-ozone-13-0-1-logic": {
+  "path": "translate-ozone-13-0-1-logic.logicx",
+  "note": "a blank project with Ozone 11 on Audio 1: Equalizer 1 then Maximizer added in its window, MAX: Input Gain 0.50 and MAX: Output Level -0.30 in its Controls view (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "chain": [
+    "Equalizer",
+    "Maximizer"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  iZtp/ZAOZ (limiter): gain 0.5 dB, ceiling -0.3 dB",
+    "Audio 1          slot  1  iZtp/ZAOZ: no map for its other modules; its modules, in the plug-in's order:"
+   ]
+  }
+ },
+ "translate-nectar-13-0-1-logic": {
+  "path": "translate-nectar-13-0-1-logic.logicx",
+  "note": "a blank project with Nectar 4 on Audio 1: EQ 2, De-Esser, Delay and Reverb added after EQ 1 and Compressor 1 in its window; EQ 1 a low cut, four bells, a low shelf and a high shelf, EQ 2 three bells at 85 % mix. Its Controls view's Shape popup lists the sixteen shapes in order (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "chain": [
+    "EQ 0",
+    "Compressor 0",
+    "EQ 1",
+    "DeEsser",
+    "Delay",
+    "Reverb"
+   ],
+   "shapes_on_screen": [
+    "Bell",
+    "Proportional Q",
+    "Vintage Bell",
+    "Band Shelf",
+    "Analog Low Shelf",
+    "Resonant Low Shelf",
+    "Vintage Low Shelf",
+    "Analog High Shelf",
+    "Resonant High Shelf",
+    "Vintage High Shelf",
+    "Flat Lowpass",
+    "Resonant Lowpass",
+    "Flat Highpass",
+    "Resonant Highpass",
+    "Baxandall Bass",
+    "Baxandall Treble"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  iZtp/NctZ (compressor): threshold 0 dB, ratio 2.5:1, attack 5 ms, release 50 ms, make_up 0 dB, mix 100%, auto_gain on",
+    "Audio 1          slot  1  iZtp/NctZ (eq): low cut 40 Hz Q 5.80; bell 600 Hz +3.0 dB Q 3.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 11.00 kHz +0.0 dB Q 40.00; bell 2.50 kHz +0.0 dB Q 2.00; low shelf 150 Hz +2.0 dB Q 2.00; high shelf 8.00 kHz -2.0 dB Q 2.00, mix 100%",
+    "Audio 1          slot  1  iZtp/NctZ (eq): bell 40 Hz +0.0 dB Q 5.80; bell 600 Hz +2.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00, mix 85%",
+    "Audio 1          slot  1  iZtp/NctZ: no map for its other modules; its modules, in the plug-in's order:"
+   ]
+  }
+ },
+ "translate-nectar-long-13-0-1-logic": {
+  "path": "translate-nectar-long-13-0-1-logic.logicx",
+  "note": "the Nectar 4 base with eleven of Logic's own plug-ins inserted after it on Audio 1, twelve slots (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "chain": [
+    "EQ 0",
+    "Compressor 0",
+    "EQ 1",
+    "DeEsser",
+    "Delay",
+    "Reverb"
+   ],
+   "slots": 12,
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  iZtp/NctZ (compressor): threshold 0 dB, ratio 2.5:1, attack 5 ms, release 50 ms, make_up 0 dB, mix 100%, auto_gain on",
+    "Audio 1          slot  1  iZtp/NctZ (eq): low cut 40 Hz Q 5.80; bell 600 Hz +3.0 dB Q 3.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 11.00 kHz +0.0 dB Q 40.00; bell 2.50 kHz +0.0 dB Q 2.00; low shelf 150 Hz +2.0 dB Q 2.00; high shelf 8.00 kHz -2.0 dB Q 2.00, mix 100%",
+    "Audio 1          slot  1  iZtp/NctZ (eq): bell 40 Hz +0.0 dB Q 5.80; bell 600 Hz +2.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00, mix 85%",
+    "Audio 1          slot  1  iZtp/NctZ: no map for its other modules; its modules, in the plug-in's order:",
+    "Audio 1          slot  2  Gain: no map for it",
+    "Audio 1          slot  3  Channel EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00; bell 100 Hz +0.0 dB Q 0.60; bell 250 Hz +0.0 dB Q 0.30; bell 1.04 kHz +0.0 dB Q 0.41; bell 2.50 kHz +0.0 dB Q 0.20; high shelf 7.50 kHz +0.0 dB Q 1.00; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Audio 1          slot  4  Compressor (compressor): threshold -20 dB, ratio 2.1:1, attack 15 ms, release 51 ms, make_up 0 dB, knee 50.4 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Audio 1          slot  5  Noise Gate (gate): threshold -50 dB, hysteresis -3 dB, range -100 dB, attack 3 ms, hold 40 ms, release 10 ms, lookahead 0 ms, low_cut 20 Hz, high_cut 20000 Hz, filter_on off",
+    "Audio 1          slot  6  Exciter: no map for it",
+    "Audio 1          slot  7  Limiter (limiter): gain 0 dB, ceiling 0 dB, release 250 ms, lookahead 5 ms",
+    "Audio 1          slot  8  DeEsser 2: no map for it",
+    "Audio 1          slot  9  Stereo Delay: no map for it",
+    "Audio 1          slot 10  ChromaVerb: no map for it",
+    "Audio 1          slot 11  Multipressor (multiband): 20 Hz-160 Hz compress -18.0 dB 2.51:1 2/61 ms; 160 Hz-1.10 kHz compress -15.0 dB 2.02:1 2/49 ms; 1.10 kHz-7.50 kHz compress -15.0 dB 2.02:1 2/49 ms; 7.50 kHz-20.00 kHz compress -12.0 dB 2.02:1 2/49 ms; lookahead 2 ms, output_gain 0 dB, auto_gain off",
+    "Audio 1          slot 12  Linear Phase EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00; bell 100 Hz +0.0 dB Q 0.60; bell 250 Hz +0.0 dB Q 0.60; bell 750 Hz +0.0 dB Q 0.60; bell 2.50 kHz +0.0 dB Q 0.60; high shelf 7.50 kHz +0.0 dB Q 0.71; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB"
+   ]
+  }
+ },
+ "translate-neutron-order-13-0-1-logic": {
+  "path": "translate-neutron-order-13-0-1-logic.logicx",
+  "note": "a blank project with Neutron 5 on Audio 1: Compressor 1 then Equalizer added in its window (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "chain": [
+    "Dynamics 0",
+    "Hybrid Dynamic EQ"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  iZtp/ZNN5 (compressor): threshold 0 dB, ratio 4:1, attack 10 ms, release 50 ms, knee 0 dB, make_up 0 dB, mix 100%, output_gain 0 dB",
+    "Audio 1          slot  1  iZtp/ZNN5 (eq):",
+    "Audio 1          slot  1  iZtp/ZNN5 (gate): threshold -80 dB, attack 1 ms, hold 0 ms, release 100 ms, hysteresis 0 dB, Neutron 5's Gate Expander is bypassed"
+   ]
+  }
+ },
+ "translate-tr5-limiter-ours-13-0-1": {
+  "path": "translate-tr5-limiter-ours-13-0-1.logicx",
+  "note": "this tool's `replace-plugin` on translate-tr5-13-0-1-logic",
+  "facts": {
+   "base": "translate-tr5-13-0-1-logic",
+   "argv": [
+    "replace-plugin",
+    "--at",
+    "1",
+    "--plugin",
+    "Limiter",
+    "--channel",
+    "Audio 1",
+    "--translate"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Limiter (limiter): gain 2 dB, ceiling -0.3 dB, release 250 ms, lookahead 5 ms"
+   ]
+  }
+ },
+ "translate-tr5-limiter-ours-resave-13-0-1-logic": {
+  "path": "translate-tr5-limiter-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-tr5-limiter-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-tr5-limiter-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "Limiter": {
+     "Gain": "+2.0 dB",
+     "Output Level": "-0.3 dB",
+     "Release": "250.0 ms",
+     "Lookahead": "5.0 ms"
+    }
+   }
+  }
+ },
+ "translate-ozone-limiter-ours-13-0-1": {
+  "path": "translate-ozone-limiter-ours-13-0-1.logicx",
+  "note": "this tool's `replace-plugin` on translate-ozone-13-0-1-logic",
+  "facts": {
+   "base": "translate-ozone-13-0-1-logic",
+   "argv": [
+    "replace-plugin",
+    "--at",
+    "1",
+    "--plugin",
+    "Limiter",
+    "--channel",
+    "Audio 1",
+    "--translate"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Limiter (limiter): gain 0.5 dB, ceiling -0.3 dB, release 250 ms, lookahead 5 ms"
+   ]
+  }
+ },
+ "translate-ozone-limiter-ours-resave-13-0-1-logic": {
+  "path": "translate-ozone-limiter-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-ozone-limiter-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-ozone-limiter-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "Limiter": {
+     "Gain": "+0.5 dB",
+     "Output Level": "-0.3 dB",
+     "Release": "250.0 ms",
+     "Lookahead": "5.0 ms"
+    }
+   }
+  }
+ },
+ "translate-tr5-chains-ours-13-0-1": {
+  "path": "translate-tr5-chains-ours-13-0-1.logicx",
+  "note": "this tool's `tracking-chains` on translate-tr5-13-0-1-logic",
+  "facts": {
+   "base": "translate-tr5-13-0-1-logic",
+   "argv": [
+    "tracking-chains",
+    "--channel",
+    "Audio 1"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Limiter (limiter): gain 2 dB, ceiling -0.3 dB, release 250 ms, lookahead 5 ms"
+   ]
+  }
+ },
+ "translate-tr5-chains-ours-resave-13-0-1-logic": {
+  "path": "translate-tr5-chains-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-tr5-chains-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-tr5-chains-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "Limiter": {
+     "Gain": "+2.0 dB",
+     "Output Level": "-0.3 dB"
+    }
+   }
+  }
+ },
+ "translate-ozone-chains-ours-13-0-1": {
+  "path": "translate-ozone-chains-ours-13-0-1.logicx",
+  "note": "this tool's `tracking-chains` on translate-ozone-13-0-1-logic",
+  "facts": {
+   "base": "translate-ozone-13-0-1-logic",
+   "argv": [
+    "tracking-chains",
+    "--channel",
+    "Audio 1"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Limiter (limiter): gain 0.5 dB, ceiling -0.3 dB, release 250 ms, lookahead 5 ms"
+   ]
+  }
+ },
+ "translate-ozone-chains-ours-resave-13-0-1-logic": {
+  "path": "translate-ozone-chains-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-ozone-chains-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-ozone-chains-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "Limiter": {
+     "Gain": "+0.5 dB",
+     "Output Level": "-0.3 dB"
+    }
+   }
+  }
+ },
+ "translate-nectar-chains-ours-13-0-1": {
+  "path": "translate-nectar-chains-ours-13-0-1.logicx",
+  "note": "this tool's `tracking-chains` on translate-nectar-13-0-1-logic",
+  "facts": {
+   "base": "translate-nectar-13-0-1-logic",
+   "argv": [
+    "tracking-chains",
+    "--channel",
+    "Audio 1"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Channel EQ (eq): low cut 40 Hz Q 5.90; low shelf 150 Hz +2.0 dB Q 2.00; bell 600 Hz +3.0 dB Q 2.90; bell 2.50 kHz +0.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 11.00 kHz +0.0 dB Q 40.00; high shelf 8.00 kHz -2.0 dB Q 2.00; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Audio 1          slot  2  Compressor (compressor): threshold 0 dB, ratio 2.5:1, attack 5 ms, release 51 ms, make_up 0 dB, knee 50.4 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Audio 1          slot  3  Channel EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00 (off); bell 40 Hz +0.0 dB Q 5.90; bell 600 Hz +2.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 2.50 kHz +0.0 dB Q 0.20 (off); high shelf 7.50 kHz +0.0 dB Q 1.00 (off); high cut 20.00 kHz Q 0.71 (off), master +0.0 dB"
+   ]
+  }
+ },
+ "translate-nectar-chains-ours-resave-13-0-1-logic": {
+  "path": "translate-nectar-chains-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-nectar-chains-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-nectar-chains-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "strip": [
+     "Channel EQ",
+     "Compressor",
+     "Channel EQ"
+    ],
+    "Channel EQ": {
+     "Low Cut Frequency": "40.0 Hz",
+     "Low Shelf Frequency": "150 Hz",
+     "Low Shelf Gain": "+2.0 dB",
+     "Peak 1 Frequency": "600 Hz",
+     "Peak 1 Gain": "+3.0 dB",
+     "High Shelf Frequency": "8000 Hz",
+     "High Shelf Gain": "-2.0 dB",
+     "High Cut On/Off": "0"
+    },
+    "Compressor": {
+     "Threshold": "0.0 dB",
+     "Ratio": "2.5:1",
+     "Attack": "5.0 ms",
+     "Release": "51.0 ms"
+    },
+    "Channel EQ@2": {
+     "Low Cut On/Off": "0",
+     "Peak 1 Frequency": "40.0 Hz",
+     "Peak 2 Gain": "+2.0 dB",
+     "Peak 4 On/Off": "0"
+    }
+   }
+  }
+ },
+ "translate-neutron-chains-ours-13-0-1": {
+  "path": "translate-neutron-chains-ours-13-0-1.logicx",
+  "note": "this tool's `tracking-chains` on translate-neutron-order-13-0-1-logic",
+  "facts": {
+   "base": "translate-neutron-order-13-0-1-logic",
+   "argv": [
+    "tracking-chains",
+    "--channel",
+    "Audio 1"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Compressor (compressor): threshold 0 dB, ratio 3.9:1, attack 10 ms, release 51 ms, make_up 0 dB, knee 0 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Audio 1          slot  2  Channel EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00 (off); bell 100 Hz +0.0 dB Q 0.60 (off); bell 250 Hz +0.0 dB Q 0.30 (off); bell 1.04 kHz +0.0 dB Q 0.41 (off); bell 2.50 kHz +0.0 dB Q 0.20 (off); high shelf 7.50 kHz +0.0 dB Q 1.00 (off); high cut 20.00 kHz Q 0.71 (off), master +0.0 dB"
+   ]
+  }
+ },
+ "translate-neutron-chains-ours-resave-13-0-1-logic": {
+  "path": "translate-neutron-chains-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-neutron-chains-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-neutron-chains-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "strip": [
+     "Compressor",
+     "Channel EQ"
+    ],
+    "Compressor": {
+     "Ratio": "3.9:1"
+    }
+   }
+  }
+ },
+ "translate-nectar-long-chains-ours-13-0-1": {
+  "path": "translate-nectar-long-chains-ours-13-0-1.logicx",
+  "note": "this tool's `tracking-chains` on translate-nectar-long-13-0-1-logic",
+  "facts": {
+   "base": "translate-nectar-long-13-0-1-logic",
+   "argv": [
+    "tracking-chains",
+    "--channel",
+    "Audio 1"
+   ],
+   "channel": "Audio 1",
+   "settings": [
+    "Audio 1          slot  1  Channel EQ (eq): low cut 40 Hz Q 5.90; low shelf 150 Hz +2.0 dB Q 2.00; bell 600 Hz +3.0 dB Q 2.90; bell 2.50 kHz +0.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 11.00 kHz +0.0 dB Q 40.00; high shelf 8.00 kHz -2.0 dB Q 2.00; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Audio 1          slot  2  Compressor (compressor): threshold 0 dB, ratio 2.5:1, attack 5 ms, release 51 ms, make_up 0 dB, knee 50.4 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Audio 1          slot  3  Channel EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00 (off); bell 40 Hz +0.0 dB Q 5.90; bell 600 Hz +2.0 dB Q 2.00; bell 3.00 kHz +0.0 dB Q 2.00; bell 2.50 kHz +0.0 dB Q 0.20 (off); high shelf 7.50 kHz +0.0 dB Q 1.00 (off); high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Audio 1          slot  4  Gain: no map for it",
+    "Audio 1          slot  5  Channel EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00; bell 100 Hz +0.0 dB Q 0.60; bell 250 Hz +0.0 dB Q 0.30; bell 1.04 kHz +0.0 dB Q 0.41; bell 2.50 kHz +0.0 dB Q 0.20; high shelf 7.50 kHz +0.0 dB Q 1.00; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Audio 1          slot  6  Compressor (compressor): threshold -20 dB, ratio 2.1:1, attack 15 ms, release 51 ms, make_up 0 dB, knee 50.4 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Audio 1          slot  7  Noise Gate (gate): threshold -50 dB, hysteresis -3 dB, range -100 dB, attack 3 ms, hold 40 ms, release 10 ms, lookahead 0 ms, low_cut 20 Hz, high_cut 20000 Hz, filter_on off",
+    "Audio 1          slot  8  Exciter: no map for it",
+    "Audio 1          slot  9  Limiter (limiter): gain 0 dB, ceiling 0 dB, release 250 ms, lookahead 5 ms",
+    "Audio 1          slot 10  DeEsser 2: no map for it",
+    "Audio 1          slot 11  Stereo Delay: no map for it",
+    "Audio 1          slot 12  ChromaVerb: no map for it",
+    "Audio 1          slot 13  Multipressor (multiband): 20 Hz-160 Hz compress -18.0 dB 2.51:1 2/61 ms; 160 Hz-1.10 kHz compress -15.0 dB 2.02:1 2/49 ms; 1.10 kHz-7.50 kHz compress -15.0 dB 2.02:1 2/49 ms; 7.50 kHz-20.00 kHz compress -12.0 dB 2.02:1 2/49 ms; lookahead 2 ms, output_gain 0 dB, auto_gain off",
+    "Audio 1          slot 14  Linear Phase EQ (eq): low cut 20 Hz Q 0.71 (off); low shelf 75 Hz +0.0 dB Q 1.00; bell 100 Hz +0.0 dB Q 0.60; bell 250 Hz +0.0 dB Q 0.60; bell 750 Hz +0.0 dB Q 0.60; bell 2.50 kHz +0.0 dB Q 0.60; high shelf 7.50 kHz +0.0 dB Q 0.71; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB"
+   ]
+  }
+ },
+ "translate-nectar-long-chains-ours-resave-13-0-1-logic": {
+  "path": "translate-nectar-long-chains-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-nectar-long-chains-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-nectar-long-chains-ours-13-0-1",
+   "channel": "Audio 1",
+   "shown": {
+    "strip": [
+     "Channel EQ",
+     "Compressor",
+     "Channel EQ",
+     "Gain",
+     "Channel EQ",
+     "Compressor",
+     "Noise Gate",
+     "Exciter",
+     "Limiter",
+     "DeEsser 2",
+     "St-Delay",
+     "ChromaVerb",
+     "Multipr",
+     "Linear EQ"
+    ]
+   }
+  }
+ },
+ "translate-limiter-settings-ours-13-0-1": {
+  "path": "translate-limiter-settings-ours-13-0-1.logicx",
+  "note": "this tool's `settings` on slider-midpoints-resave-logic",
+  "facts": {
+   "base": "slider-midpoints-resave-logic",
+   "argv": [
+    "settings",
+    "--channel",
+    "Output 1-2",
+    "--at",
+    "5",
+    "--set",
+    "gain=3",
+    "--set",
+    "ceiling=-0.5",
+    "--set",
+    "release=100",
+    "--set",
+    "lookahead=2"
+   ],
+   "channel": "Output 1-2",
+   "settings": [
+    "Output 1-2       slot  1  Compressor (compressor): threshold -20 dB, ratio 2.3:1, attack 13 ms, release 930 ms, make_up 0 dB, knee 50.4 dB, mix 100%, auto_release on, input_gain 0 dB, output_gain 0 dB",
+    "Output 1-2       slot  2  Noise Gate (gate): threshold -50 dB, hysteresis -3 dB, range -100 dB, attack 3 ms, hold 40 ms, release 53.69 ms, lookahead 0 ms, low_cut 2100 Hz, high_cut 240 Hz, filter_on off",
+    "Output 1-2       slot  3  Linear Phase EQ (eq): low cut 20 Hz Q 0.57 (off); low shelf 75 Hz +0.0 dB Q 1.00; bell 100 Hz +0.0 dB Q 0.60; bell 113 Hz +0.0 dB Q 0.60; bell 3.78 kHz +0.0 dB Q 19.00; bell 2.50 kHz +0.0 dB Q 0.60; high shelf 7.50 kHz +0.0 dB Q 0.71; high cut 20.00 kHz Q 0.71 (off), master +0.0 dB",
+    "Output 1-2       slot  4  Multipressor (multiband): 20 Hz-110 Hz compress -18.0 dB 1.93:1 128/370 ms expand -30 dB 4.23:1 to +0 dB; 110 Hz-1.10 kHz compress -15.0 dB 2.02:1 2/49 ms; 1.10 kHz-7.50 kHz compress -15.0 dB 2.02:1 2/49 ms; 7.50 kHz-20.00 kHz compress -12.0 dB 2.02:1 2/49 ms; lookahead 2 ms, output_gain 0 dB, auto_gain off",
+    "Output 1-2       slot  5  Limiter (limiter): gain 3 dB, ceiling -0.5 dB, release 100 ms, lookahead 2 ms"
+   ]
+  }
+ },
+ "translate-limiter-settings-ours-resave-13-0-1-logic": {
+  "path": "translate-limiter-settings-ours-resave-13-0-1-logic.logicx",
+  "note": "Logic's Save As, with no change, of translate-limiter-settings-ours-13-0-1, its plug-ins read in their Controls views (Logic 13.0.1, 2026-12-21)",
+  "facts": {
+   "write": "translate-limiter-settings-ours-13-0-1",
+   "channel": "Output 1-2",
+   "shown": {
+    "Limiter": {
+     "Gain": "+3.0 dB",
+     "Output Level": "-0.5 dB",
+     "Release": "100.0 ms",
+     "Lookahead": "2.0 ms"
+    }
+   }
+  }
  }
 }

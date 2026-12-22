@@ -2,9 +2,10 @@
 
 Per-state decode ladder: Neural DSP -> the JUCE decoders in
 ``logicxkit.au.services.juce``; Waves -> static XPst; everything else ->
-the AU host when available and headless-safe, else the static ``data``-pairs
-+ checked-in table join. Every path returns the same row shape
-(id/name/unit/value/default/changed, plus ``display`` from the AU host).
+the AU host when available and headless-safe, else iZotope's own state
+(``izotope``) or the static ``data``-pairs + checked-in table join. A path that reads by
+parameter id returns the same row shape (id/name/unit/value/default/changed,
+plus ``display`` from the AU host).
 """
 
 from __future__ import annotations
@@ -17,17 +18,19 @@ from logicxkit.au.services.aupreset import parse_au_state
 from logicxkit.au.services.embed import find_au_plists
 from logicxkit.au.services.ffp import parse_ffp
 from logicxkit.au.services.host import AuHost, AuHostError, is_headless_safe
+from logicxkit.au.services.izotope import IzotopeError, chain, dsp_values, modules, parse_izotope
 from logicxkit.au.services.juce import state_from_plist
 from logicxkit.logicx import read_states
 from logicxkit.au.services.sonible import decode_sonible
 from logicxkit.au.services.tables import ffp_identity, join_values, load_table
-from logicxkit.au.services.tr5 import decode_tr5
+from logicxkit.au.services.tr5 import decode_tr5, decode_tr5_module
 from logicxkit.au.services.waves import extract_xpst
 
 _NDSP = "NDSP"
 _WAVES = "ksWV"
 _SONIBLE = "Soni"
 _IK = "Ikmm"
+_IZOTOPE = "iZtp"
 
 
 def decode_preset_bytes(data: bytes, suffix: str, host: AuHost | None,
@@ -83,6 +86,10 @@ def decode_state_plist(pl: dict, host: AuHost | None) -> dict:
         if t is not None:
             out.update(decode_path="tr5-chain", tr5=t, params=[])
             return out
+        module = decode_tr5_module(st.blobs["jucePluginState"])
+        if module is not None:
+            out.update(decode_path="tr5-module", tr5_module=module, params=[])
+            return out
     if host is not None and is_headless_safe(st.manufacturer):
         try:
             out.update(_host_decode(pl, host))
@@ -92,6 +99,15 @@ def decode_state_plist(pl: dict, host: AuHost | None) -> dict:
     table = load_table(st.manufacturer, st.subtype)
     if table:
         out["plugin"]["component"] = table.get("component")
+    if st.manufacturer == _IZOTOPE and isinstance(pl.get("data"), bytes):
+        try:
+            doc = parse_izotope(pl["data"])
+            read = {"chain": chain(doc), "modules": modules(doc), "values": dsp_values(doc)}
+        except IzotopeError as e:
+            out["izotope_error"] = str(e)
+        else:
+            out.update(decode_path="izotope", params=[], izotope=read)
+            return out
     out.update(decode_path="static",
                params=join_values(table, st.param_pairs or []))
     return out

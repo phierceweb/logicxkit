@@ -21,6 +21,7 @@ MANIFEST = RESOURCES / "experiments" / "manifest.json"      # the owner's, paths
 SESSION_DIRS = {"legacy": "legacy/", "mix": "mixes/", "resave": "experiments/logic-12-4/"}
 REQUIRE = "LOGICXKIT_REQUIRE_GOLDENS"
 MISSING_SHOWN = 8
+SKIP_SHARE = 0.15                 # the owner-only tests, as a share of a public run
 
 asked: dict[str, bool] = {}          # key -> found, for the end-of-run line
 _loaded: dict[str, dict] = {}        # manifest file -> its entries
@@ -120,6 +121,14 @@ def require(*keys: str) -> None:
     missing = [k for k in keys if path(k) is None]
     if missing:
         raise unittest.SkipTest(f"golden(s) not on this machine: {', '.join(missing)}")
+
+
+def too_many_skipped(passed: int, skipped: int) -> str | None:
+    """The line a run earns when more than `SKIP_SHARE` of its tests skipped, else None."""
+    if skipped <= SKIP_SHARE * (passed + skipped):
+        return None
+    return (f"{skipped} of {passed + skipped} tests skip without the owner's files; a guard scoped too wide "
+            f"or a renamed key hides tests")
 
 
 def report() -> str | None:

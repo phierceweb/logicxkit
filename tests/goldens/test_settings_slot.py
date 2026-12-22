@@ -46,19 +46,32 @@ class MixerSlotTest(unittest.TestCase):
             self.assertIn("names one row twice", text)
 
 
-@_goldens.needs("slider-midpoints-resave-logic")
+ADAPTIVE = "master-out-adaptive-limiter-logic"
+
+
+@_goldens.needs(ADAPTIVE)
 class SliderOnlyMapTest(unittest.TestCase):
     def test_set_on_a_plug_in_with_sliders_but_no_vocabulary_names_the_other_routes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rc, text = _run(["settings", str(_goldens.path("slider-midpoints-resave-logic")), "--channel", "Output 1-2",
-                             "--at", "5", "--set", "gain=1", "--out", tmp])
+            rc, text = _run(["settings", str(_goldens.path(ADAPTIVE)), "--channel", "Output 1-2",
+                             "--at", "3", "--set", "gain=1", "--out", tmp])
         self.assertEqual(rc, 1)
-        self.assertIn("slot 5: Limiter has no settings vocabulary; use add-plugin/replace-plugin --set or automation --set", text)
+        self.assertIn("slot 3: Adaptive Limiter has no settings vocabulary; use add-plugin/replace-plugin --set or "
+                      "automation --set", text)
 
     def test_the_listing_says_the_same(self):
+        rc, text = _run(["settings", str(_goldens.path(ADAPTIVE)), "--channel", "Output 1-2"])
+        self.assertEqual(rc, 0, text)
+        self.assertIn("slot  3  Adaptive Limiter: no settings vocabulary; use add-plugin/replace-plugin --set or "
+                      "automation --set", text)
+
+
+@_goldens.needs("slider-midpoints-resave-logic")
+class LimiterListingTest(unittest.TestCase):
+    def test_the_limiter_lists_its_four_settings(self):
         rc, text = _run(["settings", str(_goldens.path("slider-midpoints-resave-logic")), "--channel", "Output 1-2"])
         self.assertEqual(rc, 0, text)
-        self.assertIn("slot  5  Limiter: no settings vocabulary; use add-plugin/replace-plugin --set or automation --set", text)
+        self.assertIn("slot  5  Limiter (limiter): gain 0 dB, ceiling 0 dB, release 11 ms, lookahead 5 ms", text)
 
 
 if __name__ == "__main__":

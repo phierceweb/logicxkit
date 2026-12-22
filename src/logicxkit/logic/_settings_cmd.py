@@ -1,11 +1,14 @@
 """`logic settings` — every plug-in slot's settings in its family's vocabulary, read through the
 plug-in's map (`services/translate`): what a compressor's threshold, ratio, attack and release
-are whichever compressor it is; `--set` writes them into one slot, on a copy."""
+are whichever compressor it is; an iZotope plug-in no map covers, its modules under their own
+names; `--set` writes them into one slot, on a copy."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+from ..au._views import module_lines
+from ..au.services.izotope import chain, element, modules
 from ._args import JSON_HELP
 from ._edit import CommandError, edit_copy, first_project_data, owner_by_label
 from ._plugin_settings import repeated_name
@@ -13,6 +16,7 @@ from .services.mixer.plugin_params import load_tables
 from .services.mixer.plugins import slot_payloads
 from .services.arrange.project_copy import find_project
 from .services.translate.translate import VOCABULARY, _show, load_maps, map_for, maps_for, read_settings
+from .services.translate.translate_izotope import izotope_doc
 
 
 NO_VOCABULARY = "no settings vocabulary; use add-plugin/replace-plugin --set or automation --set"
@@ -39,6 +43,7 @@ def cmd_settings(args) -> int:
             if m is None:
                 entry["settings"] = None
                 entry["sliders_only"] = bool(mapped)
+                entry.update(_izotope(payload, set()))
             else:
                 s = read_settings(payload, m, tables)
                 entry.update({"family": m.family, "plugin": m.plugin, "settings": s.values, "silent": s.silent,
@@ -46,7 +51,12 @@ def cmd_settings(args) -> int:
                 if s.bands:
                     entry["bands"] = [b.label() for b in s.bands]
                     entry["master"] = s.master
+                    if s.mix is not None:
+                        entry["mix"] = s.mix
             report.append(entry)
+        if found and (rest := _izotope(payload, {mod for m in found for mod in m.raw.get("modules") or []})):
+            report.append({"channel": ref.channel, "slot": ref.key - base + 1, "key": ref.key, "name": ref.name,
+                           "side_chain": ref.side_chain, "settings": None, "others": True, **rest})
     if args.json:
         print(json.dumps(report, indent=1))
         return 0
@@ -55,8 +65,27 @@ def cmd_settings(args) -> int:
     return 0
 
 
+def _izotope(payload: bytes, covered: set[str]) -> dict:
+    """An iZotope slot's modules no map covers (``covered`` the elements its maps read); empty for
+    another maker's plug-in, or when its maps cover every module."""
+    try:
+        doc = izotope_doc(payload)
+    except ValueError as err:
+        return {"izotope_error": str(err)}
+    if doc is None:
+        return {}
+    rest = [m for m in modules(doc) if element(m["module"], doc) not in covered]
+    return {"izotope": {"chain": chain(doc), "modules": rest}} if rest else {}
+
+
 def _line(e: dict) -> str:
     head = f"  {e['channel']:16s} slot {e['slot']:2d}  {e['name']}"
+    what = "no map for its other modules" if e.get("others") else "no map for it"
+    if e.get("izotope"):
+        order = "in the plug-in's order" if e["izotope"]["chain"] is not None else "the state keeps no chain"
+        return "\n".join([f"{head}: {what}; its modules, {order}:", *module_lines(e["izotope"]["modules"], " " * 6)])
+    if e.get("izotope_error"):
+        return f"{head}: {what}; its iZotope state was not read: {e['izotope_error']}"
     if e["settings"] is None:
         return f"{head}: {NO_VOCABULARY if e.get('sliders_only') else 'no map for it'}"
     units = VOCABULARY.get(e["family"], {})                     # an EQ is bands only
@@ -64,6 +93,7 @@ def _line(e: dict) -> str:
     parts += [f"{k} silent" for k in e["silent"]] + list(e.get("notes") or [])
     if e.get("bands") is not None:
         master = f", master {e['master']:+.1f} dB" if e.get("master") is not None else ""
+        master += f", mix {_show(e['mix'], '%')}" if e.get("mix") is not None else ""
         return f"{head} ({e['family']}): " + "; ".join(e["bands"]) + master + ("; " + ", ".join(parts) if parts else "")
     return f"{head} ({e['family']}): " + ", ".join(parts) + (f"  side chain: {e['side_chain']}" if e["side_chain"] else "")
 

@@ -85,7 +85,8 @@ class ProC2DefaultsTest(unittest.TestCase):
         p = plan(s, next(x for x in maps if x.plugin == "Compressor"))
         self.assertEqual(p.values["Threshold"], -18.0)
         self.assertAlmostEqual(p.values["Ratio"], 3.9, places=4)             # the ratio knob has 3.9 and 4.1, no 4.0
-        self.assertIn("auto_gain on: no analogue in Compressor", "\n".join(p.notes))
+        self.assertIn("auto_gain on: Compressor's Auto Gain (Off, 0 dB, -12 dB) is not matched to Pro-C 2's; "
+                      "Compressor's own kept", p.notes)
 
 
 @_goldens.needs("translate-proq", "translate-proq-ours", "translate-proq-ours-resave-logic")

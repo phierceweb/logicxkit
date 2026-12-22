@@ -3,6 +3,40 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.21.0 — 2026-12-21
+
+### Added
+
+- `settings` lists an iZotope plug-in's modules that are on, in its own order, under the state's own names
+  (Nectar 4, Neutron 5 Transient Shaper, Ozone 11 and the rest), read from the project file; for Neutron 5, Nectar 4
+  and Ozone 11, the modules their maps do not read. A state that keeps no chain has every part that holds a setting listed, in the
+  state's order, meters and analysers included.
+- `au strip` reads an iZotope state from the file when the AU host does not (`--no-host`, the plug-in not
+  installed): its modules, and in `--json` its chain and every parameter.
+- A limiter family: `settings` reads TR5 Stealth Limiter's and Ozone 11's Maximizer's gain and ceiling and
+  Logic's Limiter's gain, ceiling, release and lookahead, `settings --set` sets the Limiter's, and
+  `replace-plugin --translate` and `tracking-chains` make the first two a Limiter.
+  TR5 Stealth Limiter and Ozone 11's Maximizer cross into Logic's Limiter as its Gain and Output Level, each
+  set to the nearest 0.1 dB within the Limiter's range; the Limiter keeps its own Release and Lookahead, and
+  every other Ozone 11 module that is on is named as not carried.
+- `au strip` reads TR5 Stealth Limiter's current snapshot from the file, ahead of the AU host.
+- Nectar 4 crosses into Logic's own Channel EQ and Compressor: `settings` reads its two EQs and its compressor.
+  A Nectar 4 EQ's mix under 100 % is reported when it crosses into a Channel EQ, its bands carried at full strength.
+- When `replace-plugin --translate` or `tracking-chains` makes Logic's own from a Neutron 5 or a Nectar 4 whose
+  state keeps a chain, its modules that are on and that none of those plug-ins carries are named as not carried.
+
+### Changed
+
+- `--translate` of a compressor with auto gain on into Logic's Compressor reports it against the Compressor's
+  own Auto Gain (Off, 0 dB, -12 dB) instead of as having no analogue; so does a dropped auto gain lane.
+- `tracking-chains` makes a Neutron 5's plug-ins in the order its own chain runs them.
+  A plug-in carrying several families becomes one of Logic's own per module that is on — not switched off,
+  and in the plug-in's chain when its state keeps one — made in the order its chain runs them, or eq, gate,
+  compressor, multiband when its state keeps no chain.
+- On a compressor's, gate's or limiter's line, `settings` prints a value that is zero but for a float's residue as 0.
+- A console traceback leaves out local variables; `LOG_TRACEBACK_LOCALS=1` shows them (pw-foundation 1.1).
+- Requires `pw-foundation~=1.1` and `groovebin~=0.14.0`.
+
 ## 0.20.0 — 2026-12-17
 
 ### Changed

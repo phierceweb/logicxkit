@@ -85,24 +85,34 @@ def gridded(payload: bytes, values: dict[str, str]) -> tuple[dict, list[str]]:
     return out, notes
 
 
-def translation(data, owner: int, at: int, donor):
-    """The old slot's settings carried into ``donor`` through the family vocabulary, with the
-    old slot's side chain riding along; refused when either plug-in has no map."""
+def translation(data, owner: int, at: int, donor, source=None):
+    """The old slot's settings carried into ``donor`` through the family vocabulary (through
+    ``source``, one of the old plug-in's maps, when given), with the old slot's side chain riding
+    along; refused when either plug-in has no map."""
     from .services.stream.stream import HEADER
     from .services.mixer.transplant import slot_at
     record = slot_at(data, owner, at)
     if record is None:
         raise ValueError(f"slot {at} holds no plug-in")
     try:
-        return translation_of(record.raw[HEADER:], donor)
+        return translation_of(record.raw[HEADER:], donor, source=source)
     except LookupError:
         raise ValueError(f"no translation map for the plug-in in slot {at}") from None
 
 
-def translation_of(old: bytes, donor, family: str | None = None):
-    """The plan carrying ``old``'s settings into ``donor`` — through the map of ``family`` when
-    the old plug-in has several — with its side chain; LookupError when the old plug-in has no
-    map, ValueError when the donor has none or the families differ."""
+def left_behind_note(old: bytes, source, read: set[str] | None = None) -> list[str]:
+    """The line naming an iZotope source's modules that are on and not carried — none of ``read``,
+    the elements the carry reads (``source``'s own modules when not given)."""
+    from .services.translate.translate_izotope import left_behind
+    rest = left_behind(old, set(source.raw.get("modules") or []) if read is None else read)
+    return [f"{source.plugin}'s {', '.join(rest)}: on, not carried"] if rest else []
+
+
+def translation_of(old: bytes, donor, family: str | None = None, source=None):
+    """The plan carrying ``old``'s settings into ``donor`` — through ``source``, one of the old
+    plug-in's maps, or the map of ``family`` when the old plug-in has several — with its side
+    chain; LookupError when the old plug-in has no map, ValueError when the donor has none or the
+    families differ."""
     from .services.stream.stream import HEADER
     from .services.mixer.plugin_params import load_tables
     from .services.mixer.sidechain import side_chain
@@ -115,7 +125,7 @@ def translation_of(old: bytes, donor, family: str | None = None):
     if dst_map is None or dst_map.family is None:
         raise ValueError(f"no translation map for {donor.label}")
     wanted = family or dst_map.family
-    src_map = next((m for m in src_maps if m.family == wanted), src_maps[0])   # a plug-in of several families
+    src_map = source or next((m for m in src_maps if m.family == wanted), src_maps[0])   # a plug-in of several families
     out = plan(read_settings(old, src_map, load_tables()), dst_map)
     out.side_chain = side_chain(old)
     return out
@@ -195,12 +205,15 @@ def width_note(*turned: int | None) -> str:
 def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict[str, str] | None = None,
                  translate: bool = False, keep_automation: bool = False, bypass: bool = False,
                  side_chain: str | None = None, force: bool = False,
-                 translate_hint: str = "--translate") -> tuple[bytes, list[str]]:
+                 translate_hint: str = "--translate", source=None,
+                 read: set[str] | None = None) -> tuple[bytes, list[str]]:
     """Mixer slot ``at`` of channel ``owner`` replaced by ``donor`` — the old slot's settings
     carried when ``translate`` (whole, where a successor map joins the two plug-ins; else through
-    the family vocabulary), its lanes carried after them (or kept as they were, or dropped
-    with a note naming ``translate_hint``, the calling command's way to translate), ``--set``
-    values dialled in — one gate. Returns the data and the report lines."""
+    the family vocabulary, by ``source`` when given), its lanes carried after them (or kept as
+    they were, or dropped with a note naming ``translate_hint``, the calling command's way to
+    translate), ``--set`` values dialled in — one gate; an iZotope source's modules that are on
+    and outside ``read`` (the carry's own when not given) named. Returns the data and the report
+    lines."""
     from .services.mixer.add_plugin import add_plugin
     from .services.stream.stream import HEADER
     from .services.mixer.insert_lanes import insert_lanes
@@ -213,7 +226,7 @@ def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict
     dropped = source_name(data, old_key) if old_key and not side_chain and not translate else None
     lanes = insert_lanes(data, owner, at)
     heir = succession_of(old.raw[HEADER:], donor) if translate and old is not None else None
-    carried = translation(data, owner, at, donor) if translate and heir is None else None
+    carried = translation(data, owner, at, donor, source) if translate and heir is None else None
     raw, kept = donor.raw, []
     if heir:
         raw = raw[:HEADER] + heir.write(raw[HEADER:])
@@ -254,6 +267,6 @@ def replace_slot(data, owner: int, at: int, donor, *, id_offsets, settings: dict
     if carried:
         lines += [f"    {name} = {value}" for name, value in carried.values.items()]
         lines += [f"    band {band.number}: {band.label()}" for band in carried.bands]
-        lines += [f"    {note}" for note in carried.notes]
+        lines += [f"    {note}" for note in carried.notes + left_behind_note(old.raw[HEADER:], carried.source, read)]
     lines += [f"    {note}" for note in notes]
     return data, lines

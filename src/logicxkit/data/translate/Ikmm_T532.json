@@ -1,0 +1,24 @@
+{
+ "family": "limiter",
+ "plugin": "TR5 Stealth Limiter",
+ "component": [
+  "aufx",
+  "T532",
+  "Ikmm"
+ ],
+ "decoder": "tr5",
+ "evidence": "IK Multimedia TR5 Stealth Limiter's jucePluginState: plain XML, a <Session> whose CurrentSnapshot names one of four <Slot> snapshots, each one <Module> whose attributes are the settings in dB (au/services/tr5); read from every instance in the owner's sessions, 2026-12-19. Its Controls view showed Input Gain 2.00 and Output Gain -0.30 on a snapshot holding 2 and -0.3 (translate-tr5-13-0-1-logic, Logic 13.0.1, 2026-12-21). The 28-byte data blob holds none of them.",
+ "items": {
+  "gain": {
+   "field": "InputGainL",
+   "param": "Input Gain"
+  },
+  "ceiling": {
+   "field": "OutputLevelL",
+   "param": "Output Level"
+  }
+ },
+ "not_carried": {
+  "mode, oversampling, infrasonic filter, dithering, unity gain monitor": "TR5's own"
+ }
+}

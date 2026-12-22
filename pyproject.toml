@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "logicxkit"
-version = "0.20.0"
+version = "0.21.0"
 description = "Logic Pro project and channel-strip tooling, and Audio Unit preset and state decoding"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -25,9 +25,9 @@ classifiers = [
 
 dependencies = [
     # Foundation tier + the pw_foundation.guards gate bin/run lint runs.
-    "pw-foundation~=1.0",
+    "pw-foundation~=1.1",
     # General MIDI: files, note maps, transforms and the pattern library.
-    "groovebin~=0.10.0",
+    "groovebin~=0.14.0",
 ]
 
 [project.urls]

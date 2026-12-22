@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
+
+from logicxkit.au.services.izotope import band_of
+
 
 def _fmt_value(row: dict) -> str:
     if row.get("display"):
@@ -26,6 +30,34 @@ def _header(out: dict) -> str:
     comp = plug.get("component") or f"{plug['manufacturer']}/{plug['subtype']}"
     name = f"  preset {out['preset_name']!r}" if out.get("preset_name") else ""
     return f"{comp} ({plug['manufacturer']}/{plug['subtype']}){name}  [{out['decode_path']}]"
+
+
+def _izotope_value(v) -> str:
+    if not isinstance(v, float):
+        return str(v)
+    text = f"{v:.4g}"
+    return format(Decimal(text), "f") if "e" in text else text
+
+
+def module_lines(modules: list[dict], indent: str = "  ") -> list[str]:
+    """An iZotope state's modules: a line for each one that is on, in the plug-in's order, under the
+    state's own names, a line beneath it for each band it keeps; then the ones that are off."""
+    lines = []
+    for m in modules:
+        if not m["on"]:
+            continue
+        own, bands = [], {}
+        for name, v in m["values"].items():
+            band = band_of(name)
+            if band is None:
+                own.append(f"{name} {_izotope_value(v)}")
+            else:
+                bands.setdefault(band, []).append(f"{name[len(band) + 1:]} {_izotope_value(v)}")
+        lines.append(f"{indent}{m['module']}: {', '.join(own) or 'no settings of its own'}")
+        lines += [f"{indent}  {band}: {', '.join(vals)}" for band, vals in bands.items()]
+    if off := [m["module"] for m in modules if not m["on"]]:
+        lines.append(f"{indent}off: {', '.join(off)}")
+    return lines
 
 
 def format_preset(out: dict, all_rows: bool) -> str:
@@ -55,8 +87,20 @@ def format_preset(out: dict, all_rows: bool) -> str:
             for s in active:
                 params = "  ".join(f"{k}={v}" for k, v in list(s["params"].items())[:8])
                 lines.append(f"      {s['slot']} [{(s.get('guid') or '?')[:8]}]  {params}")
+    if out.get("tr5_module"):
+        t = out["tr5_module"]
+        state = ", bypassed" if t["bypass"] else ""
+        lines.append(f"  TR5 module, snapshot {t['snapshot']} of {t['snapshots']}{state}")
+        lines.append("    " + "  ".join(f"{k}={v}" for k, v in t["params"].items()))
+    if out.get("izotope_error"):
+        lines.append(f"  ! iZotope state not read: {out['izotope_error']}")
+    if out.get("izotope"):
+        z = out["izotope"]
+        lines.append("  iZotope modules, in the plug-in's order" if z["chain"] is not None
+                     else "  iZotope modules (the state keeps no chain)")
+        lines += module_lines(z["modules"], "    ")
     lines.extend(_fmt_rows(out.get("params", []), all_rows))
-    if not out.get("params") and out.get("blobs"):
+    if not out.get("params") and out.get("blobs") and not out.get("izotope") and not out.get("tr5_module"):
         blobs = ", ".join(f"{k} ({v}B)" for k, v in out["blobs"].items())
         lines.append(f"  opaque state blobs: {blobs}")
     return "\n".join(lines)

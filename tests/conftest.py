@@ -3,6 +3,7 @@ disagrees with its source (`_bytecode`), refuse any read of Logic's live library
 and say at the end which goldens the run could and could not find (`_goldens`) and whether the
 swift toolchain was there for the tests that need it."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -33,5 +34,10 @@ def pytest_terminal_summary(terminalreporter):
     from logicxkit.utils.swiftrun import swift_available
     if not swift_available():
         terminalreporter.write_sep("-", "swift: absent; every test that runs a swift helper skipped")
+    if os.environ.get(_goldens.REQUIRE) == "public":
+        stats = terminalreporter.stats
+        skipped = _goldens.too_many_skipped(len(stats.get("passed", [])), len(stats.get("skipped", [])))
+        if skipped:
+            raise AssertionError(skipped)
     if _liveguard.violations:
         raise AssertionError("read Logic's live library: " + ", ".join(sorted(set(_liveguard.violations))))

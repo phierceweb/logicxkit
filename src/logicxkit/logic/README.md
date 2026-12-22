@@ -325,7 +325,7 @@ percentages against its learned profile, so only its attack, hold and release cr
 Gate, and the report says why the rest do not.
 
 iZotope's Neutron 5 keeps its state as a 16-byte header (magic `0x0080fb83`, a version, the
-packed and the plain length) over zlib-compressed JSON of typed values
+length of everything after the third word, and the plain length) over zlib-compressed JSON of typed values
 (`au/services/izotope`), every parameter in real units under
 `DSP State/Value/DSP Elements/Value/<Module>/Value/<Parameter>`. It carries three families, so
 it has three maps (`iZtp_ZNN5-compressor`, `-gate`, `-eq`) and `settings` prints a line per
@@ -343,6 +343,38 @@ Logic-confirmed 2026-09-23 (`neutron-*`): a fresh instance's Controls view diall
 rows are Dynamics 0, the G1 rows the Gate Expander, EQ Main B1-B3 the Dynamic EQ — read back
 as dialled through the three maps, and each family carried into a Compressor, a Noise Gate
 and a Channel EQ, Logic showing the plans.
+
+Nectar 4 keeps the same document. Its module chain is the element `Element Chain` (the names
+behind u32 lengths) and its switch is `<Module>/BYPASS`; a module is on when it is in the chain and
+not switched off — `Compressor 1` is switched on and in no chain (`translate-nectar-13-0-1-logic`). Three
+maps read it: `iZtp_NctZ-compressor` (`Compressor 0`: Threshold, Ratio, Attack, Release, Gain as
+make-up, `WET_MIX` as mix, `Auto Gain Compensation`), `iZtp_NctZ-eq-0` and `-eq-1` (`EQ 0`,
+`EQ 1`: 24 bands each, laid out as Neutron 5's Dynamic EQ, with the module's `WET_MIX`). The
+sixteen `Shape` indexes, as the AU host lists the plug-in's value strings, are Bell, Proportional
+Q, Vintage Bell, Band Shelf, Analog / Resonant / Vintage Low Shelf, Analog / Resonant / Vintage
+High Shelf, Flat / Resonant Lowpass, Flat / Resonant Highpass, Baxandall Bass, Baxandall Treble;
+the host's index matched the state's on the owner's sessions' instances it was asked
+for (2026-12-19). Nectar 4's Controls view lists the same sixteen in its Shape popup, in that order, and a
+band set there is saved as that index (`translate-nectar-13-0-1-logic`, Logic 13.0.1, 2026-12-21). Channel EQ has no mix, so an EQ
+mix under 100 % is reported and the bands go in at full strength. A plug-in carrying several
+families (Neutron 5, Nectar 4) becomes its natives in the order its chain runs them; a state with
+no chain (a fresh Neutron 5's `0xdb`) keeps eq, gate, compressor, multiband.
+
+A limiter's vocabulary is its gain, ceiling, release and lookahead. TR5 Stealth Limiter keeps
+nothing in its 28-byte `data`: its `jucePluginState` is plain XML, `<Session CurrentPreset
+CurrentSnapshot>` over four `<Slot Bypass Model SnapshotID>`, each one `<Module>` whose attributes
+are the settings (`InputGainL`/`R` and `OutputLevelL`/`R` in dB, `Mode`, `Oversampling` and the
+rest; `au/services/tr5.decode_tr5_module`). Its map reads the current snapshot's `InputGainL` as
+gain and `OutputLevelL` as ceiling, and reports a right that differs. Ozone 11's Maximizer is the
+iZotope module `Maximizer`: `Gain` and `Margin` in dB, the AU's own table naming them `MAX: Input
+Gain` (0..20) and `MAX: Output Level` (-20..0); `Margin` is the Output Level: the Controls view showed `MAX: Output
+Level` -0.30 on a `Margin` of -0.3 (`translate-ozone-13-0-1-logic`, Logic 13.0.1, 2026-12-21). Every instance in the
+owner's sessions reads that way (2026-12-19). Logic's Limiter (type 199) is its measured table:
+Gain -20..20 and Output Level -10..1 dB in 0.1 steps, Release from 2 ms, Lookahead 0..10 ms.
+Neither source has a release or a lookahead to give, so the Limiter keeps its own; Ozone 11's
+other modules that are on are named as not carried. Logic 13.0.1 re-saved a Limiter made this way from
+each, and one `settings --set` wrote, with every record as written but the Klopfgeist `+80` and the opened slot's `+150`, and the Controls view at the carried
+values (`translate-*-limiter-ours-resave-13-0-1-logic`, `translate-limiter-settings-ours-resave-13-0-1-logic`, 2026-12-21).
 
 An EQ crosses as bands. Pro-Q 4 keeps its state in `FabFilterPluginState`, the `.ffp` layout
 (`FFBS`, a version, 600 values by parameter id, then a trailer with the preset name): a band is
@@ -1692,6 +1724,7 @@ in its header, in every record class on hand and with or without a state behind 
 | `+132` | the maker, four letters stored reversed: `GAME` and `MELC` are Logic's own, else an Audio Unit's manufacturer |
 | `+136` | Logic's own: a variant word — 0, but 33 on Echo (type 147 beside Tape Delay), 366 on Sample Alchemy (type 313 beside Alchemy), 1 on the Test Oscillator loaded as an instrument, and on a Studio instrument which one it is. An Audio Unit: the component type reversed (`xfua`), `xara` on an ARA plug-in whose embedded preset says `aufx` |
 | `+140` | `GAME`: the type id, the word after `GAMETSPP`. `MELC`: a four-letter code reversed. An Audio Unit: the subtype reversed |
+| `+150` | 0xFF on a slot whose plug-in window was opened before the save, 0 on the slots of that save not opened (Logic 13.0.1: the three of fourteen opened, `translate-nectar-long-chains-ours-resave-13-0-1-logic`) |
 | `+151` | bit 0x08: the slot is the channel's instrument — set on every instrument and generator, Logic's or an Audio Unit's (`aumu`, `augn`), and clear on every effect, whatever its key. 0x02 on every MIDI effect. 0x10: the plug-in's window has been open |
 
 The header's type id is the `GAMETSPP` block's on every slot of Logic's own that has that block,

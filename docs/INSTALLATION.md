@@ -82,11 +82,13 @@ The variables fall into five groups:
   saved before Logic 11.2 prints.
 - **Test behaviour.** Most usefully `LOGICXKIT_REQUIRE_GOLDENS=1`, which turns a missing
   golden into a failure instead of a skip (`=public` fails only on keys the public corpus
-  should supply, which is what CI runs), and `LOGICXKIT_GOLDENS=owner`, which prefers the
-  owner's file where both corpora have a key.
+  should supply, which is what CI runs), `LOGICXKIT_GOLDENS=owner`, which prefers the
+  owner's file where both corpora have a key, and `LOGICXKIT_CLEAN_CLONE_SUBRUN=1`, which skips the
+  test that runs the suite again in a fresh clone (CI sets it: its job is that clone).
 - **Logging.** `LOG_FILE` names a JSON-lines file that records every run at debug; `LOG_LEVEL`
-  sets the console's level (INFO when unset). Both are pw-foundation's and read at the CLI
-  boundary only.
+  sets the console's level (INFO when unset); `LOG_TRACEBACK_LOCALS=1` shows each frame's local
+  variables in a console traceback, secrets included (left out when unset; the log file is
+  unchanged). All three are pw-foundation's and read at the CLI boundary only.
 
 ## The two roots that live outside the repo
 

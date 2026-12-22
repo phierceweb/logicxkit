@@ -1,0 +1,50 @@
+{
+ "family": "eq",
+ "plugin": "Nectar 4",
+ "component": [
+  "aumf",
+  "NctZ",
+  "iZtp"
+ ],
+ "decoder": "izotope",
+ "modules": [
+  "EQ 0"
+ ],
+ "evidence": "iZotope Nectar 4's EQ 0 element, 24 bands in real units (Hz, dB, Q) from its JSON state, laid out as Neutron 5's Dynamic EQ; a band's Enable is its existence. Shape indexes 0..15 as the AU host lists the plug-in's Shape values (kAudioUnitProperty_ParameterValueStrings on the host's EQ 1, the state's EQ 0, 2026-12-19; the host's index matched the state's on every instance it was asked for in the owner's sessions): Bell, Proportional Q, Vintage Bell, Band Shelf, Analog Low Shelf, Resonant Low Shelf, Vintage Low Shelf, Analog High Shelf, Resonant High Shelf, Vintage High Shelf, Flat Lowpass, Resonant Lowpass, Flat Highpass, Resonant Highpass, Baxandall Bass, Baxandall Treble; Nectar 4's Controls view lists them in that order in its Shape popup (translate-nectar-13-0-1-logic, Logic 13.0.1, 2026-12-21) \u2014 carried as the vocabulary shapes beside them, the bell-like ones and Band Shelf as bells, the shelf designs as one shelf.",
+ "bands": {
+  "module": "EQ 0",
+  "count": 24,
+  "mix": "WET_MIX",
+  "fields": {
+   "on": "Enable",
+   "frequency": "Frequency",
+   "gain": "Gain",
+   "q": "Q",
+   "shape": "Shape",
+   "static": "is static (dynamics off)"
+  }
+ },
+ "shapes": [
+  "bell",
+  "bell",
+  "bell",
+  "bell",
+  "low_shelf",
+  "low_shelf",
+  "low_shelf",
+  "high_shelf",
+  "high_shelf",
+  "high_shelf",
+  "high_cut",
+  "high_cut",
+  "low_cut",
+  "low_cut",
+  "low_shelf",
+  "high_shelf"
+ ],
+ "not_carried": {
+  "dynamic bands": "a band's threshold and dynamics mode have no analogue; its static curve crosses",
+  "shape designs": "Proportional Q, Vintage Bell and Band Shelf cross as bells, the analog, resonant, vintage and Baxandall shelves as shelves, resonant cuts as cuts",
+  "pitch tracking": "Nectar's own"
+ }
+}

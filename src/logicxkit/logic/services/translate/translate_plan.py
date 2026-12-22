@@ -8,7 +8,7 @@ import math
 from dataclasses import dataclass, field, fields
 
 from ..mixer.slider import slider_curve, snap
-from .translate import VOCABULARY, Map, Settings, _show, clamp
+from .translate import VOCABULARY, Map, Settings, _show, clamp, unmatched
 
 
 @dataclass
@@ -40,6 +40,10 @@ def plan(settings: Settings, target: Map) -> Plan:
             out.bands, out.notes, out.assignment = plan_bands_into(settings.bands, settings.master, settings.map, target)
         else:
             out.values, out.notes, out.assignment = plan_bands(settings.bands, settings.master, settings.map, target)
+        if settings.mix is not None and settings.mix < 100:
+            module = (settings.map.raw.get("modules") or ["its EQ"])[0]
+            out.notes.append(f"{settings.map.plugin}'s {module} mix {_show(settings.mix, '%')} has no analogue in "
+                             f"{target.plugin}: its bands are carried at full strength")
         out.notes.extend(_bypass_notes(out, settings, target))
         return out
     if target.family == "multiband":
@@ -51,7 +55,9 @@ def plan(settings: Settings, target: Map) -> Plan:
     for name, value in settings.values.items():
         item = target.items.get(name)
         if item is None:
-            out.notes.append(f"{name} {_show(value, units[name])}: no analogue in {target.plugin}")
+            why = unmatched(settings.map, target, name)
+            out.notes.append(f"{name} {_show(value, units[name])}: "
+                             + (f"{why}; {target.plugin}'s own kept" if why else f"no analogue in {target.plugin}"))
             continue
         carried, note = clamp(item, value)
         if note:
@@ -67,7 +73,7 @@ def plan(settings: Settings, target: Map) -> Plan:
             stored = round(math.floor(stored / item.step + 0.5 + 1e-9) * item.step, 6)
         if not item.switch:
             stored = snap(target, item.param, stored)                                  # a measured row: the slider's own unit
-        out.values[item.param] = "On" if item.switch and stored else "Off" if item.switch else round(stored, 4)
+        out.values[item.param] = "On" if item.switch and stored else "Off" if item.switch else round(stored, 4) + 0.0   # -0.0 shows as 0.0
         if item.approx:
             out.notes.append(f"{name} {_show(value, units[name])} -> {item.param} {out.values[item.param]}: approximate ({item.approx})")
     for name in settings.silent:

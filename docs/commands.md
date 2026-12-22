@@ -228,19 +228,25 @@ and Audition Side Chain switched on; with it off, Auto Gain under a stereo link 
 `tracking-chains PROJECT --out DIR` makes a project's chains low-latency and native on a copy,
 the way a tracking template wants them: every third-party slot with a translation map becomes
 Logic's own of the same family with its settings carried (Pro-C 2, Pro-C 3 or smart:comp 2 to a
-Compressor, Pro-Q 4 to a Channel EQ, smart:gate to a Noise Gate, Pro-MB to a Multipressor; a
-plug-in carrying several families, Neutron 5, becomes one native per live element, added after
-the first), a third-party without a native analogue is removed (`--keep-unmapped` leaves it),
+Compressor, Pro-Q 4 to a Channel EQ, smart:gate to a Noise Gate, Pro-MB to a Multipressor, TR5
+Stealth Limiter or Ozone 11 to a Limiter, Neutron 5 to up to a Channel EQ, a Compressor and a Noise
+Gate, Nectar 4 to up to a Channel EQ, a Compressor and a Channel EQ, the ones after the first added
+after it), a third-party without a native analogue is removed (`--keep-unmapped` leaves it),
 and natives that carry lookahead — Linear Phase EQ, Multipressor, Adaptive Limiter, Limiter,
 Enveloper — are bypassed, the ones it made from a third-party too (`--keep-lookahead` leaves
 them). `--plan` runs the same edit in memory and prints the lines the write would; `--channel`
 and `--stack` narrow it.
+A plug-in carrying several families becomes one of Logic's own per module that is on — not switched off,
+and in the plug-in's chain when its state keeps one — made in the order its chain runs them, or eq, gate,
+compressor, multiband when its state keeps no chain.
 
 `settings` reads every slot's settings in its family's vocabulary — a compressor's threshold,
 ratio, attack, release, knee, make-up, mix, auto release, input and output gain whichever
 compressor it is — through the plug-in's translation map (`data/translate/`: Pro-C 2 from its
 AU state's id/value pairs, Pro-C 3 from its binary state, sonible's smart:comp 2 and smart:gate from their protobuf state,
-Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ and Multipressor from their measured tables; a slot
+TR5 Stealth Limiter from its current snapshot, Ozone 11's Maximizer from its iZotope state,
+Nectar 4's two EQs and its compressor from its iZotope state,
+Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ, Multipressor and Limiter from their measured tables; a slot
 without a map says so, and one whose map holds a slider grid alone says it has no settings vocabulary and
 names `add-plugin`/`replace-plugin --set` and `automation --set`, `sliders_only` in the JSON), each slot by its
 mixer slot. An
@@ -258,7 +264,22 @@ leaves the maximum as it is.
 Pro-C 3 answers to its lookahead only up to that maximum, which is also its latency, so `settings` shows the
 lower of the two.
 sonible's protobuf is read, not written; so is iZotope's Neutron 5, which carries a
-compressor, a gate and an EQ at once and gets a `settings` line per family.
+compressor, a gate and an EQ at once and gets a `settings` line per family, and so are TR5 Stealth
+Limiter, Ozone 11 and Nectar 4 (two EQ lines and a compressor line). An iZotope module counts as on when
+it is not switched off and, where the plug-in's state keeps a chain, is in it.
+A Nectar 4 EQ's mix under 100 % is reported when it crosses into a Channel EQ, its bands carried at full strength.
+TR5 Stealth Limiter and Ozone 11's Maximizer cross into Logic's Limiter as its Gain and Output Level, each
+set to the nearest 0.1 dB within the Limiter's range; the Limiter keeps its own Release and Lookahead, and
+every other Ozone 11 module that is on is named as not carried.
+When `replace-plugin --translate` or `tracking-chains` makes Logic's own from a Neutron 5 or a Nectar 4 whose
+state keeps a chain, its modules that are on and that none of those plug-ins carries are named as not carried.
+A TR5 Stealth Limiter whose left and right differ is reported, and its left carried.
+An iZotope plug-in no map covers (Neutron 5 Transient Shaper and the rest) is
+read from the project file alone, no plug-in installed: `settings` lists each of its modules that
+is on, in the plug-in's own order, under the state's own names, an EQ's enabled bands beneath it,
+then the modules that are off on one line (`izotope` in the JSON). When its state keeps no chain, every part
+of it that holds a setting is listed, in the state's order, meters and analysers included. One whose maps
+cover some of its modules gets that listing for the rest, after its family lines.
 
 A multiband compressor's settings are its bands by frequency range, each a compressor or an
 expander (Pro-MB by its band layout, Multipressor by its table), beside the globals; across the
@@ -463,7 +484,12 @@ more. `au preset` does the same for a standalone preset file.
 Decoding runs a ladder per state: Neural DSP and JUCE decoders first, Waves through the static
 XPst table, and anything else through the headless AU host, which loads the real plugin and
 reads its parameters. `--no-host` forces the static tables instead. Without a `swift` toolchain
-the host is unavailable and the ladder falls back on its own.
+the host is unavailable and the ladder falls back on its own. An iZotope state the host does not
+read (`--no-host`, the plug-in not installed, the host failing) is read from the file instead
+(`[izotope]`): its modules as `settings` lists them, and in `--json` the
+chain and every parameter by `Module/Parameter`. TR5 Stealth Limiter's state is read with the JUCE
+decoders, ahead of the host (`[tr5-module]`): its current snapshot's settings, and whether that snapshot
+is bypassed.
 
 `au params` dumps a live parameter table from an installed plugin; `au tables` lists the tables
 already in the data root. `logic neural` decodes Neural DSP knob values specifically, from either a

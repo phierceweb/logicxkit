@@ -179,7 +179,7 @@ bin/run logic capabilities -v                            # what each writer is t
   plug-in editors change one slot without touching the rest of the chain: **`logic add-plugin`**,
   **`remove-plugin`** and **`replace-plugin`** insert, take out or swap a plug-in from the donor
   library, and `--side-chain` points a slot at a track, bus or aux by name. **`logic settings`**
-  reads a compressor's, gate's, EQ's or multiband's settings in one vocabulary whichever plug-in
+  reads a compressor's, gate's, EQ's, limiter's or multiband's settings in one vocabulary whichever plug-in
   holds them, so `replace-plugin --translate` can move a Pro-C 2's settings into Logic's Compressor,
   or a Channel EQ's bands into Pro-Q 4, along with the slot's automation lanes. **`logic
   swap-plugin`** makes that swap on every slot holding one plug-in across a project. **`logic
@@ -190,7 +190,7 @@ bin/run logic capabilities -v                            # what each writer is t
 - **`logicxkit.au`** — Audio Unit preset/state decoder: FabFilter `.ffp` +
   `.aupreset` parsing, Waves XPst, **TR5 chain XML** (module chain + per-module params from the
   ValueTree `Chain` prop), **sonible protobuf field walk** (values by field number), **iZotope
-  Neutron 5 state** (zlib JSON in real units), a writer that patches a FabFilter state in place
+  state** (zlib JSON in real units), a writer that patches a FabFilter state in place
   (Pro-C 2 and Pro-MB by parameter id, Pro-Q 4 by band), and a **headless
   AU host** (`src/logicxkit/native/auprobe.swift`) that loads any installed plugin's state and
   dumps every parameter with real names and UI-formatted values. `au strip` decodes the

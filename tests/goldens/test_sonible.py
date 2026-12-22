@@ -61,7 +61,8 @@ class SonibleTest(unittest.TestCase):
         self.assertEqual((p.values["Make Up"], p.values["Mix"], p.values["Input Gain"]), (2.5, 95.0, 2.5))
         self.assertEqual(p.values["Knee"], 0.0)                               # 0.3 dB / 72 on the 0.1 grid
         notes = "\n".join(p.notes)
-        self.assertIn("auto_gain on: no analogue in Compressor", notes)
+        self.assertIn("auto_gain on: Compressor's Auto Gain (Off, 0 dB, -12 dB) is not matched to smart:comp 2's; "
+                      "Compressor's own kept", notes)
         self.assertIn("smart:comp 2 stage 2:", notes)
 
     def test_smart_gate_into_the_noise_gate(self):

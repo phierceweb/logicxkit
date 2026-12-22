@@ -1,8 +1,10 @@
-"""IK T-RackS 5 Suite state — the module chain lives in a JUCE ValueTree
+"""IK T-RackS 5 state. The Suite keeps its module chain in a JUCE ValueTree
 ``Chain`` prop (binary var) holding a plain ``<Session>`` XML document:
 per-snapshot ``<Slot>`` groups whose ``<SlotN>`` children carry the module
 GUID, bypass flag, and every module parameter as named attributes. The AU
-itself exposes only 16 shallow params, so this is the real read path.
+itself exposes only 16 shallow params, so this is the real read path. A
+single-module plug-in (TR5 Stealth Limiter) keeps the ``<Session>`` itself as
+``jucePluginState`` (`decode_tr5_module`).
 """
 
 from __future__ import annotations
@@ -39,3 +41,29 @@ def decode_tr5(state: bytes) -> dict | None:
         snapshots.append({"snapshot": snap.get("SnapshotID"),
                           "preset": snap.get("PresetPath"), "slots": slots})
     return {"current_preset": root.get("CurrentPreset"), "snapshots": snapshots}
+
+
+def decode_tr5_module(state: bytes) -> dict | None:
+    """A single-module T-RackS plug-in's state (TR5 Stealth Limiter): ``jucePluginState`` is plain XML,
+    ``<Session CurrentPreset CurrentSnapshot>`` holding one ``<Slot Bypass Model SnapshotID>`` per
+    snapshot (four), each with one ``<Module>`` whose attributes are the settings (``InputGainL``,
+    ``InputGainR``, ``OutputLevelL``, ``OutputLevelR`` in dB, ``Mode``, ``Oversampling`` and the rest);
+    the plist's 28-byte ``data`` holds none of them (the owner's sessions).
+    The current snapshot's module, or None for any other state."""
+    text = state.rstrip(b"\x00").lstrip()
+    if not text.startswith((b"<?xml", b"<Session")):
+        return None
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    if root.tag != "Session":
+        return None
+    current = root.get("CurrentSnapshot")
+    slots = root.findall("Slot")
+    slot = next((s for s in slots if s.get("SnapshotID") == current), None)
+    module = slot.find("Module") if slot is not None else None
+    if module is None:
+        return None
+    return {"snapshot": current, "snapshots": len(slots), "bypass": slot.get("Bypass") == "1",
+            "model": slot.get("Model"), "params": dict(module.attrib)}

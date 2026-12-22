@@ -35,6 +35,8 @@ jobs:
       - name: Tests
         env:
           LOGICXKIT_REQUIRE_GOLDENS: public
+          # This job is the fresh clone tests/test_clean_clone.py would run the suite in again.
+          LOGICXKIT_CLEAN_CLONE_SUBRUN: "1"
         run: |
           set -o pipefail
           python -m pytest -q | tee pytest.out

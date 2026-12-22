@@ -1,0 +1,48 @@
+{
+ "family": "compressor",
+ "plugin": "Nectar 4",
+ "component": [
+  "aumf",
+  "NctZ",
+  "iZtp"
+ ],
+ "decoder": "izotope",
+ "modules": [
+  "Compressor 0"
+ ],
+ "evidence": "iZotope Nectar 4's state: zlib over typed JSON (au/services/izotope), its Compressor 0 element in real units (dB, a ratio, ms, %), the ranges its AU table gives (threshold -40..0, ratio 1..50, attack 0.1..300, release 1..1200, gain -30..30); read from every instance in the owner's sessions, 2026-12-19. On when not bypassed and, where the state keeps a chain, in it; Compressor 1 is in no chain.",
+ "items": {
+  "threshold": {
+   "field": "Threshold",
+   "param": "Threshold"
+  },
+  "ratio": {
+   "field": "Ratio",
+   "param": "Ratio"
+  },
+  "attack": {
+   "field": "Attack",
+   "param": "Attack"
+  },
+  "release": {
+   "field": "Release",
+   "param": "Release"
+  },
+  "make_up": {
+   "field": "Gain",
+   "param": "Gain"
+  },
+  "mix": {
+   "field": "WET_MIX",
+   "param": "Mix"
+  },
+  "auto_gain": {
+   "field": "Auto Gain Compensation",
+   "param": "Auto Gain Compensation",
+   "switch": true
+  }
+ },
+ "not_carried": {
+  "mode, RMS detection, amount": "Nectar's own"
+ }
+}

@@ -233,6 +233,13 @@ class CarryTest(unittest.TestCase):
         self.assertIsNone(carry_lane(Lane("insert 1 parameter 99", None, 99, (), False), PROC, COMP, None, COMP_TABLE, notes))
         self.assertIn("has no vocabulary item there", notes[0])
 
+    def test_an_auto_gain_lane_names_the_compressors_own_auto_gain(self):
+        lane = Lane("insert 1 parameter 14", None, 14, (Point(38400, 1.0),), False)   # Pro-C 2 auto gain
+        notes = []
+        self.assertIsNone(carry_lane(lane, PROC, COMP, None, COMP_TABLE, notes))
+        self.assertEqual(notes, ["lane insert 1 parameter 14 (auto_gain): Compressor's Auto Gain (Off, 0 dB, -12 dB) "
+                                 "is not matched to Pro-C 2's; dropped"])
+
     def test_a_native_target_without_a_measured_slider_drops_the_lane_with_the_reason(self):
         lane = Lane("insert 1 parameter 8", None, 8, (Point(38400, 0.5),), False)          # Pro-C 2 lookahead -> Noise Gate's
         raw = copy.deepcopy(next(m for m in MAPS if m.plugin == "Noise Gate").raw)

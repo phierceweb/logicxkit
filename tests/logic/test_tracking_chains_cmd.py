@@ -22,6 +22,7 @@ class TrackingNativesTest(unittest.TestCase):
         self.assertEqual(tracking_natives(eqs)["eq"], "Channel EQ")
         self.assertEqual(tracking_natives(list(reversed(eqs)))["eq"], "Channel EQ")
         self.assertEqual(tracking_natives(MAPS)["compressor"], "Compressor")
+        self.assertEqual(tracking_natives(MAPS)["limiter"], "Limiter")
         self.assertNotIn(None, tracking_natives(MAPS))
 
 

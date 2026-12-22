@@ -56,13 +56,15 @@ These only read. Point them at any project.
 - **What changed.** Compare two projects, or a project against your saved channel strips to find
   a channel that no longer matches the strip it names (`diff`).
 - **Plug-ins.** Every plug-in in the project — Logic's own instruments, MIDI effects and
-  Pedalboard's pedals by name too — and which third-party ones are not installed on this Mac (`plugins`). A compressor's, gate's, EQ's or multiband's settings in plain units —
-  threshold, ratio, EQ bands (`settings`) — for Logic's Compressor, Noise Gate, Channel EQ, Linear
-  Phase EQ and Multipressor, FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB, sonible smart:comp 2 and smart:gate, and
-  iZotope Neutron 5.
+  Pedalboard's pedals by name too — and which third-party ones are not installed on this Mac (`plugins`). A compressor's, gate's, EQ's, multiband's or limiter's settings in plain units —
+  threshold, ratio, EQ bands, a limiter's gain and ceiling (`settings`) — for Logic's Compressor, Noise Gate, Channel EQ, Linear
+  Phase EQ, Multipressor and Limiter, FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB, sonible smart:comp 2 and smart:gate,
+  iZotope Neutron 5 and Nectar 4, Ozone 11's Maximizer and IK Multimedia's TR5 Stealth Limiter.
 - **Inside third-party plug-ins.** The settings a third-party plug-in stores, which Logic shows
   only as a preset name (`logicxkit au strip` for a project or a `.cst`, `au preset` for a preset
-  file), and Neural DSP amp settings (`neural`).
+  file), and Neural DSP amp settings (`neural`). An iZotope plug-in's — Nectar 4, Neutron 5 and its
+  Transient Shaper, Ozone 11 — are read from the project alone, module by module in the plug-in's
+  own order, with the plug-in not installed (`settings`, `au strip`).
 - **The mixer and the timeline.** Fader, pan, mute and solo (`levels`); track stacks (`stacks`);
   regions (`regions`); markers (`markers`); arrangement sections (`arrangement`); tempo
   (`tempo`); time signature and key (`signature`); groups (`group`); automation (`automation`);
@@ -117,15 +119,16 @@ routed into the other, is still written, with a warning that names the loop.
   instrument is. Its Smart Controls are not set up for most of them the way Logic sets them up
   when you load the instrument yourself. MIDI effects are listed but not added.
 - Change the settings of a plug-in already on a channel by name — threshold, ratio, an EQ band
-  (`settings --set`) — on Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ and Multipressor
-  and on FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB.
+  (`settings --set`) — on Logic's Compressor, Noise Gate, Channel EQ, Linear Phase EQ, Multipressor
+  and Limiter and on FabFilter Pro-C 2, Pro-C 3, Pro-Q 4 and Pro-MB.
 - Swap one plug-in for another everywhere in a project, carrying the settings across when both
   do the same job, such as a FabFilter Pro-C 2 into Logic's Compressor (`swap-plugin`). A setting
   with no equivalent is named in the report. A Pro-C 2 becomes a Pro-C 3 with its
   whole state carried across.
 - Make a low-latency copy for recording: third-party plug-ins become Logic's own with their
   settings carried, the ones with no Logic equivalent come out, and plug-ins with lookahead are
-  bypassed (`tracking-chains`).
+  bypassed (`tracking-chains`). A TR5 Stealth Limiter or an Ozone 11 becomes Logic's Limiter with
+  its gain and ceiling, and a Nectar 4 up to a Channel EQ, a Compressor and a Channel EQ in its own order.
 - Bypass every plug-in on a channel (`bypass`), or empty its inserts (`clear-slots`).
 - Copy channels' plug-ins from another project, onto one channel or onto every track in a stack
   (`transplant`), or put whole chains on channels from a list you write (`chains`, whose

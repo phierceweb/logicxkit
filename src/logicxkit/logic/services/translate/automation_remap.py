@@ -14,7 +14,7 @@ from ..regions.automation_write import set_param_lane
 from ..mixer.plugin_params import Table
 from ..mixer.slider import SWITCH_PER, interp, point_at, slider_by_name, units_at
 from .automation_remap_bands import BAND_FIELDS, carry_band_lane
-from .translate import Item, Map
+from .translate import Item, Map, unmatched
 
 
 @dataclass(frozen=True)
@@ -102,7 +102,7 @@ def carry_lane(lane: Lane, src: Map, dst: Map, src_table: Table | None, dst_tabl
     name, item = found
     index = index_of(dst, name, dst_table)
     if index is None:
-        notes.append(f"lane {lane.parameter} ({name}): no analogue in {dst.plugin}; dropped")
+        notes.append(f"lane {lane.parameter} ({name}): {unmatched(src, dst, name) or f'no analogue in {dst.plugin}'}; dropped")
         return None
     target = dst.items[name]
     try:

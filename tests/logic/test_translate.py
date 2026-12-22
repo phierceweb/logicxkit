@@ -142,7 +142,15 @@ class PlanTest(unittest.TestCase):
         self.assertIn("mix 150%: Compressor's Mix stops at 100%", notes)
         self.assertIn("knee 18 dB -> Knee 0.3: approximate", notes)
         self.assertIn("lookahead 5 ms: no analogue in Compressor", notes)
-        self.assertIn("auto_gain on: no analogue in Compressor", notes)
+        self.assertIn("auto_gain on: Compressor's Auto Gain (Off, 0 dB, -12 dB) is not matched to Pro-C 2's; "
+                      "Compressor's own kept", notes)
+
+    def test_auto_gain_is_reported_against_the_compressors_own_auto_gain(self):
+        p = plan(read_settings(au_payload({1: -18.0, 2: 0.6, 14: 1.0}), PROC), COMP)
+        self.assertNotIn("Auto Gain", p.values)
+        said = [n for n in p.notes if n.startswith("auto_gain")]
+        self.assertEqual(said, ["auto_gain on: Compressor's Auto Gain (Off, 0 dB, -12 dB) is not matched to Pro-C 2's; "
+                                "Compressor's own kept"])
 
     def test_a_target_step_rounds_the_value(self):
         payload = au_payload({1: -18.0, 2: 0.525, 5: 0.35, 6: 0.3, 10: 0.0833, 34: 0.8})

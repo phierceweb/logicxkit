@@ -61,5 +61,17 @@ class ReportTest(unittest.TestCase):
                 self.assertRegex(_goldens.report(), r"goldens: \d+ of \d+ keys found")
 
 
+class TooManySkippedTest(unittest.TestCase):
+    def test_a_run_that_skipped_more_than_its_share_says_both_numbers(self):
+        line = _goldens.too_many_skipped(752, 153)
+        self.assertIsNotNone(line)
+        self.assertIn("153", line)
+        self.assertIn("905", line)
+
+    def test_a_run_within_its_share_or_empty_says_nothing(self):
+        self.assertIsNone(_goldens.too_many_skipped(3085, 195))
+        self.assertIsNone(_goldens.too_many_skipped(0, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

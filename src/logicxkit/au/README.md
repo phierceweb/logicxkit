@@ -27,7 +27,8 @@ need neither.
    Used when the host is unavailable (`--no-host`) or the AU is denylisted.
 
 Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
-**Waves** → static XPst · everything else → AU host, falling back to tables.
+**Waves** → static XPst · **sonible**, **TR5** → their own states · everything else → AU host,
+falling back to an iZotope state read from the file, then to tables.
 
 ## Format intelligence (verified against real files)
 
@@ -52,11 +53,26 @@ Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
   (`proc3-other-track-ours-resave-13-0-logic`). Pro-Q 4's trailer names its
   track in the same place. A fresh Pro-C 3's 100 values in Logic are its
   parameter table's defaults.
-- **iZotope Neutron 5** — its `data` blob is not pairs: a 16-byte header
-  (magic `0x0080fb83`, a version, the packed and the plain length) over
-  zlib-compressed JSON of typed values in real units, under
+- **iZotope** (Neutron 5 and its Transient Shaper, Nectar 4, Ozone 11 and its
+  Imager, and their siblings) — the `data` blob is not pairs: a 16-byte header
+  of four u32 LE words — the product's own word (Neutron 5 and its Transient
+  Shaper `0x0080fb83`, Nectar 4 `0x006884fc`, Ozone 11 and its Imager
+  `0x00688ade`), a version, the length of everything after the third word
+  (the stream plus 4), the inflated length — over zlib-compressed JSON of
+  typed values in real units, under
   `DSP State/Value/DSP Elements/Value/<Module>/Value/<Parameter>`
-  (`services/izotope.py`). Read, not written.
+  (`services/izotope.py`). The module chain is `Element Chain` (Neutron,
+  Nectar) or `ElementChain` (Ozone): `Extra Bytes` is base64 of the names in
+  order, each behind a u32 LE length, on `ElementChain` behind one byte more
+  (0 on every one seen); a fresh Neutron 5's is the one byte `0xdb`
+  (`neutron-base`). A module is on when its switch, `<Module>/Bypass`
+  (Neutron, Ozone) or `<Module>/BYPASS` (Nectar), is false and, where the state
+  keeps a chain, it is in the chain; Nectar 4's `Compressor 1` reads not
+  bypassed and is in no chain. A state that keeps no chain is read as every
+  element that holds a setting, in the document's order, meters included. Neutron 5's
+  chain calls its EQ `Hybrid Dynamic EQ`, the element `Dynamic EQ`. Every
+  iZotope state in the owner's sessions shows these. Read, not
+  written.
 - **Writing a FabFilter state in place** (`services/austate_write.py`) — the
   record's XML plist holds the state as base64 `<data>`, wrapped at 68
   characters with a tab per line. A value is patched into the decoded blob (a
@@ -95,6 +111,10 @@ Per-state ladder in `au strip`: **NDSP** → the `juce` JUCE decoders ·
   JUCE ValueTree whose binary `Chain` prop holds a plain `<Session>` XML:
   A/B/C/D snapshots, module GUIDs + bypass, and every module parameter as
   named attributes (`services/tr5.py` decodes it, incl. the source preset path).
+  TR5 Stealth Limiter, a single-module component (`Ikmm/T532`), keeps the same
+  `<Session>` as plain XML in `jucePluginState` itself, one `<Module>` per
+  snapshot, its 28-byte `data` holding none of it (`decode_tr5_module`, the
+  owner's sessions); `au strip` prints the current snapshot.
 - **Kemper `.rigpack` / `.presetpack`** — bare SQLite, but only store-catalog
   stubs (descriptions/branding), no rig payloads; rigs land in the normal
   library DBs on import. Not worth tooling.

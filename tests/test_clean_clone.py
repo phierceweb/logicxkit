@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from _goldens import SKIP_SHARE
 from _paths import REPO
 
 SUBRUN = "LOGICXKIT_CLEAN_CLONE_SUBRUN"
@@ -23,7 +24,6 @@ def _env(resources: str, data: str) -> dict:
     return env
 
 
-SKIP_SHARE = 0.15                 # the owner-only tests, as a share of the run; today under a tenth
 
 
 def _passed(stdout: str) -> int:
