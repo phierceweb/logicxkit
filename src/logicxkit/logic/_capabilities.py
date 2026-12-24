@@ -45,10 +45,10 @@ def notice(cmd: str, args=None) -> str | None:
 
 
 def emit_notice(args) -> None:
-    """Every project-mutating command takes ``--out``, so that flag is the write signal."""
+    """Every project-mutating command takes ``--out``, so that flag without ``--plan`` is the write signal."""
     if env_str(NOTICE_ENV):
         return
-    writing = bool(getattr(args, "out", None)) or args.cmd in LIBRARY_WRITERS
+    writing = bool(getattr(args, "out", None)) and not getattr(args, "plan", False) or args.cmd in LIBRARY_WRITERS
     line = notice(args.cmd, args) if writing else None
     if line:
         print(line, file=sys.stderr)

@@ -4,6 +4,7 @@ channel share the name — the mixer label in parentheses picks the row."""
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Iterable
 
 
 def _same(have: str | None, want: str) -> bool:
@@ -55,3 +56,19 @@ def one_object(rows: list[dict], name: str) -> int:
         raise ValueError(f"no track named {name!r}")
     choices = ", ".join(f"{r['name']} ({r['label']})" for r in hits)
     raise ValueError(f"{len(ids)} tracks named {name!r}; say which: {choices}")
+
+
+def objects_named(rows: list[dict], name: str) -> set[int]:
+    """Every track object ``name`` means: both of two tracks that share it, none for an unknown one."""
+    return {r["object_id"] for r in rows_named(rows, name)}
+
+
+def named_objects(rows: list[dict], names: Iterable[str]) -> dict[int, str]:
+    """The one track object each of ``names`` means (`one_object`), with the name as given, in order;
+    one track by two spellings is a ValueError."""
+    out: dict[int, str] = {}
+    for name in names:
+        first = out.setdefault(one_object(rows, name), name)
+        if first != name:
+            raise ValueError(f"{first!r} and {name!r} are one track; name it once")
+    return out

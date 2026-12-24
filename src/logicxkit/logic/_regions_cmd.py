@@ -23,8 +23,11 @@ from .services.regions.region_locate import listed, located, renumbered, samples
 from .services.regions.region_params_write import set_colour, set_crossfade, set_params
 from .services.arrange.project_copy import find_project
 from .services.song.signature import meter
+from .services.regions.take_folders import read_take_folders, require_no_take_folder
 from .services.arrange.stacks import read_tracks
+from .services.arrange.trackname import objects_named, one_object
 from ._regions_args import _fade, _index, _int, _number, _split, _switch
+from ._takes_cmd import folder_json, summary
 
 PARAMS = {"gain": ("gain", "N=DB"), "delay": ("delay", "N=TICKS"), "transpose": ("transpose", "N=SEMITONES"),
           "fine-tune": ("fine_tune", "N=CENTS")}
@@ -90,9 +93,11 @@ def _edits(args, data, count, tempo: _Tempo, idents: dict) -> bytes:
         n = renumbered(data, idents[(flag, spec)], count)
         if flag == "move":
             _n, bar = _split(spec, flag, "N=BAR")
+            require_no_take_folder(data, located(data, n, count).region.object_id, count)
             data = move_region(data, n, m.tick(_number(bar, "bar")), count)
         elif flag == "to-track":
             _n, track = _split(spec, flag, "N=TRACK")
+            require_no_take_folder(data, one_object(read_tracks(data, count), track), count)
             data = move_to_track(data, n, track, count)
         elif flag == "trim":
             _n, rest = _split(spec, flag, "N=BAR:BARS (either may be empty)")
@@ -167,6 +172,7 @@ def _write(args, project: Path) -> int:
             wav = Path(parts[2]).expanduser()
             if not wav.is_file():
                 raise CommandError(f"no such file: {wav}")
+            require_no_take_folder(data, one_object(read_tracks(data, count), parts[0]), count)
             data, r = add_audio_region(data, track=parts[0], start=meter(data).tick(_number(parts[1], "bar")), wav=wav,
                                        media_folder=bundle / "Media" / "Audio Files", rate=rate, track_count=count)
             print(f"  {r['track']:16s} {r['file']} at bar {parts[1]}: {r['frames']} frames as region {r['name']!r}")
@@ -188,8 +194,11 @@ def _listing(project: Path, args) -> int:
     count = project_metadata(project).get("tracks")
     regions = listed(data, count)
     files = read_audio_files(data)
+    folders, m, tracks = read_take_folders(data, count), meter(data), read_tracks(data, count)
     if args.track:
-        regions = [r for r in regions if r.region.track == args.track]
+        named = objects_named(tracks, args.track)
+        regions = [r for r in regions if r.region.object_id in named]
+        folders = [f for f in folders if f.object_id in named]
     if args.json:
         midi = [{"number": r.number, "track": r.midi.track, "row": r.midi.row, "name": r.midi.name, "start": r.midi.start,
                  "loop": r.midi.loop, "muted": r.midi.muted, "events": len(r.midi.events), "played": len(r.midi.played),
@@ -199,15 +208,24 @@ def _listing(project: Path, args) -> int:
                   "muted": r.audio.muted, "fade": vars(r.audio.fade), "params": vars(r.audio.params), "colour": r.audio.colour,
                   "file": vars(r.audio.file) if r.audio.file else None}
                  for r in regions if r.audio]
-        print(json.dumps({"midi": midi, "audio": audio, "files": [vars(f) for f in files]}, indent=1))
+        print(json.dumps({"midi": midi, "audio": audio, "files": [vars(f) for f in files],
+                          "take_folders": [folder_json(f, m) for f in folders]}, indent=1))
         return 0
     n_midi, n_audio = sum(1 for r in regions if r.midi), sum(1 for r in regions if r.audio)
-    track_colours = {t["name"]: t["colour"] for t in read_tracks(data, count)}
-    print(f"{project.name}: {n_midi} MIDI region(s), {n_audio} audio region(s), {len(files)} audio file(s)")
+    track_colours = {t["object_id"]: t["colour"] for t in tracks}
+    print(f"{project.name}: {n_midi} MIDI region(s), {n_audio} audio region(s), {len(files)} audio file(s)"
+          + (f", {len(folders)} take folder(s)" if folders else ""))
+
+    def show_folders(before: tuple[int, int] | None = None) -> None:
+        while folders and (before is None or (folders[0].row, folders[0].start) <= before):
+            f = folders.pop(0)
+            print(f"      {f.track or '-':16s} {f.name!r:22s} bar {m.bar(f.start):6.2f}  take folder, {summary(f)} (logic takes lists them)")
+
     for loc in regions:
         r = loc.region
+        show_folders((r.row, r.start))
         marks = ("  (loop)" if r.loop else "") + ("  (muted)" if r.muted else "")
-        colour = f"  colour {r.colour}" if r.colour != track_colours.get(r.track) else ""
+        colour = f"  colour {r.colour}" if r.colour != track_colours.get(r.object_id) else ""
         if loc.midi:
             print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {r.start_bar:6.2f}  MIDI   {events_count(r)}{marks}{colour}")
         else:
@@ -217,6 +235,7 @@ def _listing(project: Path, args) -> int:
             params = f"  {r.params}" if str(r.params) else ""
             offset = f" from {r.offset}" if r.offset else ""
             print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {r.start_bar:6.2f}  audio  {r.frames} frames{offset}  {src}{marks}{fade}{params}{colour}")
+    show_folders()
     return 0
 
 

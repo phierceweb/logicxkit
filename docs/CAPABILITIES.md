@@ -32,7 +32,7 @@ that changes something writes a changed copy into the folder you name with `--ou
 you started from is never touched. Open the copy in Logic to use it.
 
 - **A Mac.** It runs on macOS only.
-- **A project saved by Logic 12.3.1, 12.4 or 13.0, to change it.** A project an older Logic saved is
+- **A project saved by Logic 12.3.1, 12.4, 13.0 or 13.0.1, to change it.** A project an older Logic saved is
   refused with the reason: open it in the current Logic, save it, and run the command again. Reading
   works on older projects too.
 - **The command line.** Every change is a command, such as
@@ -66,10 +66,14 @@ These only read. Point them at any project.
   Transient Shaper, Ozone 11 — are read from the project alone, module by module in the plug-in's
   own order, with the plug-in not installed (`settings`, `au strip`).
 - **The mixer and the timeline.** Fader, pan, mute and solo (`levels`); track stacks (`stacks`);
-  regions (`regions`); markers (`markers`); arrangement sections (`arrangement`); tempo
+  regions (`regions`); take folders, the takes in each and the one that plays, down to the pieces of
+  a comp (`takes`); markers (`markers`); arrangement sections (`arrangement`); tempo
   (`tempo`); time signature and key (`signature`); groups (`group`); automation (`automation`);
   MIDI notes, those of Logic 13's Drummer regions included (`midi`); Session Player settings
   (`sessionplayer`).
+- **The audio on disk.** Which recordings the song plays and on which tracks, which are only kept in a
+  take folder or on a hidden track alternative, which nothing plays, and which are missing, with their
+  sizes (`files`).
 - **The screenshot Logic saves in every project.** Save it as a picture (`image`), or read the
   text in it (`ocr`).
 - **Channel strip files and patches.** The EQ and compressor settings in a `.cst` (`decode`); a
@@ -83,6 +87,8 @@ Many of these make changes when given an option that asks for one. Those are bel
 ## Tracks and track stacks
 
 - Add audio and software instrument tracks, mono or stereo, with their input set (`add-track`).
+- Duplicate a track with its plug-ins, sends and levels, inside its stack and group
+  (`add-track --duplicate`).
 - Rename tracks (`rename`), color them (`colour`), hide and show them (`hide`), and move them up
   or down the track list (`reorder`).
 - Make a channel mono or stereo (`width`).
@@ -91,7 +97,8 @@ Many of these make changes when given an option that asks for one. Those are bel
 - Move tracks and stacks into and out of stacks, flatten a stack, and convert a folder stack to a
   summing stack as Logic's Track menu does (`stacks`).
 
-Logic nests stacks two deep, and logicxkit refuses a third level as Logic does.
+Logic nests stacks two deep, and logicxkit refuses a third level as Logic does. Where two tracks share
+a name, add the channel in parentheses to say which one, as in `Guitar (Audio 5)`.
 
 ## Routing and the mixer
 
@@ -142,7 +149,8 @@ order, input and output, mono or stereo, plug-ins, sends, fader and pan, groups,
 strip it names. It also copies the track header settings, the control bar, the transport modes
 and the metronome settings. The song keeps its own tempo, time signature and key, and tracks the
 template does not have are left as they are. `migrate` does the same in one step per song and
-writes a renamed copy.
+writes a renamed copy. Either can be kept to tracks or stacks you name, leaving the rest of the song
+as it is.
 
 Songs started from the template match up track by track on their own. A song that was not needs
 a list saying which of its tracks is which template track: `--propose-map` drafts one for you to
@@ -159,7 +167,13 @@ Smaller pieces copy from one project to another on their own:
 
 - **Audio and MIDI regions.** Import a WAV; move, trim, split, loop, mute and rename regions, and
   move a region onto another track; set fades and crossfades; set the region inspector's gain,
-  delay, transpose, fine tune and reverse; color a region (`regions`).
+  delay, transpose, fine tune and reverse; color a region (`regions`). No region is imported or
+  moved onto a track that holds a take folder, nor moved along it: flatten the folder
+  first. The commands below that work on audio refuse a track where a take folder is all there is.
+- **Take folders.** Flatten a take or a comp into ordinary regions on its track, as Logic's Flatten
+  does, so the commands that work on audio can use it (`takes --flatten`).
+- **Leftover audio.** Copy a song without the recordings nothing uses, as Logic's Clean Up leaves the
+  open one (`files --clean`).
 - **Markers and sections.** Add, rename, move and delete markers (`markers`) and arrangement
   sections (`arrangement`).
 - **Tempo and signature.** Set the tempo, and add tempo changes and ramps (`tempo`); set the time
@@ -215,7 +229,9 @@ Smaller pieces copy from one project to another on their own:
 - After renaming files in your channel strip library, point a project's channels at the new names
   (`retrack`). Only the name a channel points at changes; its plug-ins stay as they are.
 
-None of these write into Logic's own library folders unless you add `--install`.
+None of these write into Logic's own library folders unless you add `--install`. A strip saved from a
+project and a patch built from it show up in the channel strip's Setting menu in Logic once they are in
+the library.
 
 ## What it does not do
 
@@ -240,15 +256,38 @@ what date, and where it stops; `logicxkit logic capabilities` prints the same li
 
 Opened in Logic but not yet listened to: drum parts converted between note layouts (`midi
 --remap`), a region transposed with `regions --transpose`, and the patterns `beats` writes.
-`migrate --verify` has not yet been run against Logic. Logic saved a live set's copies from
-`strip-silence` and `split-sections` (with its `regions --to-track` moves), and the region entries
-are as written; some region records carry words Logic rewrites that are not yet read. `songs
---breaks` writes sections that touch, and Logic saved a set's copy with them as written;
-`arrangement --fill` writes them the same way, but a filled copy has not been re-saved yet. A
-split written by `regions --split` on a project whose registry holds no split run, or numbering a
-piece past 255, reads back as planned but has not been re-saved by Logic either; so does a split
-or trim of a region carrying flex anchors, which re-anchors each piece by the identity map the
-owner's drum regions carry.
+`migrate --verify` has been run twice with Logic 13.0.1, once with Logic already open and once with it closed and
+its audio interface not connected: Logic's save of a song moved onto a mix template held the tracks, plug-ins,
+sends, regions and audio files of the written copy (2026-12-23). A copy `migrate` or `apply-template`
+kept to named tracks, or took a channel strip's name off, has not been opened in Logic. Logic saved a
+live set's copies from `strip-silence` and `split-sections` (with its `regions --to-track` moves),
+and the region entries are as written; some region records carry words Logic rewrites that are not
+yet read. What `takes` lists has not been compared with the menu Logic shows on a take folder. A copy `takes
+--flatten` wrote matches Logic's own Flatten of the same project, one `add-track --duplicate` wrote
+matches Logic's own New Track With Duplicate Settings, and one `files --clean` wrote matches Logic's own
+Clean Up. Logic 13.0.1 opened a copy each of the three wrote, of a small test project and of a song, with
+no alert, and saved it with the same regions and audio files (2026-12-23, each opened once). In the
+test project's copy with doubles Logic gave five rows of its mixer's own list new internal ids, none of them a double's,
+which it does not do after it duplicates a track itself; the tracks, stacks, groups, plug-ins and sends were
+as written.
+`songs --breaks` writes sections that touch, and Logic saved a set's copy with them as
+written; `arrangement --fill` writes them the same way, but a filled copy has not been re-saved
+yet. A split written by `regions --split` on a project whose registry holds no split run, or
+numbering a piece past 255, reads back as planned but has not been re-saved by Logic either; so
+does a split or trim of a region carrying flex anchors, which re-anchors each piece by the
+identity map the owner's drum regions carry.
+
+Logic 13.0.1 loaded a channel strip `strip-save` made from a Logic 13 project, and the patch `patch
+--build` made from that strip, from its library with every plug-in in place (2026-12-23). The plug-ins were at their
+default settings, so that does not show a setting you dialled in arriving.
+
+The settings `project` reads from Logic's own plug-ins were measured on projects saved by Logic 12.3.1
+and 12.4. Logic 13 has saved the effects' projects again and they read through the same tables; Logic
+13.0.1's own Controls view showed the values read for Pedalboard, Pitch Correction, ChromaVerb, the Tuner
+and Multipressor (2026-12-23; the Pedalboard and the Tuner at their defaults). Remix FX's settings and Beat Breaker's
+Repeat 3 read wrong once they are moved off their defaults. Logic's instruments, MIDI effects and
+stompboxes have not been saved again by Logic 13, and `prefs` was measured in Logic 12.3.1 and has not
+been checked in a later Logic.
 
 ## Adding a new command
 

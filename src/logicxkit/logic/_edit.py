@@ -63,14 +63,15 @@ def _discard(copied: dict) -> None:
 
 
 def edit_copy(project: Path, out: Path, step: Step, moved: Moved | None = None, reads: Iterable[Path] = (),
-              failed: Callable[[], bool] = lambda: False) -> Path | None:
+              failed: Callable[[], bool] = lambda: False, finish: Callable[[dict], None] = lambda copied: None) -> Path | None:
     """Copy ``project`` into ``out`` and run ``step(data, track_count, data_file)`` over every
     ProjectData in the copy. Each result is held against its input before it is written and read
     back after; any failure discards the whole copy. ``moved(data, track_count, data_file)`` names
     the region keys the step moves or removes on purpose in that alternative
     (`integrity_regions.region_keys`). ``reads``: the other projects ``step`` takes from. ``failed``,
     asked at the end: whether the run exits 1; if ``step`` changed nothing either, an earlier folder stays and
-    the result is None."""
+    the result is None. ``finish(copied)`` runs once every alternative is written, for what else of the copy
+    changes (`copy_project`'s answer names it); if it raises, the copy is discarded too."""
     with copying(project, out, reads) as copied:
         dest, left, changed = copied["dest"], copied["left"], False
         print(f"into : {dest}\n")
@@ -96,6 +97,7 @@ def edit_copy(project: Path, out: Path, step: Step, moved: Moved | None = None, 
             changed = changed or after != before
             for loop in new_loops(before, after):
                 print(f"  {data_file.parent.name}: warning: this leaves a routing loop: {' -> '.join(loop)}")
+        finish(copied)
         copied["unchanged"] = not changed and failed()
     return copied["dest"]
 
@@ -136,7 +138,7 @@ def plan_alternatives(bundle: Path) -> list[Path]:
     return written_alternatives(bundle)
 
 
-def plan_step(project: Path, step: Step) -> None:
+def plan_step(project: Path, step: Step, moved: Moved | None = None) -> None:
     """`edit_copy` with nothing copied or written: ``step`` over every alternative a write would
     edit, each with the input's own flaws tolerated and the same gate after. A track count the
     step moves (`bump_track_count`) is worked out for the gate and not stored."""
@@ -152,7 +154,8 @@ def plan_step(project: Path, step: Step) -> None:
         finally:
             _planned_tracks = None
         try:
-            require_no_regression(before, after, track_counts=(count, now))
+            require_no_regression(before, after, removed=moved(before, count, data_file) if moved else (),
+                                  track_counts=(count, now))
         except ValueError as e:
             raise CommandError(f"{data_file.parent.name}: {e}") from None
         for loop in new_loops(before, after):
@@ -179,16 +182,16 @@ def out_or_plan(parser, out_help: str = "output directory (a copy)") -> None:
                         help="run the same edit in memory and print the lines the write would; writes nothing")
 
 
-def run_step(args, step: Step, reads: Iterable[Path] = ()) -> int:
+def run_step(args, step: Step, reads: Iterable[Path] = (), moved: Moved | None = None) -> int:
     """A writer's ``step`` on a copy under ``args.out``, or with ``args.plan`` in memory with nothing
     written -> the exit code: 2 with neither named, 1 on a refusal, which is printed."""
     if needs_out(args):
         return 2
     try:
         if planning(args):
-            plan_step(find_project(Path(args.project)), step)
+            plan_step(find_project(Path(args.project)), step, moved)
         else:
-            edit_copy(Path(args.project), Path(args.out), step, reads=reads)
+            edit_copy(Path(args.project), Path(args.out), step, moved, reads)
     except CommandError as e:
         print(f"  {e}")
         return 1

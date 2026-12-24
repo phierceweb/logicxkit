@@ -11,11 +11,19 @@ from .services.stream.validate import MEASURED_FORMAT
 CAPABILITIES = (
     Capability(("project", "manifest", "diff", "decode", "neural", "recdiff"), "—",
                "yes, read-only",
-               "`project`'s \"channels with inserts\" counts `.cst` labels, not loaded plugins"),
+               "`project`'s \"channels with inserts\" counts `.cst` labels, not loaded plugins. The settings of "
+               "Logic's own plug-ins are read through tables measured on Logic 12.3.1 and 12.4 saves. Logic 13.0.1 saved "
+               "103 of the saves that measured the effects again and every table row decodes from each as from its "
+               "source (2026-12-23, `slider-*-13-0-1`, `effectcheck-*-13-0-1`, `master-*-13-0-1`, `stereofx-*-13-0-1`, "
+               "`stockfx-autofilter-sync-off-defaults-13-0-1`), and its Controls views showed what the tables read from "
+               "Logic 13.0's saves of the stock effects for Pedalboard, Pitch Correction, ChromaVerb, Tuner and "
+               "Multipressor, the Pedalboard and the Tuner at their defaults alone; Remix FX's seven rows and Beat "
+               "Breaker's Repeat 3 do not read a value moved off its default (`stockfx-mfx-spots-13-0`). The "
+               "instruments, MIDI effects and stompboxes have one Logic 12.4 save each and none by Logic 13"),
     Capability(("plugins",), "—", "yes, read-only",
                "Names every slot's plug-in — Logic's own by its slot header, with or without a float block: "
                "its 27 instruments, its nine MIDI effects (marked as such), its effects and Pedalboard's 35 "
-               "stompboxes as pedals, one Logic 12.4 save of each (`instrument-*-logic`, 2026-10-05/06) — "
+               "stompboxes as pedals, one Logic 12.4 save of each and none by Logic 13 (`instrument-*-logic`, 2026-10-05/06) — "
                "and a third-party one by the AU component "
                "identity in its embedded preset, and checks the third-party ones against `auval -a`, "
                "whose scan is kept for a day while the Components folders stay as they are (`--rescan` "
@@ -142,7 +150,10 @@ CAPABILITIES = (
                "2.511, the value Logic's re-save of the example holds (`master-ours-resave-logic`, 2026-09-16). "
                "Linear Phase EQ's, Adaptive Limiter's and the Limiter's sliders are measured too (2026-10-30): the "
                "example's Q 0.8 lands on 0.79, the value that re-save holds (`slider-snap-raw-resave-logic`; the lanes "
-               "written by value land where Logic shows them, `slider-lanes-ours`). `--verify` reads a written copy back through Logic's own Controls views "
+               "written by value land where Logic shows them, `slider-lanes-ours`). Logic 13.0.1's saves of those "
+               "three copies hold every value where the earlier saves do (2026-12-23, `master-ours-resave-logic-13-0-1`, "
+               "`slider-snap-raw-resave-logic-13-0-1`, `slider-lanes-ours-13-0-1`). "
+               "`--verify` reads a written copy back through Logic's own Controls views "
                "(`tools/driver/controls.py`, macOS, a checkout) and names every row that differs from the "
                "file; on the example written onto a copy of `inserts-native-logic`, Logic 12.4 showed every "
                "slot as the file holds it (2026-10-09). A third-party slot is read by the plug-in through the "
@@ -159,7 +170,10 @@ CAPABILITIES = (
                ". On a Logic 13.0 save (format 2514) `--channel 'Audio 1=Kick.cst'` came back from Logic 13.0's re-save byte for byte (2026-11-13, `retrack-ours-resave-13-0-logic`)"
                ". Also on 2514 (2026-11-13): `--map` came back byte for byte (`retrack-map-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("strip-save",), "CONFIRMED", "yes",
-               "A path under Logic's own library is refused without `--install` (2026-09-27)"),
+               "A path under Logic's own library is refused without `--install` (2026-09-27). "
+               "From a Logic 13.0 save (format 2514): the strip of a channel with eight inserts, installed in the "
+               "user library, was chosen from the Setting menu in Logic 13.0.1 and its save holds all eight on the "
+               "channel (2026-12-23, `strip-built-loaded-13-0-1-logic`); the chain was at its defaults"),
     Capability(("send",), "CONFIRMED", "yes",
                "Writes to buses the caller declared missing; no cross-project bus remap. A project "
                "with no send to clone gets Logic's own from a blank project (packaged), and Logic "
@@ -181,7 +195,12 @@ CAPABILITIES = (
                "sends did (`send-bus-1-logic`); Logic 12.4 re-saved one with the send, the aux and "
                "every index-table entry as written (`send-bus-*`, 2026-10-03)"
                ". On a Logic 13.0 save (format 2514) `--add` (Bus 1 put in use, Aux 1 made from the packaged template) was re-saved by Logic 13.0 with the send, the aux and its routing as written; 13.0 rewrote one byte of its keyed record and the mixer-order run's last row UUID, and the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `send-ours-resave-13-0-logic`); the new aux object carried its 12.x template's type word, which 13.0 rewrote (1800 → 1312 at +0 and +114) and the writer now writes by the project's format"
-               ". Also on 2514 (2026-11-13): `--set` with a level and mode came back byte for byte (`send-set-ours-resave-13-0-logic`); `--add` with a level and bypass as written but the send record's class word, which 13.0 writes as 68 where the 12.x template carries 72 (every 2514 save on hand), the aux row's UUID and the Klopfgeist byte (`send-add-level-ours-resave-13-0-logic`) — the writer writes the project format's word, and a fresh `--add` differs from that re-save in the UUIDs it mints, the row UUID 13.0 re-mints and the Klopfgeist byte alone; `--remove` of a channel's two sends on a project whose slots start at key 3 had 13.0 lower the slot base to 2 on every channel record (`+28`, and the count record's `+60`), shorten two channel records by 4 B and move the archives down a key (`send-remove-ours-resave-13-0-logic`) — the writer makes that move itself on a save whose base stood one past its most sends and whose sends left skip no key, and a fresh `--remove` is that re-save record for record; Logic 13.0 re-saved one as written (`send-remove-fresh-ours-resave-13-0-logic`), and opened and saved a 12.3.1 project written that way with the base and every keyed record as written (2026-11-23, `send-remove-12-ours-resave-13-0-logic`), and one lowered from 4 to 2 the same (2026-11-24, `send-remove-three-ours-resave-13-0-logic`); no save of Logic's shows a base lowered from 4 to 3", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--set` with a level and mode came back byte for byte (`send-set-ours-resave-13-0-logic`); `--add` with a level and bypass as written but the send record's class word, which 13.0 writes as 68 where the 12.x template carries 72 (every 2514 save on hand), the aux row's UUID and the Klopfgeist byte (`send-add-level-ours-resave-13-0-logic`) — the writer writes the project format's word, and a fresh `--add` differs from that re-save in the UUIDs it mints, the row UUID 13.0 re-mints and the Klopfgeist byte alone; `--remove` of a channel's two sends on a project whose slots start at key 3 had 13.0 lower the slot base to 2 on every channel record (`+28`, and the count record's `+60`), shorten two channel records by 4 B and move the archives down a key (`send-remove-ours-resave-13-0-logic`) — the writer makes that move itself on a save whose base stood one past its most sends and whose sends left skip no key, and a fresh `--remove` is that re-save record for record; Logic 13.0 re-saved one as written (`send-remove-fresh-ours-resave-13-0-logic`), and opened and saved a 12.3.1 project written that way with the base and every keyed record as written (2026-11-23, `send-remove-12-ours-resave-13-0-logic`), and one lowered from 4 to 2 the same (2026-11-24, `send-remove-three-ours-resave-13-0-logic`); no save of Logic's shows a base lowered from 4 to 3"
+               ". Logic 13.0.1 opened a third send written on a 13.0 save whose slots started at key 2 with no alert and saved it "
+               "with the three sends, the plug-in, the slots at key 4 on the channel and count records, and every record paired "
+               "with the written one (2026-12-23, one open, `send-third-ours-resave-13-0-1`); it re-minted the last three "
+               "mixer-order row UUIDs, cleared `+2` 0x14 on the new aux's mixer-order row and set it on the last row's, and "
+               "set the strip's `+81`, the environment's `+63` and the Klopfgeist byte", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("stack-create",), "CONFIRMED", "yes",
                "A session with no stack patterns on Logic's own first "
                "stack (packaged); Logic re-saved two such stacks with the header, strip and members "
@@ -232,7 +251,11 @@ CAPABILITIES = (
                "removed, and with it that object's mixer-order row; a written one takes a new id and the "
                "row stays. A third level of stack is refused: Logic's "
                "own Create Track Stack is disabled wherever it would make one"
-               ". On a Logic 13.0 save (format 2514) a folder stack was re-saved by Logic 13.0 with the stack, its rows and sequence as written; 13.0 set the header row's `+2` 0x01 (the selected flag every selected instrument, aux and Sub row carries in Logic's saves, never an audio track's) and its mixer row's `+2` 0x14 (every mixer-order row of a track), both now written, regenerated that row's UUID, and the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `stack-create-ours-resave-13-0-logic`); the header object carried its 12.x template's type word, which 13.0 rewrote (1800 → 1312) and the writer now writes by the project's format", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". On a Logic 13.0 save (format 2514) a folder stack was re-saved by Logic 13.0 with the stack, its rows and sequence as written; 13.0 set the header row's `+2` 0x01 (the selected flag every selected instrument, aux and Sub row carries in Logic's saves, never an audio track's) and its mixer row's `+2` 0x14 (every mixer-order row of a track), both now written, regenerated that row's UUID, and the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `stack-create-ours-resave-13-0-logic`); the header object carried its 12.x template's type word, which 13.0 rewrote (1800 → 1312) and the writer now writes by the project's format"
+               ". Logic 13.0.1 opened a summing stack written on a 13.0 save with no alert and saved it with the stack, its rows, "
+               "its aux and the members' routes as written and every record paired with the written one "
+               "(2026-12-23, one open, `stack-summing-ours-resave-13-0-1`); it cleared the header row's selected flag and `+43` "
+               "mark, re-minted the last mixer-order row's UUID and set the Klopfgeist byte", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("add-track",), "CONFIRMED", "yes",
                "Audio, instrument and aux adds; every add in one migration survived Logic's own re-save "
                "row for row (2026-09-04). A stub no track has used is never bound: a fresh channel goes "
@@ -264,7 +287,27 @@ CAPABILITIES = (
                "input (`stack-sub-gap-logic-track-after-logic`, 2026-11-04); until the bytes Logic's own "
                "bind writes are found, add another track in Logic before such a track, not after"
                ". On a Logic 13.0 save (format 2514) a new audio track was re-saved by Logic 13.0 with the track, its channel, rows and sequence as written but the previous row's `+43` mark cleared, the mixer-order run's last row given a fresh UUID, and the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `add-track-ours-resave-13-0-logic`)"
-               ". Also on 2514 (2026-11-13): `--instrument` came back with the track, channel and rows as written; 13.0 set the pattern channel's — the Klopfgeist's — `+81`, regenerated its two trailing keyed archives shorter, rewrote three bytes of the cloned instrument slot (`+116`, `+117`, `+146`) and the mixer-order row's UUID, and the Klopfgeist byte (`add-track-instrument-ours-resave-13-0-logic`); `--stereo` as written but the previous row's mark, the row UUID and the Klopfgeist byte (`add-track-stereo-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--instrument` came back with the track, channel and rows as written; 13.0 set the pattern channel's — the Klopfgeist's — `+81`, regenerated its two trailing keyed archives shorter, rewrote three bytes of the cloned instrument slot (`+116`, `+117`, `+146`) and the mixer-order row's UUID, and the Klopfgeist byte (`add-track-instrument-ours-resave-13-0-logic`); `--stereo` as written but the previous row's mark, the row UUID and the Klopfgeist byte (`add-track-stereo-ours-resave-13-0-logic`)"
+               ". `--duplicate` writes what Logic 13.0.1's own New Track With Duplicate Settings saved for an audio track on its own, in a "
+               "folder stack, in a summing stack and in a group, and for an instrument: every record of the copy pairs with Logic's and is "
+               "equal but for uuids, undo, selection and view state, the two Smart Controls archives Logic adds to a strip it opened, and "
+               "the instrument's strip, where Logic took its metronome's (2026-12-23, `dup-a01-base-13-0-1-logic` to "
+               "`dup-a06-group-13-0-1-logic`). Logic 13.0.1 opened a copy with all five doubles with no alert and saved it with every "
+               "record, row, stack, group, plug-in and send as written; it gave the five rows that end the mixer-order list, after "
+               "the instrument double's, a new id each and the track list new slot numbers, which its save of its own five duplicates "
+               "did not, and every arrange row kept its id (2026-12-23, one open, `dup-five-ours-resave-13-0-1`, "
+               "`dup-a06-group-resave-13-0-1`). A double given a name, inside a folder stack of one of the owner's Logic 12 mixes, came "
+               "back in Logic's own format under its original, in the stack, with its plug-ins and sends and with the id of every "
+               "channel strip reference as written (2026-12-23, one open, `mix-04-double-fixed-ours-resave-13-0-1`). A plug-in that holds a Compare copy of "
+               "its settings keeps it in the double, under an id of its own, where Logic's own double has the settings alone "
+               "(`dup-compare-13-0-1-logic`): Logic 13.0.1 opened four such copies with no alert (three of its effects, an Audio Unit, "
+               "an effect on an instrument's strip, an instrument) and saved each double's plug-ins and Smart Controls as written (2026-12-23, one "
+               "open each, `dup-compare-ours-resave-13-0-1`, `dup-compare-au-ours-resave-13-0-1`, `dup-compare-inst-ours-resave-13-0-1`, "
+               "`dup-compare-es2-ours-resave-13-0-1`). In each of those saves but one, as in its save of its own "
+               "double (`dup-compare-resave-13-0-1-logic`), Logic wrote the original track's Smart Controls as a strip's with "
+               "nothing mapped. A name, color, icon, mute, solo or side chain "
+               "copied by Logic, and a double two stacks deep, are in none of those saves",
+               formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("reorder",), "CONFIRMED", "yes",
                "Moves a row among its siblings; a stack header moves with its members, and that "
                "move reproduces Logic's own drag of a header byte for byte (2026-09-12). A plain-row "

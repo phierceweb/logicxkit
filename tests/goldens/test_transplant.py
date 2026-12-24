@@ -30,6 +30,14 @@ class GoldenTransplantTest(unittest.TestCase):
         self.assertEqual(report["slots"], 1)
 
 
+def _count_base(data: bytes) -> int:
+    from logicxkit.logic.services.mixer.mixer import is_channel_count
+    from logicxkit.logic.services.mixer.slotkeys import COUNT_BASE_AT
+    from logicxkit.logic.services.stream.stream import HEADER, project_records
+    (record,) = [r.raw for r in project_records(data) if is_channel_count(r)]
+    return record[HEADER + COUNT_BASE_AT]
+
+
 class LegacyBaseWordTest(unittest.TestCase):
     """Logic's verdict on the base word: the legacy song, rebased, and its re-save."""
 
@@ -46,6 +54,7 @@ class LegacyBaseWordTest(unittest.TestCase):
         self.assertEqual(set(channel_bases(data)), {2})
         self.assertEqual(set(channel_bases(rebase(data)[0])), {4})
         saved = project_data(verdict)
+        self.assertEqual([_count_base(d) for d in (data, rebase(data)[0], saved)], [2, 4, 4])
         self.assertEqual(set(channel_bases(saved)), {4})
         ch = channels(saved)
         vox = next(o for o, c in ch.items() if c.label == _goldens.fact("legacy-base4-logic", "three_send_channel"))

@@ -141,11 +141,26 @@ class SplitSectionsCommandTest(unittest.TestCase):
     def test_two_tracks_moved_onto_one_destination_may_not_land_over_each_other(self):
         proj = self.take()
         both = written(self, "regions", proj, "--audio", f"Audio 3:1:{tone(self.out / 'third.wav', 10)}", out=self.out / "both")
-        code, text = run("split-sections", both, "--section", "break", "--track", "Audio 1", "--track", "Audio 3",
-                         "--to", "Audio 2", "--to", "Audio 2", "--out", self.out / "refused")
-        self.assertEqual(code, 1, text)
-        self.assertIn("Audio 3's 'third' from 0.0 s and Audio 1's 'take' from 0.0 s would land over each other on 'Audio 2'", text)
-        self.assertFalse((self.out / "refused" / both.name).exists())
+        for typed in ("Audio 2", "Audio 2 (Audio 2)"):
+            with self.subTest(typed=typed):
+                code, text = run("split-sections", both, "--section", "break", "--track", "Audio 1", "--track", "Audio 3",
+                                 "--to", typed, "--to", "Audio 2", "--out", self.out / "refused")
+                self.assertEqual(code, 1, text)
+                self.assertIn("Audio 3's 'third' from 0.0 s and Audio 1's 'take' from 0.0 s would land over each other on 'Audio 2'", text)
+                self.assertFalse((self.out / "refused" / both.name).exists())
+
+    def test_a_piece_may_land_right_beside_a_region_and_another_piece(self):
+        """The section is bars 2 and 3: a piece of each bar, from two tracks, between the regions of bars 1 and 4."""
+        for first, second in (("Audio 1", "Audio 3"), ("Audio 3", "Audio 1")):
+            with self.subTest(first=first):
+                root = self.out / first
+                proj = written(self, "regions", THREE, *(a for n, at in enumerate((f"{first}:2", f"{second}:3", "Audio 2:1", "Audio 2:4"))
+                                                         for a in ("--audio", f"{at}:{tone(self.out / f'{first}-{n}.wav', 2)}")), out=root / "bars")
+                proj = written(self, "arrangement", proj, "--add", "2:2:Talk", out=root / "sections")
+                code, text = run("split-sections", proj, "--section", "Talk", "--track", "Audio 1", "--to", "Audio 2",
+                                 "--track", "Audio 3", "--to", "Audio 2", "--out", root / "moved")
+                self.assertEqual(code, 0, text)
+                self.assertEqual([r[1] for r in self.on(root / "moved" / proj.name, "Audio 2")], [BAR_ONE + n * BAR for n in range(4)])
 
     def test_a_region_crossfaded_with_another_on_its_track_is_refused(self):
         proj = self.take()

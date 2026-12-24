@@ -35,10 +35,10 @@ def _name(stack: Stack | None, other: Stack | str | None = None) -> str:
     return f"{stack.name} ({stack.strip})" if isinstance(other, Stack) and other.name == stack.name else stack.name
 
 
-
-def structure_ops(pairs, t_in, s_in, target_of) -> list[Op]:
+def structure_ops(pairs, t_in, s_in, target_of, stacks: bool = True) -> list[Op]:
     """Tracks to add, stacks to make, rows to leave or move into stacks; a stack of rows added
-    above it is made once they exist, and a move a planned stack already covers is dropped."""
+    above it is made once they exist, and a move a planned stack already covers is dropped.
+    Without ``stacks`` none is made, so no row leaves its own for one."""
     ops: list[Op] = []
     previous = None                      # the session row the last paired template row landed on
     last_add = None                      # the add op planned directly above, if any
@@ -47,6 +47,8 @@ def structure_ops(pairs, t_in, s_in, target_of) -> list[Op]:
         if p.session is None:
             kind = _kind_of(t)
             if t["grouping"] and (t["label"] or "").startswith("Sub "):
+                if not stacks:
+                    continue
                 wanted = [q.session for q in pairs if q.session is not None
                           and _id(t_in.get(q.template["key"])) == t["object_id"]]
                 for m in wanted:
@@ -107,7 +109,8 @@ def structure_ops(pairs, t_in, s_in, target_of) -> list[Op]:
 
 
 def order_ops(pairs, t_stacks, t_in, s_in, target_of) -> list[Op]:
-    """Arrange order per parent, among paired rows that already sit under that parent."""
+    """Arrange order per parent, among paired rows that already sit under that parent. ``in_place`` marks a row that
+    follows its neighbour as it stands: a run of all the ops moves it all the same, since that neighbour may move."""
     ops: list[Op] = []
     for parent in [None, *t_stacks]:
         s_parent = None if parent is None else target_of[parent.object_id]
@@ -119,9 +122,11 @@ def order_ops(pairs, t_stacks, t_in, s_in, target_of) -> list[Op]:
                   and not p.template["grouping"]]
         session_order = sorted(wanted, key=lambda p: p.session["key"])
         if [p.session["key"] for p in wanted] != [p.session["key"] for p in session_order]:
+            below = {a.session["key"]: b.session["key"] for a, b in zip(session_order, session_order[1:], strict=False)}
             for prev, cur in zip(wanted, wanted[1:], strict=False):
                 ops.append(Op("order", row_name(cur.session), f"after {prev.session['name']}", cur.rule,
-                              args={"track": cur.session["object_id"], "after": prev.session["object_id"]},
+                              args={"track": cur.session["object_id"], "after": prev.session["object_id"],
+                                    "in_place": below.get(prev.session["key"]) == cur.session["key"]},
                               row=cur.session["object_id"]))
     return ops
 

@@ -220,11 +220,11 @@ class AlignedReferencesTest(unittest.TestCase):
         the same song tick: the reference lies beside the mic's file for 10 s, but only the region's
         own 200 hops are marked."""
         hop = RATE // 100
-        mic = AudioRegion("Vox", 1, "vox", 38400 + round(2 * RATE / 22.96875), 2 * RATE, None, offset=2 * RATE)
+        mic = AudioRegion("Vox", 1, "vox", 38400 + round(2 * RATE / 22.96875), 2 * RATE, None, offset=2 * RATE, object_id=1)
         env = Envelope([500] * 1000, hop, RATE, 10 * RATE)
-        ref = AudioRegion("OH", 2, "oh", 38400, 10 * RATE, None, offset=0)
+        ref = AudioRegion("OH", 2, "oh", 38400, 10 * RATE, None, offset=0, object_id=2)
         ref_env = Envelope([1000] * 1000, hop, RATE, 10 * RATE)
-        playing, (reference,) = aligned_references(mic, env, [(ref, ref_env)], spt=22.96875, threshold_db=-30, order=("OH",))
+        playing, (reference,) = aligned_references(mic, env, [(ref, ref_env)], spt=22.96875, threshold_db=-30, order=(2,))
         self.assertEqual((sum(playing), playing[199], playing[200], playing[399], playing[400]), (200, False, True, True, False))
         self.assertEqual((sum(reference[1]), max(reference[0]), reference[0][100]), (200, 1000, 0))
 

@@ -20,6 +20,7 @@ MANIFEST = RESOURCES / "experiments" / "manifest.json"      # the owner's, paths
 # the owner's sessions, by where their manifest paths sit; `resave` is Logic 12.4's re-save of each
 SESSION_DIRS = {"legacy": "legacy/", "mix": "mixes/", "resave": "experiments/logic-12-4/"}
 REQUIRE = "LOGICXKIT_REQUIRE_GOLDENS"
+SUBRUN = "LOGICXKIT_CLEAN_CLONE_SUBRUN"     # set in a run that stands for a fresh clone's
 MISSING_SHOWN = 8
 SKIP_SHARE = 0.15                 # the owner-only tests, as a share of a public run
 
@@ -129,6 +130,12 @@ def too_many_skipped(passed: int, skipped: int) -> str | None:
         return None
     return (f"{skipped} of {passed + skipped} tests skip without the owner's files; a guard scoped too wide "
             f"or a renamed key hides tests")
+
+
+def merge(found: dict[str, bool]) -> None:
+    """A worker's tally into this process's: a key is found when any process found it."""
+    for key, ok in found.items():
+        asked[key] = asked.get(key, False) or ok
 
 
 def report() -> str | None:

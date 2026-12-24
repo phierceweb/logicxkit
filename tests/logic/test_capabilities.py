@@ -135,6 +135,9 @@ def test_emit_notice_writes_only_on_a_write(capsys, monkeypatch):
     caps.emit_notice(Namespace(cmd="shove", out=None))
     assert capsys.readouterr().err == ""
 
+    caps.emit_notice(Namespace(cmd="shove", out="somewhere", plan=True))
+    assert capsys.readouterr().err == ""
+
     caps.emit_notice(Namespace(cmd="shove", out="somewhere"))
     assert "shove" in capsys.readouterr().err
 

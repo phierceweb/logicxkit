@@ -3,6 +3,58 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.22.0 — 2026-12-24
+
+### Added
+
+- `migrate --track NAME` and `--stack NAME`, each repeatable, keep the run to the named tracks of the song and the
+  tracks in the named stacks. A name the song has no track or stack for is refused and no copy is
+  written; where the run says that nothing changed on the named tracks, none is either.
+- `takes PROJECT [--track NAME] [--json]` lists the take folders: each one's lanes, the audio on each, the lane that
+  plays, and the lane each piece of a comp is from. `regions` shows a take folder as one line, and in `--json` under
+  `take_folders`.
+- `takes PROJECT --flatten [--track NAME] (--out DIR | --plan)` writes a copy where the lane of a take folder that plays, a
+  take or a comp, is ordinary regions on its track and the folder is gone.
+- `add-track PROJECT --duplicate TRACK [--name NAME] (--out DIR | --plan)` writes a copy with a double of an audio or
+  instrument track under it: its plug-ins, sends, levels, routing, color, icon, stack and group, without its regions and
+  automation.
+- `files PROJECT [--unplayed] [--missing] [--json]` lists the project's audio files with what plays each one in every
+  alternative: those a region plays, those only a take folder, a hidden track alternative or Smart Tempo uses, those
+  nothing uses, those that are not on disk, and those in its audio folders it does not name.
+- `files PROJECT --clean [--unlisted] (--out DIR | --plan)` writes a copy without the audio files nothing uses, their
+  records and the project backups; `--unlisted` leaves out the files the project does not name too.
+
+### Changed
+
+- `apply-template` and `migrate` clear a strip reference the template's channel lacks where the run replaces that
+  channel's chain.
+- The notice a write not yet confirmed in Logic prints is not printed with `--plan`.
+- `regions --move`, `--to-track` and `--audio`, and `split-sections --to`, refuse a track that holds a take folder,
+  naming its bar.
+- `strip-save` and `patch --build` are confirmed from a Logic 13 save: Logic 13.0.1 loaded the strip and the patch from
+  the library with every insert.
+- The slider positions a written value lands on, the output strip's rows and the stereo rows read the same from
+  Logic 13.0.1's saves of the projects that measured them.
+- `strip-silence`, `split-sections`, `songs`, `drums-to-midi` and `quantize-drums` refuse a track that holds a take
+  folder and no audio region of its own, naming it.
+- Requires `groovebin~=0.17.0`.
+
+### Fixed
+
+- `apply-template --track` and `--stack`: a named track whose neighbour in the template is not named is moved once;
+  inputs are made only up to those the named tracks take; a stack with no tracks in it changes
+  nothing; a named track that the template keeps in a stack the song does not have is not taken out of its own.
+- Two tracks that share a name are told apart. `strip-silence`, `split-sections` and `songs`, `midi --track` with an
+  edit, and the `regions` and `midi` listings take `NAME (STRIP)`, as in `Guitar (Audio 5)`, and work on that track
+  alone. `strip-silence` and `songs` refuse a name two tracks share instead of working on both, and so does a `midi`
+  edit when both hold MIDI; the message lists the choices.
+- `strip-silence`, `songs`, `quantize-drums` and `drums-to-midi` read the recording a region plays when its file has
+  another name than the region, as a comp's does.
+- `regions` marks a region's colour as differing from its track's by the track it is on, not by another of that name.
+- A third send that moves a project's plug-in slots from key 2 to key 4 (`send`, `apply-template`, `migrate`) also sets
+  the channel-count record's copy of that key.
+- `migrate --verify` runs with Logic closed at the start when the audio interface it last used is not connected.
+
 ## 0.21.0 — 2026-12-21
 
 ### Added

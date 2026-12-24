@@ -63,8 +63,52 @@ CONTENT_ROWS = (
                "leading word and the row flags itself since, so a fresh import differs from Logic's own in the words of "
                "Logic's copy of the WAV and the selection alone (2026-11-12). A MIDI region whose sequence holds a key "
                "signature event, as each Drummer region Logic 13.0 generates does, is listed, and every edit of it is "
-               "refused: none has been re-saved by Logic (`drummer-20-acoustic-13-0-logic`)",
+               "refused: none has been re-saved by Logic (`drummer-20-acoustic-13-0-logic`). A take folder is one line "
+               "without a number (`takes` lists it), and no region is put on its track: one of ours beside a folder has "
+               "not been re-saved by Logic",
                derived=("unverified",), formats=(MEASURED_FORMAT, LOGIC_13_0)),
+    Capability(("takes",), "—", "read-only without `--flatten`, which writes a copy",
+               "Every take folder on the tracks: its name and start, its lanes, the audio regions on each and the lane that "
+               "plays, and for a comp's pieces the lane that holds the take. Read from sessions recorded with takes in Logic "
+               "12 and from Logic 12.4's and 13.0's re-saves of them, whose folders are laid out alike (2026-12-22): one lane "
+               "is marked as playing in each, and a comp's second piece starts where its first ends. The list has not been "
+               "compared with the menu Logic shows on a folder. A folder's Mute, a folder of several comps and MIDI takes are not "
+               "read; what is not audio is counted. `--flatten` writes what Logic 13.0.1's own Flatten saved, on a comp of three "
+               "pieces and on a lane of two regions: every record of the two copies is Logic's but for undo, selection and "
+               "time stamps and the empty automation sequence Logic gives a comp's pieces (2026-12-23, "
+               "`takes-a04-comp-13-0-1-logic` to `takes-a07-row-flatten-13-0-1-logic`). Logic 13.0.1 opened a copy of each "
+               "with no alert and saved it with every record of ours, the regions on the track and no take folder; it cleared one "
+               "mark byte on the flattened track's row and wrote one bar's regions in another order, as its save of its own "
+               "Flatten did (2026-12-23, one open each, `takes-flatten-comp-ours-resave-13-0-1`, "
+               "`takes-flatten-row-ours-resave-13-0-1`, `takes-a07-row-flatten-resave-13-0-1`). It opened a copy of one of the "
+               "owner's Logic 12 songs with every take folder flattened and saved it in its own format with the same regions "
+               "on the same tracks (2026-12-23, one open, `takes-tracked-flatten-ours-resave-13-0-1`). No flatten of Logic's own of a recorded take, "
+               "whose regions are named `Take N` here, has been compared. "
+               "A folder with no single lane that plays, a MIDI take, a take with flex markers or automation of its own, and a "
+               "muted or looped folder are refused. A folder made shorter than its takes has not been seen. Writes format "
+               "2514 too, the format of those saves",
+               formats=(MEASURED_FORMAT, LOGIC_13_0)),
+    Capability(("files",), "—", "read-only without `--clean`, which writes a copy",
+               "Every audio file the project's alternatives name, by what uses it: a region on a track or on the lane of a take "
+               "folder that plays, the folder's other lanes, an audio entry of any other sequence (a track alternative that is not "
+               "showing, `regions-b29-underneath-moved-bar-2-logic`), Smart Tempo's downmix of a multitrack set, or nothing; its size "
+               "and place on disk, and the files in the project's audio folders that no alternative names. The states were held "
+               "against a second count, from the raw records and the folder listing, on the owner's songs, and what it calls "
+               "unplayed is what Logic 12.3.1 and 12.4 listed as unused in the metadata of each save compared (2026-12-22, "
+               "`takes-tracked`, `tracking-convert-resave-logic`); Logic's Project Audio Browser has not been opened to compare. "
+               "Logic 13.0.1's Clean Up window, on two of the owner's songs with their audio, listed as unused the files this calls "
+               "unplayed and the ones in the audio folders that no alternative names, and as unreferenced the second kind alone "
+               "(2026-12-23, each list read and cancelled, the `clean_up_13_0_1` fact of `mix-01` and `mix-03`). "
+               "A muted region counts as playing its file. Freeze files, bounces and a sampler's audio are not listed. `--clean` "
+               "takes out the records Logic 13.0.1's own Clean Up took out for one unplayed file: every record of the copy is "
+               "Logic's but for undo, selection and time stamps and the folder each file record names, and both lists of "
+               "`MetaData.plist` are Logic's (2026-12-23, `files-a02-unplayed-13-0-1-logic` to `files-a03-clean-13-0-1-logic`). "
+               "Logic 13.0.1 opened that copy with no alert and saved it record for record as written, with the same regions and "
+               "files (2026-12-23, one open, `files-clean-ours-resave-13-0-1`). It opened a cleaned copy of one of the owner's "
+               "Logic 12 mixes, many files taken out at once, and saved it in its own format with every region on its track and "
+               "no file missing (2026-12-23, one open, `mix-02-clean-ours-resave-13-0-1`). More than one file taken out at once has not been compared "
+               "with a Clean Up of Logic's own. Writes format 2514 too, the format of those saves",
+               formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("markers",), "CONFIRMED", "yes, on a copy",
                "Reads the marker track — a marker's bar, name and length — matching Logic's Marker List on "
                "its own create, rename, move, second-marker and delete saves (2026-09-15, the `markers-a2*` "
@@ -134,7 +178,7 @@ CONTENT_ROWS = (
                "by their rise over the bleed those predict (measured 2026-10-25). A tom mic's copy was opened "
                "in Logic 12.4 and heard (2026-10-25). `--above`, `--gate`, "
                "`--window` and `--against-band` need `--ref`, `--tilt` and `--tilt-band` need `--against-band`, a reference named twice "
-               "or a cut track named as a reference is refused, as are a band reaching half the sample rate, a file at another rate than the "
+               "or a cut track named as a reference is refused, as are a name two tracks share (`NAME (STRIP)` picks one), a band reaching half the sample rate, a file at another rate than the "
                "project, a region the plan would cut that is crossfaded into or from another on its track, and a figure past a day of seconds, an hour of ms or 200 dB. The region's own fade-in and fade-out stay on its "
                "first and last piece, shortened to fit a piece they outlast, and a cut edge takes `--fade` with no curve or type. "
                "An entry numbers its file's pieces in two bytes (Logic 12.4's own save "
@@ -160,7 +204,7 @@ CONTENT_ROWS = (
                "with no full stop is not found. "
                "`--breaks NAME` writes a section over every stop as well, so the sections run contiguous, as `arrangement "
                "--fill` does, to the end of the last region on any track. A section already where a song plays is named and nothing is "
-               "written, so a second run cannot write the songs twice. A changing tempo, an unknown track, a track with no audio regions, a file at another rate than the project, and a "
+               "written, so a second run cannot write the songs twice. A changing tempo, an unknown track, a name two tracks share (`NAME (STRIP)` picks one), a track with no audio regions, a file at another rate than the project, and a "
                "setlist with a break before its first song, two breaks in a row or no song are refused"
                ". On a Logic 13.0 save (format 2514) `--breaks` over a two-track set came back from Logic 13.0's re-save byte for byte (2026-11-13, `songs-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("split-sections",), "CONFIRMED", "yes, on a copy; without `--out` the plan alone",
@@ -180,8 +224,8 @@ CONTENT_ROWS = (
                "Logic rewrites. On a blank-born copy, Logic 12.4's re-save holds every section, region entry and "
                "record as written but the payload `+130` it fills with the record's owner (`writers-a03-split-sections-ours-resave-logic`, 2026-10-30). "
                "A piece that would land over a region on the destination or "
-               "over another piece this run moves there, a destination that is not an audio track or is the track itself, "
-               "`--to` naming fewer or more tracks than `--track`, an unknown section and a changing tempo are refused"
+               "over another piece this run moves there, a destination that is not an audio track, is the track itself or holds a take folder, "
+               "`--to` naming fewer or more tracks than `--track`, a name two tracks share (`NAME (STRIP)` picks one), an unknown section and a changing tempo are refused"
                ". On a Logic 13.0 save (format 2514) a take cut at two sections with the pieces moved onto Audio 2 was re-saved by Logic 13.0 with every piece and section as written; 13.0 filled the piece-number word of each cut record and flagged the destination row as holding a region (`+2` 0x14, `+43` 0x0c), which `--to-track`'s move writes too, so a fresh write differs in the piece numbers alone (2026-11-13, `split-sections-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("drums-to-midi",), "CONFIRMED", "yes, on a copy",
                "Each `--hit TRACK=TERM` audio track's hits, found by `quantize-drums`' detector, become "
@@ -237,7 +281,10 @@ CONTENT_ROWS = (
                "a built patch installed in the user library loaded from Logic's Library with all "
                "eight inserts on the channel. A file that does not read as a channel strip, "
                "including Logic's older-format factory strips, is refused before anything is "
-               "written, and `--overwrite` replaces a bundle only once the new one is complete"),
+               "written, and `--overwrite` replaces a bundle only once the new one is complete. "
+               "A patch built from a strip saved from a Logic 13.0 save, installed in the user library, was chosen "
+               "from the Setting menu's User Patches in Logic 13.0.1 and its save holds all eight inserts "
+               "(2026-12-23, `patch-built-loaded-13-0-1-logic`)"),
     Capability(("midi",), "CONFIRMED",
                "read, `--export` and `--map` yes; `--region`, `--note`, the edits by region number and "
                "`--remap` on a copy",

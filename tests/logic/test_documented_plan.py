@@ -1,4 +1,4 @@
-"""The rule `docs/commands.md` and the CHANGELOG state for `--plan` on the seventeen writers that gained it. Each
+"""The rule `docs/commands.md` and the CHANGELOG state for `--plan` on the writers that have it. Each
 sentence is held here word for word beside the rule it states, written from the sentence alone, and the rule is run
 against every one of the commands on copies of public corpus bundles: once with `--plan`, bare and beside `--out`,
 and once as the write. A line "about a change" is an indented line of the output; the lines that name the copy
@@ -24,12 +24,14 @@ LANES = "auto-lanes"                        # Audio 2: Compressor -> Noise Gate 
 LEVELS = "levels-resave-logic"              # Audio 1 alone, no sends
 FLAT = "stack-folder-flattened-logic"
 THREE = "tracks-three-audio-logic"          # Audio 1, Audio 2, Audio 3
+COMP = "takes-a04-comp-13-0-1-logic"
+UNPLAYED = "files-a02-unplayed-13-0-1-logic"
 TEMPLATE, SESSION = "controlbar-pause-on", "controlbar-base"
 PLANNED = "Planned only: nothing was written."
 SENTENCES = [("docs/commands.md",
               "With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`, "
-              "`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create` and "
-              "`migrate` run the same edit in memory over every alternative the write would edit and write nothing; "
+              "`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create`, "
+              "`takes --flatten`, `files --clean` and `migrate` run the same edit in memory over every alternative the write would edit and write nothing; "
               "`--out` is not needed with it."),
              ("docs/commands.md",
               "Each line the write prints about a change is printed, a refusal of the change is made in the same "
@@ -59,11 +61,12 @@ CASES = {
     "hide": ((THREE,), ("{0}", "--track", "Audio 3")),
     "add-track": ((THREE,), ("{0}", "--name", "Room", "--after", "Audio 1")),
     "stack-create": ((THREE,), ("{0}", "--name", "Drums", "--track", "Audio 1", "--track", "Audio 2", "--summing")),
+    "takes": ((COMP,), ("{0}", "--flatten")),
     "migrate": ((SESSION, TEMPLATE), ("{0}", "--template", "{1}")),
 }
 WITH_A_COUNT = {"add-plugin": "Would add 1 slot(s).", "remove-plugin": "Would remove 1 slot(s).",
                 "replace-plugin": "Would replace 1 slot(s).", "transplant": "Would transplant 2 slot(s)."}
-SEVENTEEN = sorted([*CASES, "retrack", "strip-save"])
+COMMANDS = sorted([*CASES, "retrack", "strip-save", "files"])
 
 
 def flat(text: str) -> str:
@@ -80,7 +83,7 @@ def said(text: str) -> list[str]:
     return [line for line in text.split("\noutput  :")[0].splitlines() if line.startswith(" ")]
 
 
-@_goldens.needs(INSERTS, LANES, LEVELS, FLAT, THREE, TEMPLATE, SESSION)
+@_goldens.needs(INSERTS, LANES, LEVELS, FLAT, THREE, COMP, UNPLAYED, TEMPLATE, SESSION)
 class PlanTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -127,6 +130,14 @@ class PlanTest(unittest.TestCase):
                     self.assertEqual(text.splitlines()[-2], WITH_A_COUNT[command], text)
                 shutil.rmtree(self.out)
 
+    def test_a_clean_copy(self):
+        """The corpus keeps no audio, so the unplayed file is put on disk."""
+        bundle = self.copies([UNPLAYED])[0]
+        audio = bundle / "Media/Audio Files/unplayed.wav"
+        audio.parent.mkdir(parents=True)
+        audio.write_bytes(b"RIFF")
+        self.assertIn("  left out        4 B   'unplayed.wav'", self.held("files", [bundle, "--clean"]))
+
     def test_the_track_count_a_plan_names_is_the_one_the_write_stores(self):
         for command in ("add-track", "stack-create", "migrate"):
             keys, rest = CASES[command]
@@ -137,7 +148,7 @@ class PlanTest(unittest.TestCase):
                 self.assertEqual("NumberOfTracks -> " in text, command != "migrate", text)     # these two projects pair whole
 
     def retrackable(self) -> tuple[Path, dict]:
-        """No public save carries a strip reference, so Audio 1 is given one; and a library holding its target."""
+        """Audio 1 is given a strip reference, and a library holding its target."""
         bundle = self.copies([INSERTS])[0]
         project_data = bundle / "Alternatives/000/ProjectData"
         before = project_data.read_bytes()
@@ -206,10 +217,11 @@ class PlanTest(unittest.TestCase):
         self.assertFalse((self.root / "draft.txt").exists())
 
     def test_without_out_or_plan_each_says_so_and_exits_2(self):
-        bundles = {key: self.copies([key])[0] for key in (INSERTS, LANES, LEVELS, FLAT, THREE, TEMPLATE, SESSION)}
+        bundles = {key: self.copies([key])[0] for key in (INSERTS, LANES, LEVELS, FLAT, THREE, COMP, UNPLAYED, TEMPLATE, SESSION)}
         cases = dict(CASES) | {"retrack": ((INSERTS,), ("{0}", "--channel", "Audio 1=Kick In.cst")),
-                               "strip-save": ((INSERTS,), ("{0}", "--channel", "Audio 1"))}
-        self.assertEqual(sorted(cases), SEVENTEEN)
+                               "strip-save": ((INSERTS,), ("{0}", "--channel", "Audio 1")),
+                               "files": ((UNPLAYED,), ("{0}", "--clean"))}
+        self.assertEqual(sorted(cases), COMMANDS)
         for command, (keys, rest) in cases.items():
             code, text = run(command, *[a.format(*(bundles[k] for k in keys)) for a in rest])
             with self.subTest(command):

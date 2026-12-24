@@ -69901,7 +69901,7 @@
  },
  "stockfx-amp-defaults-13-0": {
   "path": "stockfx-a01-amp-defaults-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-amp-defaults",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-amp-defaults; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "types": {
@@ -69923,6 +69923,27 @@
     "Vocal Transformer": 1348,
     "Exciter": 1002,
     "SubBass": 885
+   },
+   "shown_13_0_1": {
+    "Pedalboard": {
+     "Macro A Value": "0.000",
+     "Macro B Value": "0.000",
+     "Macro C Value": "0.000",
+     "Macro D Value": "0.000",
+     "Macro E Value": "0.000",
+     "Macro F Value": "0.000",
+     "Macro G Value": "0.000",
+     "Macro H Value": "0.000"
+    },
+    "Pitch Correction": {
+     "Detune": "-41 ct",
+     "Response": "378 ms",
+     "Bypass All": "0",
+     "Tolerance": "0 Cent",
+     "Global Tuning": "1",
+     "Follow Song Key": "0",
+     "Neural Pitch Detection": "0"
+    }
    }
   }
  },
@@ -69943,7 +69964,7 @@
  },
  "stockfx-amp-spots-13-0": {
   "path": "stockfx-a02-amp-spots-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-amp-spots",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-amp-spots; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "moved": {
@@ -70274,6 +70295,27 @@
       "before": 110.0,
       "after": 115.0
      }
+    }
+   },
+   "shown_13_0_1": {
+    "Pedalboard": {
+     "Macro A Value": "0.000",
+     "Macro B Value": "0.000",
+     "Macro C Value": "0.000",
+     "Macro D Value": "0.000",
+     "Macro E Value": "0.000",
+     "Macro F Value": "0.000",
+     "Macro G Value": "0.000",
+     "Macro H Value": "0.000"
+    },
+    "Pitch Correction": {
+     "Detune": "-40 ct",
+     "Response": "391 ms",
+     "Bypass All": "1",
+     "Tolerance": "1 Cent",
+     "Global Tuning": "0",
+     "Follow Song Key": "1",
+     "Neural Pitch Detection": "1"
     }
    }
   }
@@ -70940,7 +70982,7 @@
  },
  "stockfx-dr-defaults-13-0": {
   "path": "stockfx-r01-dr-defaults-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-dr-defaults",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-dr-defaults; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "types": {
@@ -70963,7 +71005,62 @@
    },
    "third_party_slots": [
     2
-   ]
+   ],
+   "shown_13_0_1": {
+    "ChromaVerb": {
+     "Dry": "100 %",
+     "Wet": "50 %",
+     "Predelay Sync": "0",
+     "DecayTime Sync": "0",
+     "Attack": "0 %",
+     "Size": "60 %",
+     "Density": "60 %",
+     "Distance": "50 %",
+     "Width": "100 %",
+     "Mono Maker": "0",
+     "Mono Maker Freq": "20 Hz",
+     "Freeze": "0",
+     "Modulation Depth": "25 %",
+     "Modulation Speed": "0.50 Hz",
+     "Modulation Smoothing": "12 %",
+     "Damping Low Shelf Freq": "210 Hz",
+     "Damping Low Shelf Ratio": "1.00 x",
+     "Damping Low Shelf Q": "0.75",
+     "Damping Low Peak Freq": "530 Hz",
+     "Damping Low Peak Ratio": "0.75 x",
+     "Damping Low Peak Q": "2.00",
+     "Damping High Peak Freq": "1960 Hz",
+     "Damping High Peak Ratio": "0.70 x",
+     "Damping High Peak Q": "0.88",
+     "Damping High Shelf Freq": "5500 Hz",
+     "Damping High Shelf Ratio": "0.88 x",
+     "Damping High Shelf Q": "0.89",
+     "EQ On/Off": "1",
+     "Low Cut On/Off": "0",
+     "Low Cut Freq": "20.0 Hz",
+     "Low Cut Q": "0.71",
+     "Low Shelf On/Off": "1",
+     "Low Shelf Freq": "200 Hz",
+     "Low Shelf Gain": "0.0 dB",
+     "Low Shelf Q": "1.00",
+     "Low Peak On/Off": "1",
+     "Low Peak Freq": "500 Hz",
+     "Low Peak Gain": "0.0 dB",
+     "Low Peak Q": "0.60",
+     "High Peak On/Off": "1",
+     "High Peak Freq": "2000 Hz",
+     "High Peak Gain": "0.0 dB",
+     "High Peak Q": "0.60",
+     "High Shelf On/Off": "1",
+     "High Shelf Freq": "5000 Hz",
+     "High Shelf Gain": "0.0 dB",
+     "High Shelf Q": "1.00",
+     "High Cut On/Off": "1",
+     "High Cut Freq": "10400 Hz",
+     "High Cut Q": "0.71",
+     "Visualizer": "1"
+    }
+   }
   },
   "scrubbed": {
    "Alternatives/000/ProjectData": {
@@ -71001,7 +71098,7 @@
  },
  "stockfx-dr-spots-13-0": {
   "path": "stockfx-r02-dr-spots-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-dr-spots",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-dr-spots; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "moved": {
@@ -71723,6 +71820,61 @@
       "after": 99.0
      }
     }
+   },
+   "shown_13_0_1": {
+    "ChromaVerb": {
+     "Dry": "99 %",
+     "Wet": "51 %",
+     "Predelay Sync": "1",
+     "DecayTime Sync": "1",
+     "Attack": "1 %",
+     "Size": "61 %",
+     "Density": "61 %",
+     "Distance": "51 %",
+     "Width": "101 %",
+     "Mono Maker": "1",
+     "Mono Maker Freq": "21 Hz",
+     "Freeze": "0",
+     "Modulation Depth": "26 %",
+     "Modulation Speed": "0.51 Hz",
+     "Modulation Smoothing": "13 %",
+     "Damping Low Shelf Freq": "215 Hz",
+     "Damping Low Shelf Ratio": "1.00 x",
+     "Damping Low Shelf Q": "0.80",
+     "Damping Low Peak Freq": "540 Hz",
+     "Damping Low Peak Ratio": "0.76 x",
+     "Damping Low Peak Q": "2.10",
+     "Damping High Peak Freq": "2000 Hz",
+     "Damping High Peak Ratio": "0.71 x",
+     "Damping High Peak Q": "0.93",
+     "Damping High Shelf Freq": "5400 Hz",
+     "Damping High Shelf Ratio": "0.89 x",
+     "Damping High Shelf Q": "0.95",
+     "EQ On/Off": "0",
+     "Low Cut On/Off": "1",
+     "Low Cut Freq": "20.5 Hz",
+     "Low Cut Q": "0.75",
+     "Low Shelf On/Off": "0",
+     "Low Shelf Freq": "205 Hz",
+     "Low Shelf Gain": "+0.5 dB",
+     "Low Shelf Q": "1.10",
+     "Low Peak On/Off": "0",
+     "Low Peak Freq": "510 Hz",
+     "Low Peak Gain": "+0.5 dB",
+     "Low Peak Q": "0.64",
+     "High Peak On/Off": "0",
+     "High Peak Freq": "1960 Hz",
+     "High Peak Gain": "+0.5 dB",
+     "High Peak Q": "0.64",
+     "High Shelf On/Off": "0",
+     "High Shelf Freq": "5100 Hz",
+     "High Shelf Gain": "+0.5 dB",
+     "High Shelf Q": "1.10",
+     "High Cut On/Off": "0",
+     "High Cut Freq": "10200 Hz",
+     "High Cut Q": "0.75",
+     "Visualizer": "0"
+    }
    }
   },
   "scrubbed": {
@@ -72412,7 +72564,7 @@
  },
  "stockfx-eq-defaults-13-0": {
   "path": "stockfx-e01-eq-defaults-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-eq-defaults",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-eq-defaults; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "types": {
@@ -72427,7 +72579,64 @@
    },
    "third_party_slots": [
     3
-   ]
+   ],
+   "shown_13_0_1": {
+    "Multipressor": {
+     "Lookahead": "2.000 ms",
+     "Band 4 Xover Frequency 3/4": "7500 Hz",
+     "Band 4 Response": "50 ms",
+     "Band 4 Reduction": "0.0 dB",
+     "Band 4 Exp. Threshold": "-50.0 dB",
+     "Band 4 Exp. Ratio": "1.00",
+     "Band 4 Comp. Threshold": "-12.0 dB",
+     "Band 4 Comp. Ratio": "2.022",
+     "Band 4 Make Up": "0.0 dB",
+     "Band 4 Attack": "2.0 ms",
+     "Band 4 Release": "49.0 ms",
+     "Band 4 Monitor": "1",
+     "Band 3 Xover Frequency 2/3": "1100 Hz",
+     "Band 3 Response": "100 ms",
+     "Band 3 Reduction": "0.0 dB",
+     "Band 3 Exp. Threshold": "-50.0 dB",
+     "Band 3 Exp. Ratio": "1.00",
+     "Band 3 Comp. Threshold": "-15.0 dB",
+     "Band 3 Comp. Ratio": "2.022",
+     "Band 3 Make Up": "0.0 dB",
+     "Band 3 Attack": "2.0 ms",
+     "Band 3 Release": "49.0 ms",
+     "Band 3 Monitor": "1",
+     "Band 2 Xover Frequency 1/2": "160 Hz",
+     "Band 2 Response": "100 ms",
+     "Band 2 Reduction": "0.0 dB",
+     "Band 2 Exp. Threshold": "-50.0 dB",
+     "Band 2 Exp. Ratio": "1.00",
+     "Band 2 Comp. Threshold": "-15.0 dB",
+     "Band 2 Comp. Ratio": "2.022",
+     "Band 2 Make Up": "0.0 dB",
+     "Band 2 Attack": "2.0 ms",
+     "Band 2 Release": "49.0 ms",
+     "Band 2 Monitor": "1",
+     "Band 1 Response": "200 ms",
+     "Band 1 Reduction": "0.0 dB",
+     "Band 1 Exp. Threshold": "-50.0 dB",
+     "Band 1 Exp. Ratio": "1.00",
+     "Band 1 Comp. Threshold": "-18.0 dB",
+     "Band 1 Comp. Ratio": "2.511",
+     "Band 1 Make Up": "0.0 dB",
+     "Band 1 Attack": "2.0 ms",
+     "Band 1 Release": "61.0 ms",
+     "Band 1 Monitor": "1",
+     "Master Gain": "0.0",
+     "Auto Gain": "0",
+     "Band 4 Bypass": "0",
+     "Band 3 Bypass": "0",
+     "Band 2 Bypass": "0",
+     "Band 1 Bypass": "0",
+     "Band 4 Solo": "0",
+     "Band 3 Solo": "0",
+     "Band 1 Solo": "0"
+    }
+   }
   }
  },
  "stockfx-eq-mono-13-0": {
@@ -72439,7 +72648,7 @@
  },
  "stockfx-eq-spots-13-0": {
   "path": "stockfx-e02-eq-spots-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-eq-spots",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-eq-spots; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "moved": {
@@ -73191,12 +73400,69 @@
       "after": 1.0
      }
     }
+   },
+   "shown_13_0_1": {
+    "Multipressor": {
+     "Lookahead": "2.200 ms",
+     "Band 4 Xover Frequency 3/4": "7900 Hz",
+     "Band 4 Response": "52 ms",
+     "Band 4 Reduction": "-0.5 dB",
+     "Band 4 Exp. Threshold": "-49.0 dB",
+     "Band 4 Exp. Ratio": "1.01",
+     "Band 4 Comp. Threshold": "-11.5 dB",
+     "Band 4 Comp. Ratio": "2.066",
+     "Band 4 Make Up": "0.5 dB",
+     "Band 4 Attack": "2.5 ms",
+     "Band 4 Release": "52.0 ms",
+     "Band 4 Monitor": "0",
+     "Band 3 Xover Frequency 2/3": "1200 Hz",
+     "Band 3 Response": "102 ms",
+     "Band 3 Reduction": "-0.5 dB",
+     "Band 3 Exp. Threshold": "-49.0 dB",
+     "Band 3 Exp. Ratio": "1.01",
+     "Band 3 Comp. Threshold": "-14.5 dB",
+     "Band 3 Comp. Ratio": "2.066",
+     "Band 3 Make Up": "0.5 dB",
+     "Band 3 Attack": "2.5 ms",
+     "Band 3 Release": "52.0 ms",
+     "Band 3 Monitor": "0",
+     "Band 2 Xover Frequency 1/2": "170 Hz",
+     "Band 2 Response": "102 ms",
+     "Band 2 Reduction": "-0.5 dB",
+     "Band 2 Exp. Threshold": "-49.0 dB",
+     "Band 2 Exp. Ratio": "1.01",
+     "Band 2 Comp. Threshold": "-14.5 dB",
+     "Band 2 Comp. Ratio": "2.066",
+     "Band 2 Make Up": "0.5 dB",
+     "Band 2 Attack": "2.5 ms",
+     "Band 2 Release": "52.0 ms",
+     "Band 2 Monitor": "0",
+     "Band 1 Response": "198 ms",
+     "Band 1 Reduction": "-0.5 dB",
+     "Band 1 Exp. Threshold": "-49.0 dB",
+     "Band 1 Exp. Ratio": "1.01",
+     "Band 1 Comp. Threshold": "-17.5 dB",
+     "Band 1 Comp. Ratio": "2.555",
+     "Band 1 Make Up": "0.5 dB",
+     "Band 1 Attack": "2.5 ms",
+     "Band 1 Release": "65.0 ms",
+     "Band 1 Monitor": "0",
+     "Master Gain": "0.4",
+     "Auto Gain": "1",
+     "Band 4 Bypass": "1",
+     "Band 3 Bypass": "1",
+     "Band 2 Bypass": "1",
+     "Band 1 Bypass": "1",
+     "Band 4 Solo": "1",
+     "Band 3 Solo": "1",
+     "Band 1 Solo": "1"
+    }
    }
   }
  },
  "stockfx-mfx-defaults-13-0": {
   "path": "stockfx-x01-mfx-defaults-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-mfx-defaults",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-mfx-defaults; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "types": {
@@ -73212,6 +73478,33 @@
     "Remix FX": 2466,
     "Phat FX": 2296,
     "Binaural Post-Processing": 1590
+   },
+   "shown_13_0_1": {
+    "Beat Breaker": {
+     "Slice De-click": "50 %",
+     "Output Beat Enable": "0",
+     "Time Enable": "1",
+     "Repeat Enable": "1",
+     "Filter Cutoff Enable": "1",
+     "Filter Resonance Enable": "1",
+     "Volume Enable": "0",
+     "Pan Enable": "0",
+     "Time Start Probability": "50 %",
+     "Time Start Intensity": "50 %",
+     "Time Slope Probability": "0 %",
+     "Time Slope Intensity": "50 %",
+     "Time Curve Probability": "0 %",
+     "Repeat 3": "1"
+    },
+    "Remix FX": {
+     "Filter Drive": "0.00",
+     "Motion X": "0.00",
+     "Motion Y": "0.00",
+     "Orbit Depth": "0.00",
+     "Repeater Mix": "0.00",
+     "Reverb Mix": "0.00",
+     "Delay Feedback": "0.00"
+    }
    }
   }
  },
@@ -73236,7 +73529,7 @@
  },
  "stockfx-mfx-spots-13-0": {
   "path": "stockfx-x02-mfx-spots-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-mfx-spots",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-mfx-spots; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "moved": {
@@ -75088,6 +75381,33 @@
       "after": 99.8
      }
     }
+   },
+   "shown_13_0_1": {
+    "Beat Breaker": {
+     "Slice De-click": "51 %",
+     "Output Beat Enable": "1",
+     "Time Enable": "0",
+     "Repeat Enable": "0",
+     "Filter Cutoff Enable": "0",
+     "Filter Resonance Enable": "0",
+     "Volume Enable": "1",
+     "Pan Enable": "1",
+     "Time Start Probability": "51 %",
+     "Time Start Intensity": "51 %",
+     "Time Slope Probability": "1 %",
+     "Time Slope Intensity": "51 %",
+     "Time Curve Probability": "1 %",
+     "Repeat 3": "2"
+    },
+    "Remix FX": {
+     "Filter Drive": "0.01",
+     "Motion X": "0.01",
+     "Motion Y": "0.01",
+     "Orbit Depth": "0.01",
+     "Repeater Mix": "0.01",
+     "Reverb Mix": "0.01",
+     "Delay Feedback": "0.01"
+    }
    }
   }
  },
@@ -75552,7 +75872,7 @@
  },
  "stockfx-util-defaults-13-0": {
   "path": "stockfx-u01-util-defaults-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-util-defaults",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-util-defaults; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "types": {
@@ -75578,6 +75898,12 @@
     "Tuner": 1208,
     "Gain": 815,
     "Test Oscillator": 1397
+   },
+   "shown_13_0_1": {
+    "Tuner": {
+     "Reference": "440.0 Hz",
+     "Output Mute": "0"
+    }
    }
   }
  },
@@ -75595,7 +75921,7 @@
  },
  "stockfx-util-spots-13-0": {
   "path": "stockfx-u02-util-spots-13-0.logicx",
-  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-util-spots",
+  "note": "Logic Pro 13.0 (7801)'s re-save of stockfx-util-spots; `shown_13_0_1` holds what Logic Pro 13.0.1's Controls view showed for the table's rows of the plug-ins Logic 13 restates (read through accessibility on a copy, no save, 2026-12-23)",
   "facts": {
    "channel": "Audio 2",
    "moved": {
@@ -75738,6 +76064,12 @@
       "before": 0.0,
       "after": 1.0
      }
+    }
+   },
+   "shown_13_0_1": {
+    "Tuner": {
+     "Reference": "440.0 Hz",
+     "Output Mute": "0"
     }
    }
   }
@@ -79138,6 +79470,6541 @@
      "Lookahead": "2.0 ms"
     }
    }
+  }
+ },
+ "send-two-eq-ours-13-0": {
+  "path": "send-two-eq-ours-13-0.logicx",
+  "note": "logic add-plugin --plugin 'Channel EQ' --channel 'Audio 1' on tracks-two-audio-13-0-logic (format 2514), then send --add 'Audio 1=Bus 1' and --add 'Audio 1=Bus 2' on that copy: the song before a third send (2026-12-23)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "tracks-two-audio-13-0-logic",
+   "base": 2,
+   "sends": [
+    1,
+    2
+   ],
+   "slots": [
+    [
+     "Channel EQ",
+     2
+    ]
+   ]
+  }
+ },
+ "send-third-ours-13-0": {
+  "path": "send-third-ours-13-0.logicx",
+  "note": "logic send --add 'Audio 1=Bus 3' on send-two-eq-ours-13-0: the slots moved from key 2 to key 4, with the channel records' and the count record's copies of the base (2026-12-23)",
+  "facts": {
+   "format": 2514,
+   "tracks": 2,
+   "input": "send-two-eq-ours-13-0",
+   "base": 4,
+   "sends": [
+    1,
+    2,
+    3
+   ],
+   "slots": [
+    [
+     "Channel EQ",
+     4
+    ]
+   ]
+  }
+ },
+ "stack-summing-ours-13-0": {
+  "path": "stack-summing-ours-13-0.logicx",
+  "note": "logic stack-create --summing --name Drums --track 'Audio 1' --track 'Audio 2' on tracks-two-audio-13-0-logic (format 2514) (2026-12-23)",
+  "facts": {
+   "format": 2514,
+   "tracks": 3,
+   "input": "tracks-two-audio-13-0-logic",
+   "stacks": [
+    [
+     "Drums",
+     "summing",
+     "Aux 1",
+     [
+      "Audio 1",
+      "Audio 2"
+     ]
+    ]
+   ],
+   "rows": [
+    [
+     "Drums",
+     "Aux 1"
+    ],
+    [
+     "Audio 1",
+     "Audio 1"
+    ],
+    [
+     "Audio 2",
+     "Audio 2"
+    ]
+   ],
+   "outputs": {
+    "Aux 1": "Output 1-2",
+    "Audio 1": "Bus 1",
+    "Audio 2": "Bus 1"
+   },
+   "input_of": {
+    "Aux 1": "Bus 1"
+   }
+  }
+ },
+ "takes-a01-base-13-0-1-logic": {
+  "path": "takes-a01-base-13-0-1.logicx",
+  "note": "Logic 13.0.1, two files of four bars at bar 1 on Audio 1 and Audio 2, two of two bars one after the other on Audio 3",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "take-b",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 4
+   }
+  }
+ },
+ "takes-a02-packed-13-0-1-logic": {
+  "path": "takes-a02-packed-13-0-1.logicx",
+  "note": "Logic 13.0.1, the regions on Audio 1 and Audio 2 packed into a take folder; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "take",
+    "take-b.wav": "played"
+   },
+   "take_folders": [
+    {
+     "name": "Audio 1",
+     "row": 1,
+     "start": 38400,
+     "plays": 2,
+     "lanes": [
+      [
+       [
+        0,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ],
+      [
+       [
+        4,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ]
+     ],
+     "takes": [
+      null
+     ]
+    }
+   ]
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 8
+   }
+  }
+ },
+ "takes-a03-other-take-13-0-1-logic": {
+  "path": "takes-a03-other-take-13-0-1.logicx",
+  "note": "Logic 13.0.1, the folder's other take selected; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "take"
+   },
+   "take_folders": [
+    {
+     "name": "Audio 1",
+     "row": 1,
+     "start": 38400,
+     "plays": 1,
+     "lanes": [
+      [
+       [
+        0,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ],
+      [
+       [
+        4,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ]
+     ],
+     "takes": [
+      null
+     ]
+    }
+   ],
+   "shown": {
+    "folder_named": "Audio 1: 2 - take-a"
+   }
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 12
+   }
+  }
+ },
+ "takes-a04-comp-13-0-1-logic": {
+  "path": "takes-a04-comp-13-0-1.logicx",
+  "note": "Logic 13.0.1, a comp swiped from both takes; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": [
+    {
+     "name": "Audio 1",
+     "row": 1,
+     "start": 38400,
+     "plays": 3,
+     "lanes": [
+      [
+       [
+        0,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ],
+      [
+       [
+        4,
+        0,
+        38400,
+        352800,
+        0
+       ]
+      ],
+      [
+       [
+        0,
+        1,
+        38400,
+        88200,
+        0
+       ],
+       [
+        4,
+        1,
+        42240,
+        88200,
+        88200
+       ],
+       [
+        0,
+        2,
+        46080,
+        176400,
+        176400
+       ]
+      ]
+     ],
+     "takes": [
+      1,
+      2,
+      1
+     ]
+    }
+   ],
+   "shown": {
+    "undo_reads": "Undo Edit Comp",
+    "folder_named": "Audio 1: 2 - Comp A"
+   }
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 16
+   }
+  }
+ },
+ "takes-a05-flatten-13-0-1-logic": {
+  "path": "takes-a05-flatten-13-0-1.logicx",
+  "note": "Logic 13.0.1, that comp flattened; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 20
+   }
+  }
+ },
+ "takes-a06-row-packed-13-0-1-logic": {
+  "path": "takes-a06-row-packed-13-0-1.logicx",
+  "note": "Logic 13.0.1, the two regions on Audio 3 packed: Logic makes a comp of regions that follow each other; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell",
+    "Pack Take Folder"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": [
+    {
+     "name": "Audio 3",
+     "row": 3,
+     "start": 38400,
+     "plays": 1,
+     "lanes": [
+      [
+       [
+        8,
+        0,
+        38400,
+        176400,
+        0
+       ],
+       [
+        12,
+        0,
+        46080,
+        176400,
+        0
+       ]
+      ]
+     ],
+     "takes": [
+      null,
+      null
+     ]
+    }
+   ]
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 24
+   }
+  }
+ },
+ "takes-a07-row-flatten-13-0-1-logic": {
+  "path": "takes-a07-row-flatten-13-0-1.logicx",
+  "note": "Logic 13.0.1, that folder flattened; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell",
+    "Pack Take Folder",
+    "Flatten Take Folder/Cell"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 28
+   }
+  }
+ },
+ "takes-a08-unpack-13-0-1-logic": {
+  "path": "takes-a08-unpack-13-0-1.logicx",
+  "note": "Logic 13.0.1, the swiped comp's folder unpacked to new tracks; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 5",
+     "name": "Audio 1: take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 4",
+     "name": "Audio 1: take-b",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Unpack Take Folder"
+   ],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Audio 4",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 20
+   }
+  }
+ },
+ "takes-a09-merge-13-0-1-logic": {
+  "path": "takes-a09-merge-13-0-1.logicx",
+  "note": "Logic 13.0.1, the swiped comp flattened and merged; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1 - Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "Audio 1 - Comp A.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folders"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "Audio 1 - Comp A.wav": "played",
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "unplayed",
+    "take-b.wav": "unplayed"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 22
+   }
+  }
+ },
+ "dup-a01-base-13-0-1-logic": {
+  "path": "dup-a01-base-13-0-1.logicx",
+  "note": "Logic 13.0.1, Audio 1 with two effects, a send, fader -3 and pan 20; Audio 2 in a folder stack; Audio 3 in a summing stack; Audio 4 in a group; an instrument track",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo"
+   ],
+   "tracks": 7,
+   "track_names": [
+    "Audio 1",
+    "Fold",
+    "Audio 2",
+    "Sum",
+    "Audio 3",
+    "Audio 4",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-a02-flat-13-0-1-logic": {
+  "path": "dup-a02-flat-13-0-1.logicx",
+  "note": "Logic 13.0.1, New Track With Duplicate Settings on Audio 1; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track"
+   ],
+   "tracks": 8,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Sum",
+    "Audio 3",
+    "Audio 4",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Audio 1",
+     "Audio 5",
+     "Fold",
+     "Audio 2",
+     "Sum",
+     "Audio 3",
+     "Audio 4",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "dup-a03-folder-13-0-1-logic": {
+  "path": "dup-a03-folder-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on Audio 2, in a folder stack; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track",
+    "Create Track"
+   ],
+   "tracks": 9,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 4",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Audio 1",
+     "Audio 5",
+     "Fold",
+     "Audio 2",
+     "Audio 6",
+     "Sum",
+     "Audio 3",
+     "Audio 4",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "dup-a04-summing-13-0-1-logic": {
+  "path": "dup-a04-summing-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on Audio 3, in a summing stack; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track",
+    "Create Track",
+    "Create Track"
+   ],
+   "tracks": 10,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Audio 1",
+     "Audio 5",
+     "Fold",
+     "Audio 2",
+     "Audio 6",
+     "Sum",
+     "Audio 3",
+     "Audio 7",
+     "Audio 4",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "dup-a05-instrument-13-0-1-logic": {
+  "path": "dup-a05-instrument-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on the instrument track; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track",
+    "Create Track",
+    "Create Track",
+    "Create Track"
+   ],
+   "tracks": 11,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Keys",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Audio 1",
+     "Audio 5",
+     "Fold",
+     "Audio 2",
+     "Audio 6",
+     "Sum",
+     "Audio 3",
+     "Audio 7",
+     "Audio 4",
+     "Keys",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "dup-a06-group-13-0-1-logic": {
+  "path": "dup-a06-group-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on Audio 4, in a group; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track",
+    "Create Track",
+    "Create Track",
+    "Create Track",
+    "Create Track"
+   ],
+   "tracks": 12,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Audio 8",
+    "Keys",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Audio 1",
+     "Audio 5",
+     "Fold",
+     "Audio 2",
+     "Audio 6",
+     "Sum",
+     "Audio 3",
+     "Audio 7",
+     "Audio 4",
+     "Audio 8",
+     "Keys",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "gone-t01-base-13-0-1-logic": {
+  "path": "gone-t01-base-13-0-1.logicx",
+  "note": "Logic 13.0.1, an audio track, a summing stack of two audio tracks, an instrument track",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Sum",
+    "Audio 2",
+    "Audio 3",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "gone-t02-audio-13-0-1-logic": {
+  "path": "gone-t02-audio-13-0-1.logicx",
+  "note": "Logic 13.0.1, Track > Delete Track on the audio track Audio 1; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Delete Tracks"
+   ],
+   "tracks": 4,
+   "track_names": [
+    "Sum",
+    "Audio 2",
+    "Audio 3",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Sum",
+     "Audio 2",
+     "Audio 3",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "gone-t03-instrument-13-0-1-logic": {
+  "path": "gone-t03-instrument-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on the instrument track Keys; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Delete Tracks",
+    "Delete Tracks"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Sum",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Sum",
+     "Audio 2",
+     "Audio 3"
+    ]
+   }
+  }
+ },
+ "gone-t04-in-summing-13-0-1-logic": {
+  "path": "gone-t04-in-summing-13-0-1.logicx",
+  "note": "Logic 13.0.1, the same on Audio 2 inside the summing stack, which stays with Audio 3; one change on the save it was made from",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Delete Tracks",
+    "Delete Tracks",
+    "Delete Tracks"
+   ],
+   "tracks": 2,
+   "track_names": [
+    "Sum",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": [],
+   "shown": {
+    "rows": [
+     "Sum",
+     "Audio 3"
+    ]
+   }
+  }
+ },
+ "files-a01-base-13-0-1-logic": {
+  "path": "files-a01-base-13-0-1.logicx",
+  "note": "Logic 13.0.1, three files, each played by a region, one of the regions muted",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "unplayed",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "unplayed.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "part-one",
+     "start": 53760,
+     "loop": false,
+     "muted": true,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "take-a.wav": "played",
+    "unplayed.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 3
+   }
+  }
+ },
+ "files-a02-unplayed-13-0-1-logic": {
+  "path": "files-a02-unplayed-13-0-1.logicx",
+  "note": "Logic 13.0.1, the region of one file deleted, its file kept; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "part-one",
+     "start": 53760,
+     "loop": false,
+     "muted": true,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Delete"
+   ],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "take-a.wav": "played",
+    "unplayed.wav": "unplayed"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 3
+   }
+  }
+ },
+ "files-a03-clean-13-0-1-logic": {
+  "path": "files-a03-clean-13-0-1.logicx",
+  "note": "Logic 13.0.1, File > Project Management > Clean Up, Delete Unused Audio Files; one change on the save it was made from",
+  "facts": {
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "part-one",
+     "start": 53760,
+     "loop": false,
+     "muted": true,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Delete"
+   ],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "take-a.wav": "played"
+   },
+   "take_folders": [],
+   "shown": {
+    "clean_up_boxes_ticked": [
+     "Delete Unused Audio Files",
+     "Delete Unreferenced Audio Files",
+     "Delete Backups"
+    ],
+    "clean_up_lists": [
+     "unplayed.wav"
+    ]
+   }
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 2
+   }
+  }
+ },
+ "send-third-ours-resave-13-0-1": {
+  "path": "send-third-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of send-third-ours-13-0: a third send on Audio 1, the slots at key 4",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "slot_base": 4,
+   "channel_bases": [
+    4
+   ],
+   "count_base": [
+    4
+   ],
+   "sends": [
+    3
+   ]
+  }
+ },
+ "stack-summing-ours-resave-13-0-1": {
+  "path": "stack-summing-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of stack-summing-ours-13-0: a summing stack Drums over Audio 1 and Audio 2",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Drums",
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "slot_base": 2,
+   "channel_bases": [
+    2
+   ],
+   "count_base": [
+    2
+   ],
+   "sends": []
+  }
+ },
+ "stereofx-chorus-base-13-0-1": {
+  "path": "stereofx-01-chorus-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-chorus-base, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Chorus",
+   "row": "D-Mode",
+   "shown": "0"
+  }
+ },
+ "stereofx-chorus-row-13-0-1": {
+  "path": "stereofx-01-chorus-row-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-chorus-row, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Chorus",
+   "row": "D-Mode",
+   "shown": "1",
+   "word": 4
+  }
+ },
+ "stereofx-modulation-delay-base-13-0-1": {
+  "path": "stereofx-02-modulation-delay-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-modulation-delay-base, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Modulation Delay",
+   "row": "D-Mode",
+   "shown": "0"
+  }
+ },
+ "stereofx-modulation-delay-row-13-0-1": {
+  "path": "stereofx-02-modulation-delay-row-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-modulation-delay-row, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Modulation Delay",
+   "row": "D-Mode",
+   "shown": "1",
+   "word": 24
+  }
+ },
+ "stereofx-scanner-vibrato-base-13-0-1": {
+  "path": "stereofx-03-scanner-vibrato-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-scanner-vibrato-base, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Scanner Vibrato",
+   "row": "Stereo Phase",
+   "shown": "Free",
+   "slider_ends": {
+    "Depth": [
+     "-1.00",
+     "1.00"
+    ],
+    "Left Rate": [
+     "1.00",
+     "8.00"
+    ],
+    "Right Rate": [
+     "1.00",
+     "8.00"
+    ],
+    "Stereo Phase": [
+     "Free",
+     "360"
+    ]
+   }
+  }
+ },
+ "stereofx-scanner-vibrato-row-13-0-1": {
+  "path": "stereofx-03-scanner-vibrato-row-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stereofx-scanner-vibrato-row, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 4",
+   "plugin": "Scanner Vibrato",
+   "row": "Stereo Phase",
+   "shown": "0",
+   "word": 5
+  }
+ },
+ "stockfx-autofilter-sync-off-defaults-13-0-1": {
+  "path": "stockfx-i04-autofilter-sync-off-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of stockfx-autofilter-sync-off-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "slot": 1,
+   "plugin": "AutoFilter",
+   "shown": {
+    "Beat Sync": "0",
+    "LFO Rate": "0.951 Hz"
+   },
+   "slider_ends": {
+    "LFO Rate": [
+     "0.001 Hz",
+     "10000 Hz"
+    ],
+    "Dry Signal": [
+     "0.000 %",
+     "200.0 %"
+    ],
+    "Stereo Spread": [
+     "-1.00",
+     "1.00"
+    ]
+   }
+  }
+ },
+ "master-adl-gain-logic-13-0-1": {
+  "path": "master-c17-adlimiter-gain-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-adl-gain-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Adaptive Limiter",
+   "parameter": "Gain",
+   "before": "3.0 dB",
+   "after": "3.1 dB",
+   "value": 3.1
+  }
+ },
+ "master-adl-lookahead-logic-13-0-1": {
+  "path": "master-c19-adlimiter-lookahead-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-adl-lookahead-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Adaptive Limiter",
+   "parameter": "Lookahead",
+   "before": "50 ms",
+   "after": "51 ms",
+   "value": 51
+  }
+ },
+ "master-adl-out-ceiling-logic-13-0-1": {
+  "path": "master-c18-adlimiter-out-ceiling-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-adl-out-ceiling-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Adaptive Limiter",
+   "parameter": "Out Ceiling",
+   "before": "0.0 dB",
+   "after": "-0.1 dB",
+   "value": -0.1
+  }
+ },
+ "master-adl-remove-dc-logic-13-0-1": {
+  "path": "master-c20-adlimiter-remove-dc-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-adl-remove-dc-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Adaptive Limiter",
+   "parameter": "Remove DC",
+   "before": "on",
+   "after": "off",
+   "value": 0
+  }
+ },
+ "master-lim-gain-logic-13-0-1": {
+  "path": "master-c21-limiter-gain-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lim-gain-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Limiter",
+   "parameter": "Gain",
+   "before": "0.0 dB",
+   "after": "+0.1 dB",
+   "value": 0.1
+  }
+ },
+ "master-lim-lookahead-logic-13-0-1": {
+  "path": "master-c24-limiter-lookahead-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lim-lookahead-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Limiter",
+   "parameter": "Lookahead",
+   "before": "5.0 ms",
+   "after": "5.1 ms",
+   "value": 5.1
+  }
+ },
+ "master-lim-mode-logic-13-0-1": {
+  "path": "master-c26-limiter-mode-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lim-mode-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "plugin": "Limiter",
+   "parameter": "Limiter Mode",
+   "before": "Precision",
+   "after": "Legacy",
+   "word": 8
+  }
+ },
+ "master-lim-output-level-logic-13-0-1": {
+  "path": "master-c22-limiter-output-level-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lim-output-level-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Limiter",
+   "parameter": "Output Level",
+   "before": "-0.0 dB",
+   "after": "-0.1 dB",
+   "value": -0.1
+  }
+ },
+ "master-lim-release-logic-13-0-1": {
+  "path": "master-c23-limiter-release-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lim-release-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Limiter",
+   "parameter": "Release",
+   "before": "250.0 ms",
+   "after": "260.0 ms",
+   "value": 260
+  }
+ },
+ "master-lpeq-lowcut-on-logic-13-0-1": {
+  "path": "master-c12-lpeq-lowcut-on-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lpeq-lowcut-on-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Linear Phase EQ",
+   "parameter": "Low Cut",
+   "before": "off",
+   "after": "on (20 Hz, 12 dB/Oct)",
+   "value": 1
+  }
+ },
+ "master-lpeq-peak3-freq-logic-13-0-1": {
+  "path": "master-c10-lpeq-peak3-freq-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lpeq-peak3-freq-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Linear Phase EQ",
+   "parameter": "Peak 3 Frequency",
+   "before": "750 Hz",
+   "after": "755 Hz",
+   "value": 755
+  }
+ },
+ "master-lpeq-peak3-gain-logic-13-0-1": {
+  "path": "master-c09-lpeq-peak3-gain-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lpeq-peak3-gain-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Linear Phase EQ",
+   "parameter": "Peak 3 Gain",
+   "before": "0.0 dB",
+   "after": "+0.1 dB",
+   "value": 0.1
+  }
+ },
+ "master-lpeq-peak3-q-logic-13-0-1": {
+  "path": "master-c11-lpeq-peak3-q-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-lpeq-peak3-q-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Linear Phase EQ",
+   "parameter": "Peak 3 Q",
+   "before": "0.60",
+   "after": "0.64",
+   "value": 0.64
+  }
+ },
+ "master-mp-band1-makeup-logic-13-0-1": {
+  "path": "master-c15-multipressor-band1-makeup-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-mp-band1-makeup-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Multipressor",
+   "parameter": "Band 1 Make Up",
+   "before": "0.0 dB",
+   "after": "0.5 dB",
+   "value": 0.5
+  }
+ },
+ "master-mp-band1-ratio-logic-13-0-1": {
+  "path": "master-c14-multipressor-band1-ratio-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-mp-band1-ratio-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Multipressor",
+   "parameter": "Band 1 Comp. Ratio",
+   "before": "2.511",
+   "after": "2.555",
+   "value": 2.5556
+  }
+ },
+ "master-mp-band1-threshold-logic-13-0-1": {
+  "path": "master-c13-multipressor-band1-threshold-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-mp-band1-threshold-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Multipressor",
+   "parameter": "Band 1 Comp. Threshold",
+   "before": "-18.0 dB",
+   "after": "-17.5 dB",
+   "value": -17.5
+  }
+ },
+ "master-mp-xover-1-2-logic-13-0-1": {
+  "path": "master-c16-multipressor-xover-1-2-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-mp-xover-1-2-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "plugin": "Multipressor",
+   "parameter": "Band 2 Xover Frequency 1/2",
+   "before": "160 Hz",
+   "after": "170 Hz",
+   "value": 170
+  }
+ },
+ "master-ours-resave-logic-13-0-1": {
+  "path": "master-c25-ours-resaved-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-ours-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ],
+   "config": "config/example-mastering.json",
+   "shown": {
+    "Low Cut On/Off": "1",
+    "Low Cut Frequency": "30.0 Hz",
+    "Peak 3 Frequency": "800 Hz",
+    "Peak 3 Gain": "+1.5 dB",
+    "Peak 3 Q-Factor": "0.79",
+    "Band 1 Comp. Threshold": "-20.0 dB",
+    "Band 1 Comp. Ratio": "2.511",
+    "Band 1 Make Up": "1.0 dB",
+    "Adaptive Limiter Gain": "2.0 dB",
+    "Out Ceiling": "-0.3 dB",
+    "Adaptive Limiter Lookahead": "50 ms",
+    "Remove DC": "1",
+    "Limiter Gain": "0.0 dB",
+    "Limiter Lookahead": "5.0 ms",
+    "Release": "250.0 ms",
+    "Output Level": "-0.1 dB"
+   }
+  }
+ },
+ "master-out-adaptive-limiter-logic-13-0-1": {
+  "path": "master-c03-adaptive-limiter-stereo-out-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-out-adaptive-limiter-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter"
+   ]
+  }
+ },
+ "master-out-limiter-logic-13-0-1": {
+  "path": "master-c04-limiter-stereo-out-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-out-limiter-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ]
+  }
+ },
+ "master-out-lpeq-logic-13-0-1": {
+  "path": "master-c01-lpeq-stereo-out-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-out-lpeq-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "inserts": [
+    "Linear Phase EQ"
+   ]
+  }
+ },
+ "master-out-multipressor-logic-13-0-1": {
+  "path": "master-c02-multipressor-stereo-out-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-out-multipressor-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor"
+   ]
+  }
+ },
+ "master-track-adaptive-limiter-logic-13-0-1": {
+  "path": "master-c07-adaptive-limiter-audio-1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-track-adaptive-limiter-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter"
+   ],
+   "stereo_out_inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ]
+  }
+ },
+ "master-track-limiter-logic-13-0-1": {
+  "path": "master-c08-limiter-audio-1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-track-limiter-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ],
+   "stereo_out_inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ]
+  }
+ },
+ "master-track-lpeq-logic-13-0-1": {
+  "path": "master-c05-lpeq-audio-1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-track-lpeq-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "inserts": [
+    "Linear Phase EQ"
+   ],
+   "stereo_out_inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ]
+  }
+ },
+ "master-track-multipressor-logic-13-0-1": {
+  "path": "master-c06-multipressor-audio-1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of master-track-multipressor-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "inserts": [
+    "Linear Phase EQ",
+    "Multipressor"
+   ],
+   "stereo_out_inserts": [
+    "Linear Phase EQ",
+    "Multipressor",
+    "Adaptive Limiter",
+    "Limiter"
+   ]
+  }
+ },
+ "effectcheck-channel-eq-code-base-13-0-1": {
+  "path": "effectcheck-p37c-channel-eq-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-channel-eq-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Channel EQ",
+   "bits": 2,
+   "codes": {
+    "Visualize Master Gain": 1,
+    "EQ Scale Shift": 2
+   }
+  }
+ },
+ "effectcheck-channel-eq-code0-13-0-1": {
+  "path": "effectcheck-p37c0-channel-eq-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-channel-eq-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Channel EQ",
+   "bit": 0
+  }
+ },
+ "effectcheck-channel-eq-code1-13-0-1": {
+  "path": "effectcheck-p37c1-channel-eq-code1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-channel-eq-code1, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Channel EQ",
+   "bit": 1
+  }
+ },
+ "effectcheck-channel-eq-defaults-13-0-1": {
+  "path": "effectcheck-p37a-channel-eq-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-channel-eq-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Channel EQ",
+   "type": 236,
+   "variant": 1189,
+   "floats": 52,
+   "rows": 46,
+   "slider_ends": {
+    "Low Cut Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Low Cut Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "Low Shelf Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Low Shelf Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Low Shelf Q-Factor": [
+     "0.10",
+     "2.00"
+    ],
+    "Peak 1 Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Peak 1 Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Peak 1 Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "Peak 2 Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Peak 2 Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Peak 2 Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "Peak 3 Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Peak 3 Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Peak 3 Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "Peak 4 Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "Peak 4 Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Peak 4 Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "High Shelf Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "High Shelf Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "High Shelf Q-Factor": [
+     "0.10",
+     "2.00"
+    ],
+    "High Cut Frequency": [
+     "20.0 Hz",
+     "20000 Hz"
+    ],
+    "High Cut Q-Factor": [
+     "0.10",
+     "100"
+    ],
+    "Master Gain": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ],
+    "Analyzer Top": [
+     "+20 dB",
+     "-40 dB"
+    ],
+    "Analyzer Decay": [
+     "0 dB/s",
+     "30 dB/s"
+    ],
+    "EQ Scale Shift": [
+     "-5",
+     "+5"
+    ]
+   }
+  }
+ },
+ "effectcheck-channel-eq-spots-13-0-1": {
+  "path": "effectcheck-p37b-channel-eq-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-channel-eq-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Channel EQ",
+   "type": 236,
+   "variant": 1189,
+   "moved": {
+    "Low Cut On/Off": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Low Cut Frequency": {
+     "before": 20.0,
+     "after": 20.2
+    },
+    "Low Cut Q-Factor": {
+     "before": 0.71,
+     "after": 0.75
+    },
+    "Low Shelf On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Low Shelf Frequency": {
+     "before": 75.0,
+     "after": 75.5
+    },
+    "Low Shelf Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Low Shelf Q-Factor": {
+     "before": 1.0,
+     "after": 1.1
+    },
+    "Peak 1 On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Peak 1 Frequency": {
+     "before": 100.0,
+     "after": 101.0
+    },
+    "Peak 1 Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Peak 1 Q-Factor": {
+     "before": 0.6,
+     "after": 0.64
+    },
+    "Peak 2 On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Peak 2 Frequency": {
+     "before": 250.0,
+     "after": 252.0
+    },
+    "Peak 2 Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Peak 2 Q-Factor": {
+     "before": 0.3,
+     "after": 0.31
+    },
+    "Peak 3 On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Peak 3 Frequency": {
+     "before": 1040.0,
+     "after": 1050.0
+    },
+    "Peak 3 Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Peak 3 Q-Factor": {
+     "before": 0.41,
+     "after": 0.43
+    },
+    "Peak 4 On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Peak 4 Frequency": {
+     "before": 2500.0,
+     "after": 2520.0
+    },
+    "Peak 4 Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Peak 4 Q-Factor": {
+     "before": 0.2,
+     "after": 0.21
+    },
+    "High Shelf On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "High Shelf Frequency": {
+     "before": 7500.0,
+     "after": 7550.0
+    },
+    "High Shelf Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "High Shelf Q-Factor": {
+     "before": 1.0,
+     "after": 1.1
+    },
+    "High Cut On/Off": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "High Cut Frequency": {
+     "before": 20000.0,
+     "after": 19900.0
+    },
+    "High Cut Q-Factor": {
+     "before": 0.71,
+     "after": 0.75
+    },
+    "Master Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Analyzer On/Off": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Analyzer Top": {
+     "before": 0.0,
+     "after": -5.0
+    },
+    "Analyzer Decay": {
+     "before": 10.0,
+     "after": 12.0
+    },
+    "Gain-Q Coupling": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Oversampling": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Visualize Master Gain": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "EQ Scale Shift": {
+     "before": 0.0,
+     "after": 1.0
+    }
+   }
+  }
+ },
+ "effectcheck-chorus-defaults-13-0-1": {
+  "path": "effectcheck-p38a-chorus-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-chorus-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Chorus",
+   "type": 145,
+   "variant": 94,
+   "floats": 5,
+   "rows": 3,
+   "slider_ends": {
+    "Mix": [
+     "0 %",
+     "100 %"
+    ],
+    "Intensity": [
+     "0.0 %",
+     "100.0 %"
+    ],
+    "Rate": [
+     "0.000 Hz",
+     "20.00 Hz"
+    ]
+   }
+  }
+ },
+ "effectcheck-chorus-spots-13-0-1": {
+  "path": "effectcheck-p38b-chorus-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-chorus-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Chorus",
+   "type": 145,
+   "variant": 94,
+   "moved": {
+    "Mix": {
+     "before": 30.0,
+     "after": 31.0
+    },
+    "Intensity": {
+     "before": 10.0,
+     "after": 10.5
+    },
+    "Rate": {
+     "before": 0.5,
+     "after": 0.533
+    }
+   }
+  }
+ },
+ "effectcheck-flanger-code-base-13-0-1": {
+  "path": "effectcheck-p39c-flanger-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-flanger-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Flanger",
+   "bits": 1,
+   "codes": {
+    "Rate": 1
+   }
+  }
+ },
+ "effectcheck-flanger-code0-13-0-1": {
+  "path": "effectcheck-p39c0-flanger-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-flanger-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Flanger",
+   "bit": 0
+  }
+ },
+ "effectcheck-flanger-defaults-13-0-1": {
+  "path": "effectcheck-p39a-flanger-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-flanger-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Flanger",
+   "type": 146,
+   "variant": 147,
+   "floats": 8,
+   "rows": 5,
+   "slider_ends": {
+    "Mix": [
+     "0 %",
+     "100 %"
+    ],
+    "Intensity": [
+     "0.0 %",
+     "100.0 %"
+    ],
+    "Rate": [
+     "0.000 Hz",
+     "20.000 Hz"
+    ],
+    "Feedback": [
+     "-99 %",
+     "99 %"
+    ]
+   }
+  }
+ },
+ "effectcheck-flanger-spots-13-0-1": {
+  "path": "effectcheck-p39b-flanger-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-flanger-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Flanger",
+   "type": 146,
+   "variant": 147,
+   "moved": {
+    "Mix": {
+     "before": 50.0,
+     "after": 51.0
+    },
+    "Intensity": {
+     "before": 50.0,
+     "after": 51.0
+    },
+    "Rate": {
+     "before": 0.133,
+     "after": 0.166
+    },
+    "Feedback": {
+     "before": 67.0,
+     "after": 69.0
+    },
+    "Rate Sync": {
+     "before": 0.0,
+     "after": 1.0
+    }
+   }
+  }
+ },
+ "effectcheck-modulation-delay-defaults-13-0-1": {
+  "path": "effectcheck-p40a-modulation-delay-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-modulation-delay-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Modulation Delay",
+   "type": 181,
+   "variant": 760,
+   "floats": 25,
+   "rows": 14,
+   "slider_ends": {
+    "Output Mix": [
+     "0 %",
+     "100 %"
+    ],
+    "Flanger/Chorus": [
+     "0 %",
+     "100 %"
+    ],
+    "Mod. Intensity": [
+     "0.0 %",
+     "100.0 %"
+    ],
+    "Rate LFO 1": [
+     "0.000 Hz",
+     "20.000 Hz"
+    ],
+    "Rate LFO 2": [
+     "0.000 Hz",
+     "20.000 Hz"
+    ],
+    "LFO Mix": [
+     "0 %",
+     "100 %"
+    ],
+    "Feedback": [
+     "-99 %",
+     "+99 %"
+    ],
+    "Volume Modulation": [
+     "0 %",
+     "100 %"
+    ],
+    "LFO Phase": [
+     "-180 \u00b0",
+     "+180 \u00b0"
+    ],
+    "Low Cut": [
+     "20 Hz",
+     "500 Hz"
+    ],
+    "High Cut": [
+     "1.0 kHz",
+     "20.0 kHz"
+    ]
+   }
+  }
+ },
+ "effectcheck-modulation-delay-spots-13-0-1": {
+  "path": "effectcheck-p40b-modulation-delay-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-modulation-delay-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Modulation Delay",
+   "type": 181,
+   "variant": 760,
+   "moved": {
+    "Output Mix": {
+     "before": 50.0,
+     "after": 51.0
+    },
+    "Flanger/Chorus": {
+     "before": 50.0,
+     "after": 51.0
+    },
+    "Mod. Intensity": {
+     "before": 25.0,
+     "after": 26.0
+    },
+    "Rate LFO 1": {
+     "before": 0.5,
+     "after": 0.533
+    },
+    "Rate LFO 2": {
+     "before": 1.0,
+     "after": 1.033
+    },
+    "LFO Mix": {
+     "before": 48.0,
+     "after": 49.0
+    },
+    "Feedback": {
+     "before": 15.0,
+     "after": 17.0
+    },
+    "Volume Modulation": {
+     "before": 50.0,
+     "after": 51.0
+    },
+    "De-Warble": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Constant Mod": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "LFO Phase": {
+     "before": 180.0,
+     "after": 170.0
+    },
+    "Filter": {
+     "before": 1.0,
+     "after": 0.0
+    }
+   }
+  }
+ },
+ "effectcheck-multipressor-code-base-13-0-1": {
+  "path": "effectcheck-p42c-multipressor-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-multipressor-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Multipressor",
+   "bits": 1,
+   "codes": {
+    "Band 1 Solo": 1
+   }
+  }
+ },
+ "effectcheck-multipressor-code0-13-0-1": {
+  "path": "effectcheck-p42c0-multipressor-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-multipressor-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Multipressor",
+   "bit": 0
+  }
+ },
+ "effectcheck-multipressor-defaults-13-0-1": {
+  "path": "effectcheck-p42a-multipressor-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-multipressor-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Multipressor",
+   "type": 194,
+   "variant": 954,
+   "floats": 62,
+   "rows": 59,
+   "slider_ends": {
+    "Lookahead": [
+     "0.000 ms",
+     "20.000 ms"
+    ],
+    "Band 4 Xover Frequency 3/4": [
+     "20 Hz",
+     "20000 Hz"
+    ],
+    "Response": [
+     "0 ms",
+     "200 ms"
+    ],
+    "Reduction": [
+     "-50.0 dB",
+     "0.0 dB"
+    ],
+    "Exp. Threshold": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 4 Exp. Ratio": [
+     "1.00",
+     "10.10"
+    ],
+    "Band 4 Comp. Threshold": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 4 Comp. Ratio": [
+     "1.000",
+     "30.000"
+    ],
+    "Band 4 Make Up": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Band 4 Attack": [
+     "0.0 ms",
+     "200.0 ms"
+    ],
+    "Band 4 Release": [
+     "2.0 ms",
+     "2000.0 ms"
+    ],
+    "Band 3 Xover Frequency 2/3": [
+     "20 Hz",
+     "20000 Hz"
+    ],
+    "Response (2)": [
+     "0 ms",
+     "200 ms"
+    ],
+    "Reduction (2)": [
+     "-50.0 dB",
+     "0.0 dB"
+    ],
+    "Exp. Threshold (2)": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 3 Exp. Ratio": [
+     "1.00",
+     "10.10"
+    ],
+    "Band 3 Comp. Threshold": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 3 Comp. Ratio": [
+     "1.000",
+     "30.000"
+    ],
+    "Band 3 Make Up": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Band 3 Attack": [
+     "0.0 ms",
+     "200.0 ms"
+    ],
+    "Band 3 Release": [
+     "2.0 ms",
+     "2000.0 ms"
+    ],
+    "Band 2 Xover Frequency 1/2": [
+     "20 Hz",
+     "20000 Hz"
+    ],
+    "Response (3)": [
+     "0 ms",
+     "200 ms"
+    ],
+    "Reduction (3)": [
+     "-50.0 dB",
+     "0.0 dB"
+    ],
+    "Exp. Threshold (3)": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 2 Exp. Ratio": [
+     "1.00",
+     "10.10"
+    ],
+    "Band 2 Comp. Threshold": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 2 Comp. Ratio": [
+     "1.000",
+     "30.000"
+    ],
+    "Band 2 Make Up": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Band 2 Attack": [
+     "0.0 ms",
+     "200.0 ms"
+    ],
+    "Band 2 Release": [
+     "2.0 ms",
+     "2000.0 ms"
+    ],
+    "Response (4)": [
+     "0 ms",
+     "200 ms"
+    ],
+    "Reduction (4)": [
+     "-50.0 dB",
+     "0.0 dB"
+    ],
+    "Exp. Threshold (4)": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 1 Exp. Ratio": [
+     "1.00",
+     "10.10"
+    ],
+    "Band 1 Comp. Threshold": [
+     "-60.0 dB",
+     "10.0 dB"
+    ],
+    "Band 1 Comp. Ratio": [
+     "1.000",
+     "30.000"
+    ],
+    "Band 1 Make Up": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Band 1 Attack": [
+     "0.0 ms",
+     "200.0 ms"
+    ],
+    "Band 1 Release": [
+     "2.0 ms",
+     "2000.0 ms"
+    ],
+    "Master Gain": [
+     "-20.0",
+     "20.0"
+    ]
+   }
+  }
+ },
+ "effectcheck-multipressor-spots-13-0-1": {
+  "path": "effectcheck-p42b-multipressor-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-multipressor-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Multipressor",
+   "type": 194,
+   "variant": 954,
+   "moved": {
+    "Lookahead": {
+     "before": 2.0,
+     "after": 2.2
+    },
+    "Band 4 Xover Frequency 3/4": {
+     "before": 7500.0,
+     "after": 7900.0
+    },
+    "Response": {
+     "before": 50.0,
+     "after": 52.0
+    },
+    "Reduction": {
+     "before": 0.0,
+     "after": -0.5
+    },
+    "Exp. Threshold": {
+     "before": -50.0,
+     "after": -49.0
+    },
+    "Band 4 Exp. Ratio": {
+     "before": 1.0,
+     "after": 1.01
+    },
+    "Band 4 Comp. Threshold": {
+     "before": -12.0,
+     "after": -11.5
+    },
+    "Band 4 Comp. Ratio": {
+     "before": 2.022,
+     "after": 2.066
+    },
+    "Band 4 Make Up": {
+     "before": 0.0,
+     "after": 0.5
+    },
+    "Band 4 Attack": {
+     "before": 2.0,
+     "after": 2.5
+    },
+    "Band 4 Release": {
+     "before": 49.0,
+     "after": 52.0
+    },
+    "Band 4 Monitor": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Band 3 Xover Frequency 2/3": {
+     "before": 1100.0,
+     "after": 1200.0
+    },
+    "Response (2)": {
+     "before": 100.0,
+     "after": 102.0
+    },
+    "Reduction (2)": {
+     "before": 0.0,
+     "after": -0.5
+    },
+    "Exp. Threshold (2)": {
+     "before": -50.0,
+     "after": -49.0
+    },
+    "Band 3 Exp. Ratio": {
+     "before": 1.0,
+     "after": 1.01
+    },
+    "Band 3 Comp. Threshold": {
+     "before": -15.0,
+     "after": -14.5
+    },
+    "Band 3 Comp. Ratio": {
+     "before": 2.022,
+     "after": 2.066
+    },
+    "Band 3 Make Up": {
+     "before": 0.0,
+     "after": 0.5
+    },
+    "Band 3 Attack": {
+     "before": 2.0,
+     "after": 2.5
+    },
+    "Band 3 Release": {
+     "before": 49.0,
+     "after": 52.0
+    },
+    "Band 3 Monitor": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Band 2 Xover Frequency 1/2": {
+     "before": 160.0,
+     "after": 170.0
+    },
+    "Response (2) (2)": {
+     "before": 100.0,
+     "after": 102.0
+    },
+    "Reduction (2) (2)": {
+     "before": 0.0,
+     "after": -0.5
+    },
+    "Exp. Threshold (2) (2)": {
+     "before": -50.0,
+     "after": -49.0
+    },
+    "Band 2 Exp. Ratio": {
+     "before": 1.0,
+     "after": 1.01
+    },
+    "Band 2 Comp. Threshold": {
+     "before": -15.0,
+     "after": -14.5
+    },
+    "Band 2 Comp. Ratio": {
+     "before": 2.022,
+     "after": 2.066
+    },
+    "Band 2 Make Up": {
+     "before": 0.0,
+     "after": 0.5
+    },
+    "Band 2 Attack": {
+     "before": 2.0,
+     "after": 2.5
+    },
+    "Band 2 Release": {
+     "before": 49.0,
+     "after": 52.0
+    },
+    "Band 2 Monitor": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Response (2) (2) (2)": {
+     "before": 200.0,
+     "after": 198.0
+    },
+    "Reduction (2) (2) (2)": {
+     "before": 0.0,
+     "after": -0.5
+    },
+    "Exp. Threshold (2) (2) (2)": {
+     "before": -50.0,
+     "after": -49.0
+    },
+    "Band 1 Exp. Ratio": {
+     "before": 1.0,
+     "after": 1.01
+    },
+    "Band 1 Comp. Threshold": {
+     "before": -18.0,
+     "after": -17.5
+    },
+    "Band 1 Comp. Ratio": {
+     "before": 2.511,
+     "after": 2.555
+    },
+    "Band 1 Make Up": {
+     "before": 0.0,
+     "after": 0.5
+    },
+    "Band 1 Attack": {
+     "before": 2.0,
+     "after": 2.5
+    },
+    "Band 1 Release": {
+     "before": 61.0,
+     "after": 65.0
+    },
+    "Band 1 Monitor": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Master Gain": {
+     "before": 0.0,
+     "after": 0.4
+    },
+    "Auto Gain": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 4 Bypass": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 3 Bypass": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 2 Bypass": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 1 Bypass": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 4 Solo": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 3 Solo": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 2 Solo": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Band 1 Solo": {
+     "before": 0.0,
+     "after": 1.0
+    }
+   }
+  }
+ },
+ "effectcheck-scanner-vibrato-defaults-13-0-1": {
+  "path": "effectcheck-p41a-scanner-vibrato-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-scanner-vibrato-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Scanner Vibrato",
+   "type": 229,
+   "variant": 1104,
+   "floats": 6,
+   "rows": 3,
+   "slider_ends": {
+    "Depth": [
+     "-1.00",
+     "1.00"
+    ],
+    "Rate": [
+     "1.00",
+     "8.00"
+    ]
+   }
+  }
+ },
+ "effectcheck-scanner-vibrato-spots-13-0-1": {
+  "path": "effectcheck-p41b-scanner-vibrato-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-scanner-vibrato-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Scanner Vibrato",
+   "type": 229,
+   "variant": 1104,
+   "moved": {
+    "Depth": {
+     "before": 0.0,
+     "after": 0.02
+    },
+    "Rate": {
+     "before": 6.85,
+     "after": 6.9
+    }
+   }
+  }
+ },
+ "effectcheck-stomp-tru-tape-delay-code-base-13-0-1": {
+  "path": "effectcheck-p44c-stomp-tru-tape-delay-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-stomp-tru-tape-delay-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Tru-Tape Delay",
+   "bits": 1,
+   "codes": {
+    "Time": 1
+   }
+  }
+ },
+ "effectcheck-stomp-tru-tape-delay-code0-13-0-1": {
+  "path": "effectcheck-p44c0-stomp-tru-tape-delay-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-stomp-tru-tape-delay-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Tru-Tape Delay",
+   "bit": 0
+  }
+ },
+ "effectcheck-stomp-tru-tape-delay-defaults-13-0-1": {
+  "path": "effectcheck-p44a-stomp-tru-tape-delay-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-stomp-tru-tape-delay-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Tru-Tape Delay",
+   "type": 273,
+   "variant": 2050,
+   "floats": 11,
+   "rows": 9,
+   "slider_ends": {
+    "Time": [
+     "1/64t",
+     "2 Bars"
+    ],
+    "Feedback": [
+     "0.0 %",
+     "140.0 %"
+    ],
+    "Mix": [
+     "0.0 %",
+     "100.0 %"
+    ],
+    "Hi Cut": [
+     "850 Hz",
+     "3400 Hz"
+    ],
+    "Lo Cut": [
+     "20 Hz",
+     "500 Hz"
+    ],
+    "Dirt": [
+     "0",
+     "100"
+    ],
+    "Flutter": [
+     "0",
+     "100"
+    ]
+   }
+  }
+ },
+ "effectcheck-stomp-tru-tape-delay-spots-13-0-1": {
+  "path": "effectcheck-p44b-stomp-tru-tape-delay-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-stomp-tru-tape-delay-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Tru-Tape Delay",
+   "type": 273,
+   "variant": 2050,
+   "moved": {
+    "Sync": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Time": {
+     "before": 1.0,
+     "after": 390.0
+    },
+    "Feedback": {
+     "before": 68.0,
+     "after": 69.0
+    },
+    "Mix": {
+     "before": 19.5,
+     "after": 20.0
+    },
+    "Lo Cut": {
+     "before": 170.0,
+     "after": 160.0
+    },
+    "Dirt": {
+     "before": 82.0,
+     "after": 83.0
+    },
+    "Flutter": {
+     "before": 80.0,
+     "after": 81.0
+    }
+   }
+  }
+ },
+ "effectcheck-vintage-console-eq-code-base-13-0-1": {
+  "path": "effectcheck-p36c-vintage-console-eq-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "bits": 3,
+   "codes": {
+    "Mid Gain": 1,
+    "Low Gain": 2,
+    "EQ": 3,
+    "Volume": 4
+   }
+  }
+ },
+ "effectcheck-vintage-console-eq-code0-13-0-1": {
+  "path": "effectcheck-p36c0-vintage-console-eq-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "bit": 0
+  }
+ },
+ "effectcheck-vintage-console-eq-code1-13-0-1": {
+  "path": "effectcheck-p36c1-vintage-console-eq-code1-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-code1, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "bit": 1
+  }
+ },
+ "effectcheck-vintage-console-eq-code2-13-0-1": {
+  "path": "effectcheck-p36c2-vintage-console-eq-code2-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-code2, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "bit": 2
+  }
+ },
+ "effectcheck-vintage-console-eq-defaults-13-0-1": {
+  "path": "effectcheck-p36a-vintage-console-eq-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "type": 286,
+   "variant": 2263,
+   "floats": 16,
+   "rows": 15,
+   "slider_ends": {
+    "High Gain": [
+     "-18.0 dB",
+     "18.0 dB"
+    ],
+    "Mid Gain": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Mid Freq": [
+     "0.360 kHz",
+     "7.200 kHz"
+    ],
+    "Low Gain": [
+     "-20.0 dB",
+     "20.0 dB"
+    ],
+    "Low Freq": [
+     "35.000 Hz",
+     "220.000 Hz"
+    ],
+    "Low Cut": [
+     "50 Hz",
+     "300 Hz"
+    ],
+    "Drive": [
+     "0.0",
+     "11.0"
+    ],
+    "Volume": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ]
+   }
+  }
+ },
+ "effectcheck-vintage-console-eq-spots-13-0-1": {
+  "path": "effectcheck-p36b-vintage-console-eq-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-console-eq-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Console EQ",
+   "type": 286,
+   "variant": 2263,
+   "moved": {
+    "High Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Mid Gain": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Mid Freq": {
+     "before": 3.2,
+     "after": 3.253
+    },
+    "Low Gain": {
+     "before": 0.0,
+     "after": 0.2
+    },
+    "Low Freq": {
+     "before": 110.0,
+     "after": 112.75
+    },
+    "Low Cut": {
+     "before": 50.0,
+     "after": 53.0
+    },
+    "High Frequency On": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Mid Frequency On": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Low Frequency On": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "High Pass On": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Drive": {
+     "before": 4.0,
+     "after": 4.1
+    },
+    "EQ": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Volume": {
+     "before": 0.0,
+     "after": 0.1
+    }
+   }
+  }
+ },
+ "effectcheck-vintage-tube-eq-code-base-13-0-1": {
+  "path": "effectcheck-p35c-vintage-tube-eq-code-base-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-tube-eq-code-base, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Tube EQ",
+   "bits": 1,
+   "codes": {
+    "Mid-Range EQ Low Freq": 1
+   }
+  }
+ },
+ "effectcheck-vintage-tube-eq-code0-13-0-1": {
+  "path": "effectcheck-p35c0-vintage-tube-eq-code0-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-tube-eq-code0, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Tube EQ",
+   "bit": 0
+  }
+ },
+ "effectcheck-vintage-tube-eq-defaults-13-0-1": {
+  "path": "effectcheck-p35a-vintage-tube-eq-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-tube-eq-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Tube EQ",
+   "type": 284,
+   "variant": 2231,
+   "floats": 24,
+   "rows": 23,
+   "slider_ends": {
+    "Low Boost": [
+     "0.0",
+     "10.0"
+    ],
+    "Low Atten": [
+     "0.0",
+     "10.0"
+    ],
+    "Program EQ Low Freq": [
+     "20.0 Hz",
+     "100.0 Hz"
+    ],
+    "High Atten": [
+     "0.0",
+     "10.0"
+    ],
+    "High Atten Sel": [
+     "5.0 kHz",
+     "20.0 kHz"
+    ],
+    "High Boost": [
+     "0.0",
+     "10.0"
+    ],
+    "Program EQ High Freq": [
+     "1.000 kHz",
+     "16.000 kHz"
+    ],
+    "High Bandwidth": [
+     "0.0",
+     "10.0"
+    ],
+    "Low Peak": [
+     "0.0",
+     "10.0"
+    ],
+    "Mid-Range EQ Low Freq": [
+     "0.200 kHz",
+     "1.000 kHz"
+    ],
+    "Dip": [
+     "0.0",
+     "10.0"
+    ],
+    "Dip Freq": [
+     "0.20 kHz",
+     "7.00 kHz"
+    ],
+    "Dip Q": [
+     "0.00",
+     "1.00"
+    ],
+    "High Peak": [
+     "0.0",
+     "10.0"
+    ],
+    "Mid-Range EQ High Freq": [
+     "1.500 kHz",
+     "5.000 kHz"
+    ],
+    "Drive": [
+     "0.0",
+     "11.0"
+    ],
+    "Volume": [
+     "-24.0 dB",
+     "+24.0 dB"
+    ]
+   }
+  }
+ },
+ "effectcheck-vintage-tube-eq-spots-13-0-1": {
+  "path": "effectcheck-p35b-vintage-tube-eq-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vintage-tube-eq-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vintage Tube EQ",
+   "type": 284,
+   "variant": 2231,
+   "moved": {
+    "Program EQ In": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Low Boost": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Low Atten": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Program EQ Low Freq": {
+     "before": 60.0,
+     "after": 62.0
+    },
+    "High Atten": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "High Boost": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Program EQ High Freq": {
+     "before": 6.0,
+     "after": 6.133
+    },
+    "High Bandwidth": {
+     "before": 0.5,
+     "after": 0.6
+    },
+    "Mid-Range EQ In": {
+     "before": 1.0,
+     "after": 0.0
+    },
+    "Low Peak": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Mid-Range EQ Low Freq": {
+     "before": 0.2,
+     "after": 0.205
+    },
+    "Dip": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Dip Freq": {
+     "before": 0.7,
+     "after": 0.73
+    },
+    "Dip Q": {
+     "before": 0.0,
+     "after": 0.01
+    },
+    "High Peak": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Mid-Range EQ High Freq": {
+     "before": 1.5,
+     "after": 1.525
+    },
+    "Drive": {
+     "before": 4.0,
+     "after": 4.1
+    },
+    "Volume": {
+     "before": 0.0,
+     "after": 0.1
+    }
+   }
+  }
+ },
+ "effectcheck-vocal-transformer-defaults-13-0-1": {
+  "path": "effectcheck-p43a-vocal-transformer-defaults-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vocal-transformer-defaults, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vocal Transformer",
+   "type": 249,
+   "variant": 1348,
+   "floats": 11,
+   "rows": 10,
+   "slider_ends": {
+    "Pitch": [
+     "-24",
+     "+24"
+    ],
+    "Formant": [
+     "-24",
+     "+24"
+    ],
+    "Mix": [
+     "0 %",
+     "100 %"
+    ],
+    "Glide": [
+     "0.000 ms",
+     "1000.000 ms"
+    ],
+    "Grain Size": [
+     "Auto",
+     "20 ms"
+    ],
+    "Fine Pitch": [
+     "-100 ct",
+     "100 ct"
+    ]
+   }
+  }
+ },
+ "effectcheck-vocal-transformer-spots-13-0-1": {
+  "path": "effectcheck-p43b-vocal-transformer-spots-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of effectcheck-vocal-transformer-spots, opened and saved with no change",
+  "facts": {
+   "channel": "Inst 1",
+   "plugin": "Vocal Transformer",
+   "type": 249,
+   "variant": 1348,
+   "moved": {
+    "Pitch": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Formant": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Mix": {
+     "before": 100.0,
+     "after": 99.0
+    },
+    "Robotize": {
+     "before": 0.0,
+     "after": 1.0
+    },
+    "Glide": {
+     "before": 0.0,
+     "after": 0.1
+    },
+    "Grain Size": {
+     "before": "Auto",
+     "after": 1.0
+    },
+    "Fine Pitch": {
+     "before": 0.0,
+     "after": 1.0
+    }
+   }
+  }
+ },
+ "slider-lanes-ours-13-0-1": {
+  "path": "slider-s03-lanes-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-lanes-ours, opened and saved with no change",
+  "facts": {
+   "channel": "Audio 1",
+   "lanes": [
+    {
+     "slot": 5,
+     "plugin": "Linear Phase EQ",
+     "row": "Peak 3 Frequency",
+     "bar": 2,
+     "value": 1000,
+     "unit": 600.0,
+     "landed": 1000.0,
+     "shown": "1000 Hz"
+    },
+    {
+     "slot": 5,
+     "plugin": "Linear Phase EQ",
+     "row": "Peak 3 Frequency",
+     "bar": 3,
+     "value": 5000,
+     "unit": 850.0,
+     "landed": 5000.0,
+     "shown": "5000 Hz"
+    },
+    {
+     "slot": 5,
+     "plugin": "Linear Phase EQ",
+     "row": "Peak 3 Gain",
+     "bar": 2,
+     "value": -6.3,
+     "unit": 177.0,
+     "landed": -6.3,
+     "shown": "-6.3 dB"
+    },
+    {
+     "slot": 5,
+     "plugin": "Linear Phase EQ",
+     "row": "Peak 3 Q-Factor",
+     "bar": 2,
+     "value": 2.2,
+     "unit": 57.0,
+     "landed": 2.2,
+     "shown": "2.20"
+    },
+    {
+     "slot": 7,
+     "plugin": "Adaptive Limiter",
+     "row": "Out Ceiling",
+     "bar": 2,
+     "value": -1,
+     "unit": 10.0,
+     "landed": -1.0,
+     "shown": "-1.0 dB"
+    },
+    {
+     "slot": 7,
+     "plugin": "Adaptive Limiter",
+     "row": "Lookahead",
+     "bar": 2,
+     "value": 100,
+     "unit": 80.0,
+     "landed": 100.0,
+     "shown": "100 ms"
+    },
+    {
+     "slot": 8,
+     "plugin": "Limiter",
+     "row": "Release",
+     "bar": 2,
+     "value": 500,
+     "unit": 95.0,
+     "landed": 500.0,
+     "shown": "500.0 ms"
+    },
+    {
+     "slot": 8,
+     "plugin": "Limiter",
+     "row": "Gain",
+     "bar": 3,
+     "value": 6.5,
+     "unit": 265.0,
+     "landed": 6.5,
+     "shown": "+6.5 dB"
+    }
+   ]
+  }
+ },
+ "slider-linear-raw-13-0-1": {
+  "path": "slider-s06-linear-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-linear-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Channel EQ": 3,
+    "Multipressor": 4
+   },
+   "written": {
+    "Compressor": {
+     "Threshold": -46.75,
+     "Knee": 0.85,
+     "Mix": 50.5
+    },
+    "Noise Gate": {
+     "Lookahead": 2.5,
+     "Hysteresis": -3.3
+    },
+    "Channel EQ": {
+     "Peak 3 Gain": 1.55,
+     "Low Shelf Gain": -2.35,
+     "Master Gain": 0.25
+    },
+    "Multipressor": {
+     "Master Gain": -19.0
+    }
+   }
+  }
+ },
+ "slider-linear-resave-logic-13-0-1": {
+  "path": "slider-s07-linear-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-linear-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Channel EQ": 3,
+    "Multipressor": 4
+   },
+   "kept": {
+    "Compressor": {
+     "Threshold": -46.5,
+     "Knee": 0.9,
+     "Mix": 50.5
+    },
+    "Noise Gate": {
+     "Lookahead": 2.6,
+     "Hysteresis": -3.5
+    },
+    "Channel EQ": {
+     "Peak 3 Gain": 1.5,
+     "Low Shelf Gain": -2.3,
+     "Master Gain": 0.3
+    },
+    "Multipressor": {
+     "Master Gain": -18.8
+    }
+   }
+  }
+ },
+ "slider-midpoints-raw-13-0-1": {
+  "path": "slider-s04-midpoints-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-midpoints-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 2.35,
+     "Attack": 12.75,
+     "Release": 955.0
+    },
+    "Noise Gate": {
+     "Release": 53.05,
+     "Low Cutoff": 2200.0,
+     "High Cutoff": 245.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.585,
+     "Low Shelf Q-Factor": 0.975,
+     "Peak 2 Frequency": 112.5,
+     "Peak 3 Frequency": 3770.0,
+     "Peak 3 Q-Factor": 19.5
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.955,
+     "Band 1 Attack": 126.5,
+     "Band 1 Release": 380.0,
+     "Band 2 Xover Frequency 1/2": 115.0,
+     "Band 1 Exp. Threshold": -29.75,
+     "Band 1 Exp. Ratio": 4.155
+    },
+    "Limiter": {
+     "Release": 11.5
+    }
+   }
+  }
+ },
+ "slider-midpoints-resave-logic-13-0-1": {
+  "path": "slider-s05-midpoints-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-midpoints-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 2.3,
+     "Attack": 13.0,
+     "Release": 930.0
+    },
+    "Noise Gate": {
+     "Release": 53.694,
+     "Low Cutoff": 2100.0,
+     "High Cutoff": 240.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.57,
+     "Low Shelf Q-Factor": 1.0,
+     "Peak 2 Frequency": 113.0,
+     "Peak 3 Frequency": 3780.0,
+     "Peak 3 Q-Factor": 19.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.9333,
+     "Band 1 Attack": 128.0,
+     "Band 1 Release": 370.0,
+     "Band 2 Xover Frequency 1/2": 110.0,
+     "Band 1 Exp. Threshold": -29.5,
+     "Band 1 Exp. Ratio": 4.23
+    },
+    "Limiter": {
+     "Release": 11.0
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-midpoints-raw-13-0-1": {
+  "path": "slider-s18-nbr-hi-midpoints-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-midpoints-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 2.39,
+     "Attack": 12.95,
+     "Release": 975.0
+    },
+    "Noise Gate": {
+     "Release": 53.57,
+     "Low Cutoff": 2280.0,
+     "High Cutoff": 249.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.597,
+     "Low Shelf Q-Factor": 0.995,
+     "Peak 2 Frequency": 112.9,
+     "Peak 3 Frequency": 3778.0,
+     "Peak 3 Q-Factor": 19.9
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.9726,
+     "Band 1 Attack": 127.7,
+     "Band 1 Release": 388.0,
+     "Band 2 Xover Frequency 1/2": 119.0,
+     "Band 1 Exp. Threshold": -29.55,
+     "Band 1 Exp. Ratio": 4.215
+    },
+    "Limiter": {
+     "Release": 11.9
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-midpoints-resave-logic-13-0-1": {
+  "path": "slider-s19-nbr-hi-midpoints-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-midpoints-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 2.4,
+     "Attack": 13.0,
+     "Release": 980.0
+    },
+    "Noise Gate": {
+     "Release": 53.693996,
+     "Low Cutoff": 2300.0,
+     "High Cutoff": 250.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.6,
+     "Low Shelf Q-Factor": 1.0,
+     "Peak 2 Frequency": 113.0,
+     "Peak 3 Frequency": 3780.0,
+     "Peak 3 Q-Factor": 20.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.977778,
+     "Band 1 Attack": 128.0,
+     "Band 1 Release": 390.0,
+     "Band 2 Xover Frequency 1/2": 120.0,
+     "Band 1 Exp. Threshold": -29.5,
+     "Band 1 Exp. Ratio": 4.23
+    },
+    "Limiter": {
+     "Release": 12.0
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-siblings-raw-13-0-1": {
+  "path": "slider-s34-nbr-hi-siblings-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-siblings-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "written": {
+    "Channel EQ": {
+     "Low Cut Frequency": 53.95,
+     "Low Shelf Frequency": 629.5,
+     "Peak 1 Frequency": 7145.0,
+     "Peak 2 Frequency": 53.95,
+     "Peak 3 Frequency": 629.5,
+     "Peak 4 Frequency": 7145.0,
+     "High Shelf Frequency": 53.95,
+     "High Cut Frequency": 629.5
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 629.5,
+     "Low Shelf Frequency": 7145.0,
+     "Peak 1 Frequency": 53.95,
+     "Peak 4 Frequency": 53.95,
+     "High Shelf Frequency": 629.5,
+     "High Cut Frequency": 7145.0
+    },
+    "Multipressor": {
+     "Band 2 Attack": 157.7,
+     "Band 2 Exp. Threshold": -38.05,
+     "Band 2 Exp. Ratio": 2.034,
+     "Band 3 Attack": 7.45,
+     "Band 3 Exp. Threshold": -9.775,
+     "Band 3 Exp. Ratio": 6.327,
+     "Band 4 Attack": 49.7,
+     "Band 4 Exp. Threshold": 4.225,
+     "Band 4 Exp. Ratio": 1.139
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-siblings-resave-logic-13-0-1": {
+  "path": "slider-s35-nbr-hi-siblings-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-siblings-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "kept": {
+    "Channel EQ": {
+     "Low Cut Frequency": 54.0,
+     "Low Shelf Frequency": 630.0,
+     "Peak 1 Frequency": 7150.000488,
+     "Peak 2 Frequency": 54.0,
+     "Peak 3 Frequency": 630.0,
+     "Peak 4 Frequency": 7150.000488,
+     "High Shelf Frequency": 54.0,
+     "High Cut Frequency": 630.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 630.0,
+     "Low Shelf Frequency": 7150.000488,
+     "Peak 1 Frequency": 54.0,
+     "Peak 4 Frequency": 54.0,
+     "High Shelf Frequency": 630.0,
+     "High Cut Frequency": 7150.000488
+    },
+    "Multipressor": {
+     "Band 2 Attack": 158.0,
+     "Band 2 Exp. Threshold": -38.0,
+     "Band 2 Exp. Ratio": 2.04,
+     "Band 3 Attack": 7.5,
+     "Band 3 Exp. Threshold": -9.75,
+     "Band 3 Exp. Ratio": 6.35,
+     "Band 4 Attack": 50.0,
+     "Band 4 Exp. Threshold": 4.25,
+     "Band 4 Exp. Ratio": 1.14
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties1-raw-13-0-1": {
+  "path": "slider-s22-nbr-hi-ties1-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties1-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 1.49,
+     "Attack": 7.45,
+     "Release": 14.9
+    },
+    "Noise Gate": {
+     "Release": 30.0,
+     "Low Cutoff": 50.7,
+     "High Cutoff": 209.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.309,
+     "Low Shelf Q-Factor": 0.179,
+     "Peak 2 Frequency": 53.95,
+     "Peak 3 Frequency": 53.95,
+     "Peak 3 Q-Factor": 0.309
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.5726,
+     "Band 1 Attack": 7.45,
+     "Band 1 Release": 5.37,
+     "Band 2 Xover Frequency 1/2": 56.7,
+     "Band 1 Exp. Threshold": -38.05,
+     "Band 1 Exp. Ratio": 1.139
+    },
+    "Limiter": {
+     "Release": 5.37
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties1-resave-logic-13-0-1": {
+  "path": "slider-s23-nbr-hi-ties1-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties1-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 1.5,
+     "Attack": 7.5,
+     "Release": 15.0
+    },
+    "Noise Gate": {
+     "Release": 30.111998,
+     "Low Cutoff": 51.0,
+     "High Cutoff": 210.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.31,
+     "Low Shelf Q-Factor": 0.18,
+     "Peak 2 Frequency": 54.0,
+     "Peak 3 Frequency": 54.0,
+     "Peak 3 Q-Factor": 0.31
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.577778,
+     "Band 1 Attack": 7.5,
+     "Band 1 Release": 5.4,
+     "Band 2 Xover Frequency 1/2": 57.0,
+     "Band 1 Exp. Threshold": -38.0,
+     "Band 1 Exp. Ratio": 1.14
+    },
+    "Limiter": {
+     "Release": 5.4
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties2-raw-13-0-1": {
+  "path": "slider-s26-nbr-hi-ties2-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties2-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 5.78,
+     "Attack": 52.7,
+     "Release": 169.0
+    },
+    "Noise Gate": {
+     "Release": 262.46,
+     "Low Cutoff": 447.0,
+     "High Cutoff": 229.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.58,
+     "Low Shelf Q-Factor": 0.447,
+     "Peak 2 Frequency": 629.5,
+     "Peak 3 Frequency": 624.5,
+     "Peak 3 Q-Factor": 3.38
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.9506,
+     "Band 1 Attack": 49.7,
+     "Band 1 Release": 60.7,
+     "Band 2 Xover Frequency 1/2": 686.0,
+     "Band 1 Exp. Threshold": -9.775,
+     "Band 1 Exp. Ratio": 2.034
+    },
+    "Limiter": {
+     "Release": 64.6
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties2-resave-logic-13-0-1": {
+  "path": "slider-s27-nbr-hi-ties2-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties2-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 5.8,
+     "Attack": 53.0,
+     "Release": 170.0
+    },
+    "Noise Gate": {
+     "Release": 263.549988,
+     "Low Cutoff": 450.0,
+     "High Cutoff": 230.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.6,
+     "Low Shelf Q-Factor": 0.45,
+     "Peak 2 Frequency": 630.0,
+     "Peak 3 Frequency": 625.0,
+     "Peak 3 Q-Factor": 3.4
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.955556,
+     "Band 1 Attack": 50.0,
+     "Band 1 Release": 61.0,
+     "Band 2 Xover Frequency 1/2": 690.0,
+     "Band 1 Exp. Threshold": -9.75,
+     "Band 1 Exp. Ratio": 2.04
+    },
+    "Limiter": {
+     "Release": 65.0
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties3-raw-13-0-1": {
+  "path": "slider-s30-nbr-hi-ties3-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties3-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 19.9,
+     "Attack": 157.7,
+     "Release": 1990.0
+    },
+    "Noise Gate": {
+     "Release": 3986.07,
+     "Low Cutoff": 4170.0,
+     "High Cutoff": 259.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 39.8,
+     "Low Shelf Q-Factor": 1.29,
+     "Peak 2 Frequency": 7145.0,
+     "Peak 3 Frequency": 7145.0,
+     "Peak 3 Q-Factor": 39.8
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.8325,
+     "Band 1 Attack": 157.7,
+     "Band 1 Release": 696.0,
+     "Band 2 Xover Frequency 1/2": 7450.0,
+     "Band 1 Exp. Threshold": 4.225,
+     "Band 1 Exp. Ratio": 6.327
+    },
+    "Limiter": {
+     "Release": 696.0
+    }
+   }
+  }
+ },
+ "slider-nbr-hi-ties3-resave-logic-13-0-1": {
+  "path": "slider-s31-nbr-hi-ties3-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-hi-ties3-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 20.0,
+     "Attack": 158.0,
+     "Release": 2000.0
+    },
+    "Noise Gate": {
+     "Release": 3999.400146,
+     "Low Cutoff": 4200.0,
+     "High Cutoff": 260.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 40.0,
+     "Low Shelf Q-Factor": 1.3,
+     "Peak 2 Frequency": 7150.000488,
+     "Peak 3 Frequency": 7150.000488,
+     "Peak 3 Q-Factor": 40.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.9,
+     "Band 1 Attack": 158.0,
+     "Band 1 Release": 700.0,
+     "Band 2 Xover Frequency 1/2": 7500.0,
+     "Band 1 Exp. Threshold": 4.25,
+     "Band 1 Exp. Ratio": 6.35
+    },
+    "Limiter": {
+     "Release": 700.0
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-midpoints-raw-13-0-1": {
+  "path": "slider-s16-nbr-lo-midpoints-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-midpoints-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 2.31,
+     "Attack": 12.55,
+     "Release": 935.0
+    },
+    "Noise Gate": {
+     "Release": 52.53,
+     "Low Cutoff": 2120.0,
+     "High Cutoff": 241.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.573,
+     "Low Shelf Q-Factor": 0.955,
+     "Peak 2 Frequency": 112.1,
+     "Peak 3 Frequency": 3762.0,
+     "Peak 3 Q-Factor": 19.1
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.9374,
+     "Band 1 Attack": 125.3,
+     "Band 1 Release": 372.0,
+     "Band 2 Xover Frequency 1/2": 111.0,
+     "Band 1 Exp. Threshold": -29.95,
+     "Band 1 Exp. Ratio": 4.095
+    },
+    "Limiter": {
+     "Release": 11.1
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-midpoints-resave-logic-13-0-1": {
+  "path": "slider-s17-nbr-lo-midpoints-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-midpoints-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 2.3,
+     "Attack": 12.5,
+     "Release": 930.0
+    },
+    "Noise Gate": {
+     "Release": 52.392998,
+     "Low Cutoff": 2100.0,
+     "High Cutoff": 240.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.57,
+     "Low Shelf Q-Factor": 0.95,
+     "Peak 2 Frequency": 112.0,
+     "Peak 3 Frequency": 3760.0,
+     "Peak 3 Q-Factor": 19.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.933333,
+     "Band 1 Attack": 125.0,
+     "Band 1 Release": 370.0,
+     "Band 2 Xover Frequency 1/2": 110.0,
+     "Band 1 Exp. Threshold": -30.0,
+     "Band 1 Exp. Ratio": 4.08
+    },
+    "Limiter": {
+     "Release": 11.0
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-siblings-raw-13-0-1": {
+  "path": "slider-s32-nbr-lo-siblings-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-siblings-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "written": {
+    "Channel EQ": {
+     "Low Cut Frequency": 53.55,
+     "Low Shelf Frequency": 625.5,
+     "Peak 1 Frequency": 7105.0,
+     "Peak 2 Frequency": 53.55,
+     "Peak 3 Frequency": 625.5,
+     "Peak 4 Frequency": 7105.0,
+     "High Shelf Frequency": 53.55,
+     "High Cut Frequency": 625.5
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 625.5,
+     "Low Shelf Frequency": 7105.0,
+     "Peak 1 Frequency": 53.55,
+     "Peak 4 Frequency": 53.55,
+     "High Shelf Frequency": 625.5,
+     "High Cut Frequency": 7105.0
+    },
+    "Multipressor": {
+     "Band 2 Attack": 155.3,
+     "Band 2 Exp. Threshold": -38.45,
+     "Band 2 Exp. Ratio": 1.986,
+     "Band 3 Attack": 7.05,
+     "Band 3 Exp. Threshold": -9.975,
+     "Band 3 Exp. Ratio": 6.143,
+     "Band 4 Attack": 47.3,
+     "Band 4 Exp. Threshold": 4.025,
+     "Band 4 Exp. Ratio": 1.131
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-siblings-resave-logic-13-0-1": {
+  "path": "slider-s33-nbr-lo-siblings-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-siblings-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "kept": {
+    "Channel EQ": {
+     "Low Cut Frequency": 53.5,
+     "Low Shelf Frequency": 625.0,
+     "Peak 1 Frequency": 7100.0,
+     "Peak 2 Frequency": 53.5,
+     "Peak 3 Frequency": 625.0,
+     "Peak 4 Frequency": 7100.0,
+     "High Shelf Frequency": 53.5,
+     "High Cut Frequency": 625.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 625.0,
+     "Low Shelf Frequency": 7100.0,
+     "Peak 1 Frequency": 53.5,
+     "Peak 4 Frequency": 53.5,
+     "High Shelf Frequency": 625.0,
+     "High Cut Frequency": 7100.0
+    },
+    "Multipressor": {
+     "Band 2 Attack": 155.0,
+     "Band 2 Exp. Threshold": -38.5,
+     "Band 2 Exp. Ratio": 1.98,
+     "Band 3 Attack": 7.0,
+     "Band 3 Exp. Threshold": -10.0,
+     "Band 3 Exp. Ratio": 6.12,
+     "Band 4 Attack": 47.0,
+     "Band 4 Exp. Threshold": 4.0,
+     "Band 4 Exp. Ratio": 1.13
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties1-raw-13-0-1": {
+  "path": "slider-s20-nbr-lo-ties1-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties1-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 1.41,
+     "Attack": 7.05,
+     "Release": 14.1
+    },
+    "Noise Gate": {
+     "Release": 29.2,
+     "Low Cutoff": 48.3,
+     "High Cutoff": 201.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.301,
+     "Low Shelf Q-Factor": 0.171,
+     "Peak 2 Frequency": 53.55,
+     "Peak 3 Frequency": 53.55,
+     "Peak 3 Q-Factor": 0.301
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.5374,
+     "Band 1 Attack": 7.05,
+     "Band 1 Release": 5.13,
+     "Band 2 Xover Frequency 1/2": 54.3,
+     "Band 1 Exp. Threshold": -38.45,
+     "Band 1 Exp. Ratio": 1.131
+    },
+    "Limiter": {
+     "Release": 5.13
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties1-resave-logic-13-0-1": {
+  "path": "slider-s21-nbr-lo-ties1-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties1-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 1.4,
+     "Attack": 7.0,
+     "Release": 14.0
+    },
+    "Noise Gate": {
+     "Release": 29.090998,
+     "Low Cutoff": 48.0,
+     "High Cutoff": 200.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.3,
+     "Low Shelf Q-Factor": 0.17,
+     "Peak 2 Frequency": 53.5,
+     "Peak 3 Frequency": 53.5,
+     "Peak 3 Q-Factor": 0.3
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.533333,
+     "Band 1 Attack": 7.0,
+     "Band 1 Release": 5.1,
+     "Band 2 Xover Frequency 1/2": 54.0,
+     "Band 1 Exp. Threshold": -38.5,
+     "Band 1 Exp. Ratio": 1.13
+    },
+    "Limiter": {
+     "Release": 5.1
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties2-raw-13-0-1": {
+  "path": "slider-s24-nbr-lo-ties2-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties2-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 5.62,
+     "Attack": 50.3,
+     "Release": 161.0
+    },
+    "Noise Gate": {
+     "Release": 254.14,
+     "Low Cutoff": 423.0,
+     "High Cutoff": 221.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.42,
+     "Low Shelf Q-Factor": 0.423,
+     "Peak 2 Frequency": 625.5,
+     "Peak 3 Frequency": 620.5,
+     "Peak 3 Q-Factor": 3.22
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.9154,
+     "Band 1 Attack": 47.3,
+     "Band 1 Release": 58.3,
+     "Band 2 Xover Frequency 1/2": 654.0,
+     "Band 1 Exp. Threshold": -9.975,
+     "Band 1 Exp. Ratio": 1.986
+    },
+    "Limiter": {
+     "Release": 61.4
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties2-resave-logic-13-0-1": {
+  "path": "slider-s25-nbr-lo-ties2-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties2-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 5.6,
+     "Attack": 50.0,
+     "Release": 160.0
+    },
+    "Noise Gate": {
+     "Release": 253.12999,
+     "Low Cutoff": 420.0,
+     "High Cutoff": 220.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.4,
+     "Low Shelf Q-Factor": 0.42,
+     "Peak 2 Frequency": 625.0,
+     "Peak 3 Frequency": 620.0,
+     "Peak 3 Q-Factor": 3.2
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.911111,
+     "Band 1 Attack": 47.0,
+     "Band 1 Release": 58.0,
+     "Band 2 Xover Frequency 1/2": 650.0,
+     "Band 1 Exp. Threshold": -10.0,
+     "Band 1 Exp. Ratio": 1.98
+    },
+    "Limiter": {
+     "Release": 61.0
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties3-raw-13-0-1": {
+  "path": "slider-s28-nbr-lo-ties3-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties3-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 19.1,
+     "Attack": 155.3,
+     "Release": 1910.0
+    },
+    "Noise Gate": {
+     "Release": 3879.43,
+     "Low Cutoff": 3930.0,
+     "High Cutoff": 251.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 38.2,
+     "Low Shelf Q-Factor": 1.21,
+     "Peak 2 Frequency": 7105.0,
+     "Peak 3 Frequency": 7105.0,
+     "Peak 3 Q-Factor": 38.2
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.2925,
+     "Band 1 Attack": 155.3,
+     "Band 1 Release": 664.0,
+     "Band 2 Xover Frequency 1/2": 7050.0,
+     "Band 1 Exp. Threshold": 4.025,
+     "Band 1 Exp. Ratio": 6.143
+    },
+    "Limiter": {
+     "Release": 664.0
+    }
+   }
+  }
+ },
+ "slider-nbr-lo-ties3-resave-logic-13-0-1": {
+  "path": "slider-s29-nbr-lo-ties3-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-nbr-lo-ties3-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 19.0,
+     "Attack": 155.0,
+     "Release": 1900.0
+    },
+    "Noise Gate": {
+     "Release": 3866.100098,
+     "Low Cutoff": 3900.0,
+     "High Cutoff": 250.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 38.0,
+     "Low Shelf Q-Factor": 1.2,
+     "Peak 2 Frequency": 7100.0,
+     "Peak 3 Frequency": 7100.0,
+     "Peak 3 Q-Factor": 38.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.225,
+     "Band 1 Attack": 155.0,
+     "Band 1 Release": 660.0,
+     "Band 2 Xover Frequency 1/2": 7000.0,
+     "Band 1 Exp. Threshold": 4.0,
+     "Band 1 Exp. Ratio": 6.12
+    },
+    "Limiter": {
+     "Release": 660.0
+    }
+   }
+  }
+ },
+ "slider-siblings-raw-13-0-1": {
+  "path": "slider-s14-siblings-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-siblings-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "written": {
+    "Channel EQ": {
+     "Low Cut Frequency": 53.75,
+     "Low Shelf Frequency": 627.5,
+     "Peak 1 Frequency": 7125.0,
+     "Peak 2 Frequency": 53.75,
+     "Peak 3 Frequency": 627.5,
+     "Peak 4 Frequency": 7125.0,
+     "High Shelf Frequency": 53.75,
+     "High Cut Frequency": 627.5
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 627.5,
+     "Low Shelf Frequency": 7125.0,
+     "Peak 1 Frequency": 53.75,
+     "Peak 4 Frequency": 53.75,
+     "High Shelf Frequency": 627.5,
+     "High Cut Frequency": 7125.0
+    },
+    "Multipressor": {
+     "Band 2 Attack": 156.5,
+     "Band 2 Exp. Threshold": -38.25,
+     "Band 2 Exp. Ratio": 2.01,
+     "Band 3 Attack": 7.25,
+     "Band 3 Exp. Threshold": -9.875,
+     "Band 3 Exp. Ratio": 6.235,
+     "Band 4 Attack": 48.5,
+     "Band 4 Exp. Threshold": 4.125,
+     "Band 4 Exp. Ratio": 1.135
+    }
+   }
+  }
+ },
+ "slider-siblings-resave-logic-13-0-1": {
+  "path": "slider-s15-siblings-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-siblings-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Channel EQ": 1,
+    "Linear Phase EQ": 2,
+    "Multipressor": 3
+   },
+   "kept": {
+    "Channel EQ": {
+     "Low Cut Frequency": 54.0,
+     "Low Shelf Frequency": 630.0,
+     "Peak 1 Frequency": 7150.0005,
+     "Peak 2 Frequency": 54.0,
+     "Peak 3 Frequency": 630.0,
+     "Peak 4 Frequency": 7150.0005,
+     "High Shelf Frequency": 54.0,
+     "High Cut Frequency": 630.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Frequency": 630.0,
+     "Low Shelf Frequency": 7150.0005,
+     "Peak 1 Frequency": 54.0,
+     "Peak 4 Frequency": 54.0,
+     "High Shelf Frequency": 630.0,
+     "High Cut Frequency": 7150.0005
+    },
+    "Multipressor": {
+     "Band 2 Attack": 158.0,
+     "Band 2 Exp. Threshold": -38.0,
+     "Band 2 Exp. Ratio": 2.04,
+     "Band 3 Attack": 7.5,
+     "Band 3 Exp. Threshold": -9.75,
+     "Band 3 Exp. Ratio": 6.35,
+     "Band 4 Attack": 50.0,
+     "Band 4 Exp. Threshold": 4.25,
+     "Band 4 Exp. Ratio": 1.14
+    }
+   }
+  }
+ },
+ "slider-snap-raw-13-0-1": {
+  "path": "slider-s01-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-snap-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Linear Phase EQ": 1,
+    "Adaptive Limiter": 2,
+    "Limiter": 3
+   },
+   "written": {
+    "Linear Phase EQ": {
+     "Peak 3 Frequency": 803.0,
+     "Peak 3 Gain": 1.55,
+     "Peak 3 Q-Factor": 0.8
+    },
+    "Adaptive Limiter": {
+     "Gain": 3.14,
+     "Out Ceiling": -0.33,
+     "Lookahead": 51.5
+    },
+    "Limiter": {
+     "Gain": 0.15,
+     "Output Level": -0.15,
+     "Release": 251.3,
+     "Lookahead": 5.15
+    }
+   }
+  }
+ },
+ "slider-snap-raw-resave-logic-13-0-1": {
+  "path": "slider-s02-raw-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-snap-raw-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Linear Phase EQ": 1,
+    "Adaptive Limiter": 2,
+    "Limiter": 3
+   },
+   "kept": {
+    "Linear Phase EQ": {
+     "Peak 3 Frequency": 805.0,
+     "Peak 3 Gain": 1.5,
+     "Peak 3 Q-Factor": 0.79
+    },
+    "Adaptive Limiter": {
+     "Gain": 3.1,
+     "Out Ceiling": -0.3,
+     "Lookahead": 52.0
+    },
+    "Limiter": {
+     "Gain": 0.2,
+     "Output Level": -0.1,
+     "Release": 250.0,
+     "Lookahead": 5.2
+    }
+   },
+   "shown": {
+    "Linear Phase EQ": {
+     "Peak 3 Frequency": "805 Hz",
+     "Peak 3 Gain": "+1.5 dB",
+     "Peak 3 Q-Factor": "0.79"
+    },
+    "Adaptive Limiter": {
+     "Gain": "3.1 dB",
+     "Out Ceiling": "-0.3 dB",
+     "Lookahead": "52 ms"
+    },
+    "Limiter": {
+     "Gain": "+0.2 dB",
+     "Output Level": "-0.1 dB",
+     "Release": "250.0 ms",
+     "Lookahead": "5.2 ms"
+    }
+   }
+  }
+ },
+ "slider-ties1-raw-13-0-1": {
+  "path": "slider-s08-ties1-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties1-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 1.45,
+     "Attack": 7.25,
+     "Release": 14.5
+    },
+    "Noise Gate": {
+     "Release": 29.6,
+     "Low Cutoff": 49.5,
+     "High Cutoff": 205.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.305,
+     "Low Shelf Q-Factor": 0.175,
+     "Peak 2 Frequency": 53.75,
+     "Peak 3 Frequency": 53.75,
+     "Peak 3 Q-Factor": 0.305
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.555,
+     "Band 1 Attack": 7.25,
+     "Band 1 Release": 5.25,
+     "Band 2 Xover Frequency 1/2": 55.5,
+     "Band 1 Exp. Threshold": -38.25,
+     "Band 1 Exp. Ratio": 1.135
+    },
+    "Limiter": {
+     "Release": 5.25
+    }
+   }
+  }
+ },
+ "slider-ties1-resave-logic-13-0-1": {
+  "path": "slider-s09-ties1-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties1-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 1.5,
+     "Attack": 7.5,
+     "Release": 14.0
+    },
+    "Noise Gate": {
+     "Release": 29.091,
+     "Low Cutoff": 48.0,
+     "High Cutoff": 200.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 0.31,
+     "Low Shelf Q-Factor": 0.17,
+     "Peak 2 Frequency": 54.0,
+     "Peak 3 Frequency": 54.0,
+     "Peak 3 Q-Factor": 0.31
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 1.5333,
+     "Band 1 Attack": 7.5,
+     "Band 1 Release": 5.1,
+     "Band 2 Xover Frequency 1/2": 54.0,
+     "Band 1 Exp. Threshold": -38.0,
+     "Band 1 Exp. Ratio": 1.14
+    },
+    "Limiter": {
+     "Release": 5.1
+    }
+   }
+  }
+ },
+ "slider-ties2-raw-13-0-1": {
+  "path": "slider-s10-ties2-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties2-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 5.7,
+     "Attack": 51.5,
+     "Release": 165.0
+    },
+    "Noise Gate": {
+     "Release": 258.3,
+     "Low Cutoff": 435.0,
+     "High Cutoff": 225.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.5,
+     "Low Shelf Q-Factor": 0.435,
+     "Peak 2 Frequency": 627.5,
+     "Peak 3 Frequency": 622.5,
+     "Peak 3 Q-Factor": 3.3
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.933,
+     "Band 1 Attack": 48.5,
+     "Band 1 Release": 59.5,
+     "Band 2 Xover Frequency 1/2": 670.0,
+     "Band 1 Exp. Threshold": -9.875,
+     "Band 1 Exp. Ratio": 2.01
+    },
+    "Limiter": {
+     "Release": 63.0
+    }
+   }
+  }
+ },
+ "slider-ties2-resave-logic-13-0-1": {
+  "path": "slider-s11-ties2-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties2-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 5.6,
+     "Attack": 53.0,
+     "Release": 160.0
+    },
+    "Noise Gate": {
+     "Release": 253.13,
+     "Low Cutoff": 420.0,
+     "High Cutoff": 220.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 3.4,
+     "Low Shelf Q-Factor": 0.45,
+     "Peak 2 Frequency": 630.0,
+     "Peak 3 Frequency": 625.0,
+     "Peak 3 Q-Factor": 3.2
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 2.9111,
+     "Band 1 Attack": 50.0,
+     "Band 1 Release": 58.0,
+     "Band 2 Xover Frequency 1/2": 650.0,
+     "Band 1 Exp. Threshold": -9.75,
+     "Band 1 Exp. Ratio": 2.04
+    },
+    "Limiter": {
+     "Release": 61.0
+    }
+   }
+  }
+ },
+ "slider-ties3-raw-13-0-1": {
+  "path": "slider-s12-ties3-raw-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties3-raw, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "written": {
+    "Compressor": {
+     "Ratio": 19.5,
+     "Attack": 156.5,
+     "Release": 1950.0
+    },
+    "Noise Gate": {
+     "Release": 3932.75,
+     "Low Cutoff": 4050.0,
+     "High Cutoff": 255.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 39.0,
+     "Low Shelf Q-Factor": 1.25,
+     "Peak 2 Frequency": 7125.0,
+     "Peak 3 Frequency": 7125.0,
+     "Peak 3 Q-Factor": 39.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.5625,
+     "Band 1 Attack": 156.5,
+     "Band 1 Release": 680.0,
+     "Band 2 Xover Frequency 1/2": 7250.0,
+     "Band 1 Exp. Threshold": 4.125,
+     "Band 1 Exp. Ratio": 6.235
+    },
+    "Limiter": {
+     "Release": 680.0
+    }
+   }
+  }
+ },
+ "slider-ties3-resave-logic-13-0-1": {
+  "path": "slider-s13-ties3-resave-13-0-1.logicx",
+  "note": "Logic Pro 13.0.1's save of slider-ties3-resave-logic, opened and saved with no change",
+  "facts": {
+   "channel": "Stereo Out",
+   "slots": {
+    "Compressor": 1,
+    "Noise Gate": 2,
+    "Linear Phase EQ": 3,
+    "Multipressor": 4,
+    "Limiter": 5
+   },
+   "kept": {
+    "Compressor": {
+     "Ratio": 19.0,
+     "Attack": 158.0,
+     "Release": 1900.0
+    },
+    "Noise Gate": {
+     "Release": 3866.1001,
+     "Low Cutoff": 3900.0,
+     "High Cutoff": 250.0
+    },
+    "Linear Phase EQ": {
+     "Low Cut Q-Factor": 38.0,
+     "Low Shelf Q-Factor": 1.2,
+     "Peak 2 Frequency": 7150.0005,
+     "Peak 3 Frequency": 7150.0005,
+     "Peak 3 Q-Factor": 38.0
+    },
+    "Multipressor": {
+     "Band 1 Comp. Ratio": 21.9,
+     "Band 1 Attack": 158.0,
+     "Band 1 Release": 660.0,
+     "Band 2 Xover Frequency 1/2": 7000.0,
+     "Band 1 Exp. Threshold": 4.25,
+     "Band 1 Exp. Ratio": 6.35
+    },
+    "Limiter": {
+     "Release": 660.0
+    }
+   }
+  }
+ },
+ "strip-built-loaded-13-0-1-logic": {
+  "path": "strip-built-loaded-13-0-1.logicx",
+  "note": "the strip logic strip-save made from Audio 1 of inserts-native-all-13-0-logic, installed in the user library and chosen from the Setting menu's User Channel Strip Settings on Audio 1 of a blank Logic 13.0 save; Logic Pro 13.0.1's save (2026-12-23)",
+  "facts": {
+   "channel": "Audio 1",
+   "source": "inserts-native-all-13-0-logic",
+   "source_channel": "Audio 1",
+   "inserts": [
+    "Channel EQ",
+    "Compressor",
+    "Gain",
+    "ChromaVerb",
+    "SilverVerb",
+    "EnVerb",
+    "Echo",
+    "Enveloper"
+   ]
+  }
+ },
+ "patch-built-loaded-13-0-1-logic": {
+  "path": "patch-built-loaded-13-0-1.logicx",
+  "note": "the patch logic patch --build made from that strip, installed in the user library and chosen from the Setting menu's User Patches on Audio 2 of strip-built-loaded-13-0-1-logic; Logic Pro 13.0.1's save (2026-12-23)",
+  "facts": {
+   "channel": "Audio 2",
+   "source": "inserts-native-all-13-0-logic",
+   "source_channel": "Audio 1",
+   "inserts": [
+    "Channel EQ",
+    "Compressor",
+    "Gain",
+    "ChromaVerb",
+    "SilverVerb",
+    "EnVerb",
+    "Echo",
+    "Enveloper"
+   ]
+  }
+ },
+ "takes-flatten-comp-ours-13-0-1": {
+  "path": "takes-flatten-comp-ours-13-0-1.logicx",
+  "note": "logic takes --flatten on takes-a04-comp-13-0-1-logic: the comp's three pieces as regions on Audio 1, no take folder left (2026-12-23)",
+  "facts": {
+   "input": "takes-a04-comp-13-0-1-logic",
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 16
+   }
+  }
+ },
+ "takes-flatten-comp-ours-resave-13-0-1": {
+  "path": "takes-flatten-comp-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of takes-flatten-comp-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-one",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "part-two",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 16
+   }
+  }
+ },
+ "takes-flatten-row-ours-13-0-1": {
+  "path": "takes-flatten-row-ours-13-0-1.logicx",
+  "note": "logic takes --flatten --track 'Audio 3' on takes-a06-row-packed-13-0-1-logic: the playing lane's two regions on Audio 3, no take folder left (2026-12-23)",
+  "facts": {
+   "input": "takes-a06-row-packed-13-0-1-logic",
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell",
+    "Pack Take Folder"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 24
+   }
+  }
+ },
+ "takes-flatten-row-ours-resave-13-0-1": {
+  "path": "takes-flatten-row-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of takes-flatten-row-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell",
+    "Pack Take Folder"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 24
+   }
+  }
+ },
+ "dup-five-ours-13-0-1": {
+  "path": "dup-five-ours-13-0-1.logicx",
+  "note": "logic add-track --duplicate, once each for Audio 1, Audio 2, Audio 3, Audio 4 and Keys on dup-a01-base-13-0-1-logic: a double under a track on its own, one in a folder stack, one in a summing stack, one in a group and an instrument (2026-12-23)",
+  "facts": {
+   "input": "dup-a01-base-13-0-1-logic",
+   "format": 2514,
+   "regions": [],
+   "undo_steps": [
+    "Undo"
+   ],
+   "tracks": 12,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Audio 8",
+    "Keys",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-five-ours-resave-13-0-1": {
+  "path": "dup-five-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-five-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Undo"
+   ],
+   "tracks": 12,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Audio 8",
+    "Keys",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "files-clean-ours-13-0-1": {
+  "path": "files-clean-ours-13-0-1.logicx",
+  "note": "logic files --clean on files-a02-unplayed-13-0-1-logic: the song without the one audio file nothing plays (2026-12-23)",
+  "facts": {
+   "input": "files-a02-unplayed-13-0-1-logic",
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "part-one",
+     "start": 53760,
+     "loop": false,
+     "muted": true,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Delete"
+   ],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "take-a.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 2
+   }
+  }
+ },
+ "files-clean-ours-resave-13-0-1": {
+  "path": "files-clean-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of files-clean-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "take-a",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 352800,
+     "offset": 0,
+     "piece": 0,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 2",
+     "name": "part-one",
+     "start": 53760,
+     "loop": false,
+     "muted": true,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Delete"
+   ],
+   "tracks": 2,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "take-a.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 2
+   }
+  }
+ },
+ "takes-a07-row-flatten-resave-13-0-1": {
+  "path": "takes-a07-row-flatten-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of its own takes-a07-row-flatten-13-0-1-logic, opened and saved with no change (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 0,
+     "piece": 1,
+     "file": "take-a.wav",
+     "fade": [
+      20,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 42240,
+     "loop": false,
+     "muted": false,
+     "frames": 88200,
+     "offset": 88200,
+     "piece": 1,
+     "file": "take-b.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      41,
+      0,
+      "eqp"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 1",
+     "name": "Audio 1: Comp A",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 176400,
+     "piece": 2,
+     "file": "take-a.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      20,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 38400,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-one.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    },
+    {
+     "kind": "audio",
+     "track": "Audio 3",
+     "name": "Audio 3: part-two ",
+     "start": 46080,
+     "loop": false,
+     "muted": false,
+     "frames": 176400,
+     "offset": 0,
+     "piece": 0,
+     "file": "part-two.wav",
+     "fade": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      "out"
+     ]
+    }
+   ],
+   "undo_steps": [
+    "Pack Take Folder",
+    "Select Next Take or Comp",
+    "Toggle Take Folder disclosure",
+    "Edit Comp",
+    "Flatten Take Folder/Cell",
+    "Pack Take Folder",
+    "Flatten Take Folder/Cell"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {
+    "part-one.wav": "played",
+    "part-two.wav": "played",
+    "take-a.wav": "played",
+    "take-b.wav": "played"
+   },
+   "take_folders": []
+  },
+  "scrubbed": {
+   "Alternatives/000/ProjectData": {
+    "project paths": 28
+   }
+  }
+ },
+ "dup-a06-group-resave-13-0-1": {
+  "path": "dup-a06-group-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of its own dup-a06-group-13-0-1-logic, opened and saved with no change (2026-12-23, one open)",
+  "facts": {
+   "format": 2514,
+   "regions": [],
+   "undo_steps": [
+    "Undo",
+    "Create Track",
+    "Create Track",
+    "Create Track",
+    "Create Track",
+    "Create Track"
+   ],
+   "tracks": 12,
+   "track_names": [
+    "Audio 1",
+    "Audio 5",
+    "Fold",
+    "Audio 2",
+    "Audio 6",
+    "Sum",
+    "Audio 3",
+    "Audio 7",
+    "Audio 4",
+    "Audio 8",
+    "Keys",
+    "Keys",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-13-0-1-logic": {
+  "path": "dup-c01-compare-13-0-1.logicx",
+  "note": "Logic 13.0.1's New Track With Duplicate Settings on Audio 2 of stockfx-dynamics-spots-13-0, whose three effects each hold a Compare copy (2026-12-23)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Create Track"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-resave-13-0-1-logic": {
+  "path": "dup-c02-compare-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-13-0-1-logic, opened and saved with no change (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [
+    "Create Track"
+   ],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-shared-ours-13-0-1": {
+  "path": "dup-compare-shared-ours-13-0-1.logicx",
+  "note": "a double of Audio 2 of stockfx-dynamics-spots-13-0 whose three plug-ins carry their original's ids (2026-12-23)",
+  "facts": {
+   "input": "stockfx-dynamics-spots-13-0",
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-shared-ours-resave-13-0-1": {
+  "path": "dup-compare-shared-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-shared-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-ours-13-0-1": {
+  "path": "dup-compare-ours-13-0-1.logicx",
+  "note": "logic add-track --duplicate on Audio 2 of stockfx-dynamics-spots-13-0, whose three effects each hold a Compare copy (2026-12-23)",
+  "facts": {
+   "input": "stockfx-dynamics-spots-13-0",
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-ours-resave-13-0-1": {
+  "path": "dup-compare-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-au-ours-13-0-1": {
+  "path": "dup-compare-au-ours-13-0-1.logicx",
+  "note": "logic add-track --duplicate on Audio 2 of write-proc-resave-logic-13-0, whose third-party effect holds one (2026-12-23)",
+  "facts": {
+   "input": "write-proc-resave-logic-13-0",
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-au-ours-resave-13-0-1": {
+  "path": "dup-compare-au-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-au-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 3,
+   "track_names": [
+    "Audio 1",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-inst-ours-13-0-1": {
+  "path": "dup-compare-inst-ours-13-0-1.logicx",
+  "note": "logic add-track --duplicate on Inst 1 of effectcheck-multipressor-spots-13-0-1, an instrument's strip whose effect holds one (2026-12-23)",
+  "facts": {
+   "input": "effectcheck-multipressor-spots-13-0-1",
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Inst 1",
+    "Inst 2",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-inst-ours-resave-13-0-1": {
+  "path": "dup-compare-inst-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-inst-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Inst 1",
+    "Inst 2",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-es2-ours-13-0-1": {
+  "path": "dup-compare-es2-ours-13-0-1.logicx",
+  "note": "logic add-track --duplicate on Inst 1 of instrument-params-es2-spots, whose instrument holds one (2026-12-23)",
+  "facts": {
+   "input": "instrument-params-es2-spots",
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Inst 1",
+    "Inst 2",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
+  }
+ },
+ "dup-compare-es2-ours-resave-13-0-1": {
+  "path": "dup-compare-es2-ours-resave-13-0-1.logicx",
+  "note": "Logic 13.0.1's save of dup-compare-es2-ours-13-0-1, which it opened with no alert (2026-12-23, one open)",
+  "facts": {
+   "regions": [],
+   "undo_steps": [],
+   "tracks": 5,
+   "track_names": [
+    "Audio 1",
+    "Inst 1",
+    "Inst 2",
+    "Audio 2",
+    "Audio 3",
+    "Stereo Out"
+   ],
+   "audio_file_states": {},
+   "take_folders": []
   }
  }
 }

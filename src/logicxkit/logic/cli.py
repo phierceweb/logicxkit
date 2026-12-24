@@ -8,8 +8,6 @@ import argparse
 import sys
 from pathlib import Path
 
-
-
 from ._add_plugin_cmd import register as register_add_plugin
 from ._donors_cmd import register as register_donors
 from ._settings_cmd import register as register_settings
@@ -50,6 +48,8 @@ from ._drums_to_midi_cmd import register as register_drums_to_midi
 from ._silence_cmd import register as register_strip_silence
 from ._songs_cmd import register as register_songs
 from ._split_sections_cmd import register as register_split_sections
+from ._files_cmd import register as register_files
+from ._takes_cmd import register as register_takes
 from ._inspect import (
     cmd_diff,
     cmd_image,
@@ -136,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
     register_plugins(sub)
     register_patch(sub)
     register_regions(sub)
+    register_takes(sub)
+    register_files(sub)
     register_markers(sub)
     register_sessionplayer(sub)
     register_automation(sub)

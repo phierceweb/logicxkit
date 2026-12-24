@@ -38,6 +38,7 @@ from .quantize_entries import _aligned, _free, _lender, _with_markers
 from .quantize_range import bar_span, chunks, has_hits, hit_run, own_hits, region_range
 from ..stream.recbuild import rec
 from .regions import ENTRY, TRACK_OBJECT_AT, TRACK_ROW_AT, blocks_of, entry_layout, song_container
+from .take_folders import only_takes
 from ..stream.registry import GNOS_TAG, register_slot
 from ..stream.sequence import sequences
 from ..song.signature import meter
@@ -186,6 +187,9 @@ def quantize_drums(data: bytes, *, members: Sequence[str], references: Sequence[
     member_ids = _object_ids(data, members, track_count)
     ref_ids = [member_ids[members.index(r)] for r in references]
     regions = [r for r in read_audio_regions(data, track_count) if r.object_id in member_ids]
+    for name, member in zip(members, member_ids, strict=True):
+        if not any(r.object_id == member for r in regions) and (held := only_takes(data, name, track_count)):
+            raise ValueError(held)
     if not regions:
         raise ValueError("no audio regions on the member tracks")
     detect = cache(partial(_detected, regions, ref_ids, wav_of, detector, report, bpm))

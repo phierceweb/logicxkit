@@ -5,7 +5,8 @@ writers renumber `+20`, the audio and quantize writers re-flag `+13`/`+15`/`+32`
 them moves those three; a writer that moves or splits a region names the keys it moves. An
 audio entry pairs with its region record by (`+44` slot, `+40` piece) and with its file by slot
 (`audio_regions.py`); Logic's own projects keep region records no entry names, so the pairing
-is held as counts that must not grow, not as a bijection.
+is held as counts that must not grow, not as a bijection. A take folder's entry a writer removes on
+purpose takes the entries of the lanes that do not play with it, and the records those named are not counted.
 
 What an entry carries is held across the write too, per entry: the file it plays, the place its
 `+32` slot or audio `+44` slot names, and whether its flex marker blocks are still there.
@@ -31,13 +32,15 @@ from .stream import HEADER
 from ..midi.midi import ENTRY_SLOT_AT, ENTRY_TICK_AT, MIDI_ENTRY, REGION_BAR_ONE
 from .recbuild import slot_of
 from ..regions.regions import (
-    ENTRY, MARKER_BYTE, MARKER_BYTES_AT, MARKER_KIND, MARKER_KIND_AT, TAIL, TRACK_OBJECT_AT, entry_blocks, song_events,
+    ENTRY, MARKER_BYTE, MARKER_BYTES_AT, MARKER_KIND, MARKER_KIND_AT, TAIL, TRACK_OBJECT_AT, entry_blocks, entry_offsets,
+    song_events,
 )
 from .registry import GNOS_TAG, SLOT_TYPE, TIME_STRIDE, UUID_STRIDE, run_entries
 from .sequence import sequences
 
 RegionKey = tuple[int, int, int]              # (track object, absolute tick, entry type)
 NO_SLOT = 0xFFFFFFFF                          # an entry with no sequence of its own
+NOT_PLAYING_AT, NOT_PLAYING = 12, 0x10       # in a take folder's lanes, all but the one that plays
 
 
 class Placed(NamedTuple):
@@ -97,6 +100,21 @@ def dangling_files(records) -> dict[str, list]:
             "unfiled": sorted(k for k in region_pairs if k[0] not in file_slots),
             "files": sorted(set(file_slots) - slots), "doubled": sorted(s for s, n in file_slots.items() if n > 1),
             "rba": sorted(set(rba_sequences(records)) - named)}
+
+
+def folder_pairs(records) -> dict[RegionKey, set[tuple[int, int]]]:
+    """The (slot, piece) of the audio entries that do not play in each take folder on the tracks, by the folder's own key."""
+    held = {t.slot: records[t.end].raw[HEADER:] for t in sequences(records)}
+    out: dict = {}
+    for p in placed(records):
+        events = held.get(p.slot, b"") if p.key[2] == MIDI_ENTRY else b""
+        if len(events) < ENTRY + TAIL:
+            continue
+        found = {entry_pair(events[at:at + ENTRY]) for at in entry_offsets(events)
+                 if struct.unpack_from("<H", events, at)[0] == AUDIO_ENTRY and events[at + NOT_PLAYING_AT] & NOT_PLAYING}
+        if found:
+            out.setdefault(p.key, set()).update(found)
+    return out
 
 
 def unregistered_slots(records) -> list[str]:
@@ -226,6 +244,7 @@ def region_regressions(was: dict, now: dict, removed: Iterable[RegionKey]) -> li
     if lost:
         out.append(f"lost_regions: {lost.total()} region(s) the input placed are gone from the song "
                    f"container: {[region_label(k) for k in sorted(lost.elements())]}")
+    left = {pair for key in removed for pair in was["folder_pairs"].get(key, ())}
     for part, label in (("entries", "audio entries with no region record"),
                         ("records", "region records no entry names"),
                         ("unfiled", "region records with no file record"),
@@ -233,6 +252,8 @@ def region_regressions(was: dict, now: dict, removed: Iterable[RegionKey]) -> li
                         ("doubled", "file slots carried by two records"),
                         ("rba", "RBA Sequence triples no entry names")):
         before, after = was["dangling_files"].get(part, []), now["dangling_files"][part]
+        if part == "records":
+            after = [pair for pair in after if pair not in left]
         if len(after) > len(before):
             out.append(f"dangling_files: {label} {len(before)} -> {len(after)}: {sorted(set(after) - set(before))}")
     excused = removed + lost

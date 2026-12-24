@@ -18,10 +18,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..services.arrange.stacks import read_tracks
+from ..services.arrange.trackname import named_objects
 from ..services.regions.audio_regions import AudioRegion
-from ..services.regions.region_locate import listed, regions_end, samples_per_tick_of
+from ..services.regions.region_locate import audio_listed, listed, regions_end, samples_per_tick_of
 from ..services.regions.silence import Envelope, peak_envelope
 from ..services.regions.stops import Stops, band_quiet, find_stops
+from ..services.regions.take_folders import only_takes
 from ..services.song.arrangement import Section, read_sections
 from ..services.song.arrangement_write import add_section
 from ..services.song.events import BAR_ONE
@@ -87,14 +89,11 @@ class SongPlan:
 
 def plan_songs(data: bytes, tracks: list[str], wav_of: WavOf, *, rate: int | None, settings: Settings,
                track_count: int | None, setlist: Setlist, cache: dict[Path, Envelope] | None = None) -> SongPlan:
-    names = {t["name"] for t in read_tracks(data, track_count)}
-    for track in tracks:
-        if track not in names:
-            raise ValueError(f"no track named {track!r}")
-    regions = [loc.audio for loc in listed(data, track_count) if loc.audio and loc.audio.track in tracks]
-    for track in tracks:
-        if not any(r.track == track for r in regions):
-            raise ValueError(f"{track!r} has no audio regions")
+    named = named_objects(read_tracks(data, track_count), tracks)
+    regions = [loc.audio for loc in audio_listed(data, named, track_count) if loc.audio.object_id in named]
+    for object_id, track in named.items():
+        if not any(r.object_id == object_id for r in regions):
+            raise ValueError(only_takes(data, track, track_count) or f"{track!r} has no audio regions")
     if not rate:
         raise ValueError("the project's sample rate is unknown; a region's place in the song needs it")
     spt = samples_per_tick_of(data, rate)
@@ -115,10 +114,10 @@ def plan_songs(data: bytes, tracks: list[str], wav_of: WavOf, *, rate: int | Non
     hops = max(math.ceil(((r.start - BAR_ONE) * spt + r.frames) / hop) for r in regions)
     limit = 10 ** (settings.threshold_db / 20)
     per_track: list[list[bool]] = []
-    for track in tracks:
+    for object_id in named:
         quiet = [True] * hops
         for r in regions:
-            if r.track != track:
+            if r.object_id != object_id:
                 continue
             env = envelope(r)
             loud = env.loud * limit

@@ -13,6 +13,8 @@ from groovebin import transforms as gt
 from groovebin.maps import NAMES
 
 from ._edit import CommandError
+from .services.arrange.stacks import read_tracks
+from .services.arrange.trackname import one_object, rows_named
 from .services.song.events import BAR_ONE, PPQ
 from .services.midi.midi import MidiRegion, read_midi
 from .services.midi.midi_edit import (END_TICK, EventLines, copy_notes, copy_region, edit, edit_region, is_note, meter_map,
@@ -105,6 +107,20 @@ def parse(edits: list[tuple[str, str]] | None) -> list[Edit]:
     return out
 
 
+def on_track(data: bytes, count: int | None, regions: list[MidiRegion], track: str) -> list[tuple[int, MidiRegion]]:
+    """The MIDI regions on the track ``track`` names, by listing number; a name that two tracks holding
+    MIDI share is refused."""
+    rows = rows_named(read_tracks(data, count), track)
+    mine = [(n, r) for n, r in enumerate(regions, 1) if r.object_id in {row["object_id"] for row in rows}]
+    held = {r.object_id for _n, r in mine}
+    if held:
+        try:
+            one_object([row for row in rows if row["object_id"] in held], track)
+        except ValueError as e:
+            raise CommandError(str(e)) from None
+    return mine
+
+
 def resolve(data: bytes, count: int | None, edits: list[Edit], *,
             track: str | None = None) -> list[tuple[Edit, MidiRegion]]:
     """Each edit with its region; an edit with no number becomes one per region on ``track``."""
@@ -112,7 +128,7 @@ def resolve(data: bytes, count: int | None, edits: list[Edit], *,
     out = []
     for e in edits:
         if e.number is None:
-            mine = [(n, r) for n, r in enumerate(regions, 1) if r.track == track]
+            mine = on_track(data, count, regions, track) if track else []
             if not mine:
                 raise CommandError(f"--{e.flag}: no MIDI region on track {track!r}")
             out += [(replace(e, number=n), r) for n, r in mine]

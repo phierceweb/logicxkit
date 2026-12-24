@@ -16,7 +16,7 @@ import _goldens
 from _audio import tone
 from _cli import run
 from test_cmd_quantize_drums import KICK_BEATS, clicks
-from test_documented_plan import CASES
+from test_documented_plan import CASES, UNPLAYED
 
 from logicxkit.logic import cli
 from logicxkit.logic._edit import first_project_data
@@ -27,6 +27,7 @@ THREE, INSTRUMENT, NOTES = "tracks-three-audio-logic", "tracks-instrument-logic"
 BASE, REFERENCE = "controlbar-base", "strip-reference-library-logic"
 DRUMS = "midi-write-resave-logic"                           # Audio 1 and 2, the instrument track Untitled, a section Intro
 WITH_AUDIO = {"clicks": DRUMS, "a tone": THREE}             # that sound on Audio 1, made here
+LEFTOVER = "Media/Audio Files/unplayed.wav"                 # on disk in "leftover", made here from UNPLAYED
 # command -> (the saves it reads, the song first; its arguments, {0} the song's folder, {1} the other, {tmp} a folder of its own)
 COMMANDS = CASES | {
     "apply-template": ((BASE, "controlbar-pause-on"), ("{1}", "{0}")),
@@ -39,6 +40,7 @@ COMMANDS = CASES | {
     "chains": ((REFERENCE,), ("{0}", "--config", "{tmp}/chains.json")),
     "controlbar": ((BASE,), ("{0}", "--show", "Pause")),
     "drums-to-midi": (("clicks",), ("{0}", "--hit", "Audio 1=kick", "--track", "Untitled")),
+    "files": (("leftover",), ("{0}", "--clean")),
     "group": ((THREE,), ("{0}", "--create", "Drums", "--track", "Audio 1")),
     "header": (("header-00",), ("{0}", "--hide", "Mute")),
     "levels": (("levels-resave-logic",), ("{0}", "--fader", "Audio 1=-6")),
@@ -75,7 +77,7 @@ def files(folder: Path) -> dict[str, bytes]:
     return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
 
-@_goldens.needs(DRUMS, *sorted({key for keys, _argv in COMMANDS.values() for key in keys} - set(WITH_AUDIO)))
+@_goldens.needs(DRUMS, *sorted({key for keys, _argv in COMMANDS.values() for key in keys} - {*WITH_AUDIO, "leftover"} | {UNPLAYED}))
 class GivenAFolderTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -96,6 +98,9 @@ class GivenAFolderTest(unittest.TestCase):
             code, text = run("regions", _goldens.path(key), "--audio", f"Audio 1:1:{cls.tmp / sound}.wav", "--out", cls.tmp / sound)
             assert code == 0, text
             (cls.made[sound],) = (cls.tmp / sound).iterdir()
+        cls.made["leftover"] = shutil.copytree(_goldens.path(UNPLAYED), cls.tmp / "leftover/Song.logicx")
+        (cls.made["leftover"] / LEFTOVER).parent.mkdir(parents=True)
+        (cls.made["leftover"] / LEFTOVER).write_bytes(b"RIFF")
         strips = mock.patch.dict(os.environ, LOGICXKIT_STRIP_ROOT=str(cls.tmp / "strips"))
         strips.start()
         cls.addClassCleanup(strips.stop)
@@ -128,7 +133,7 @@ class GivenAFolderTest(unittest.TestCase):
                     held, bundle = files(copy), f"{prefix}Song.logicx/"
                     after = {name.removeprefix(bundle): held.pop(name) for name in list(held) if name.startswith(bundle)}
                     self.assertEqual(held, {} if alone else beside)
-                    self.assertLessEqual(before.keys(), after.keys())
+                    self.assertEqual(before.keys() - after.keys(), {LEFTOVER} if command == "files" else set())
                     self.assertNotEqual(after, before, text)
 
 

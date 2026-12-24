@@ -6,7 +6,7 @@ samples per tick at the song's one tempo."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .audio_regions import AUDIO_ENTRY, AudioRegion, read_audio_regions
 from .flexmarkers import samples_per_tick
@@ -51,6 +51,13 @@ def listed(data: bytes, track_count: int | None = None) -> list[Located]:
     return [Located(n, kind, r if kind == "midi" else None, r if kind == "audio" else None,
                     by_slot[r.slot].index(r.at) if kind == "midi" else 0, len(by_slot[r.slot]) if kind == "midi" else 1)
             for n, (_row, _start, kind, _i, r) in enumerate(rows, 1)]
+
+
+def audio_listed(data: bytes, named: dict[int, str], track_count: int | None = None) -> list[Located]:
+    """`listed`'s audio regions, each on a track of ``named`` (`trackname.named_objects`) carrying the
+    name it was asked for by, which says which of two tracks that share one."""
+    return [replace(loc, audio=replace(loc.audio, track=named.get(loc.audio.object_id, loc.audio.track)))
+            for loc in listed(data, track_count) if loc.audio]
 
 
 def located(data: bytes, number: int, track_count: int | None = None) -> Located:

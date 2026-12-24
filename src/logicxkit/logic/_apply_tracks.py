@@ -73,15 +73,44 @@ def cmd_hide(args) -> int:
     return _run(args, step, note=UNVERIFIED)
 
 
+def cmd_duplicate_track(args) -> int:
+    """A double of a track under it, with its plug-ins, sends and levels; bumps NumberOfTracks."""
+    from .services.arrange.duplicate_track import duplicate_track
+
+    def step(data, count, data_file):
+        data, report = duplicate_track(data, object_by_name(data, args.duplicate, count), name=args.name, track_count=count)
+        tracks = bump_track_count(data_file)
+        groups = "".join(f", group {name!r}" for name in report["groups"])
+        print(f"  {data_file.parent.name}: {report['name']!r} doubles {args.duplicate!r}, under it: object {report['object_id']}, bound "
+              f"{report['label']} (owner {report['owner']}), sequence {report['sequence']}, {report['plugins']} plug-in(s), "
+              f"{report['sends']} send(s){groups}; NumberOfTracks -> {tracks}")
+        if report["automation"]:
+            print(f"    not on the double: the automation of {args.duplicate!r} ({', '.join(report['automation'])})")
+        return data
+    return _run(args, step, note=UNVERIFIED)
+
+
 def cmd_add_track(args) -> int:
-    """Add an audio or instrument track after a named track; bumps NumberOfTracks."""
+    """Add an audio or instrument track after a named track, or a double of one; bumps NumberOfTracks."""
     from .services.arrange.addtrack import add_track
+
+    beside = [flag for flag, given in (("--after", args.after is not None), ("--input", args.input is not None), ("--stereo", args.stereo),
+                                       ("--instrument", args.instrument)) if given]
+    if args.duplicate is not None and beside:
+        print(f"  {', '.join(beside)}: a double goes under its original, with its input, width and kind; not with --duplicate")
+        return 2
+    if args.duplicate is not None:
+        return cmd_duplicate_track(args)
+    missing = [flag for flag, given in (("--name", args.name), ("--after", args.after)) if given is None]
+    if missing:
+        print(f"  the following arguments are required: {', '.join(missing)} (or --duplicate TRACK)")
+        return 2
 
     def step(data, count, data_file):
         data, report = add_track(
             data, name=args.name, after=object_by_name(data, args.after, count),
             kind="instrument" if args.instrument else "audio",
-            input_number=args.input, stereo=args.stereo, track_count=count)
+            input_number=1 if args.input is None else args.input, stereo=args.stereo, track_count=count)
         tracks = bump_track_count(data_file)
         print(f"  {data_file.parent.name}: {args.name!r} after {args.after!r}: object {report['object_id']}, bound "
               f"{report['label']} (owner {report['owner']}), sequence {report['sequence']}, "
@@ -156,12 +185,14 @@ def register(sub) -> None:
     hd.add_argument("--track", action="append", required=True, metavar="NAME", help="a track to hide (repeatable)")
     hd.add_argument("--show", action="store_true", help="unhide instead")
     hd.set_defaults(func=cmd_hide)
-    at = sub.add_parser("add-track", help="add a track after another (writes a copy)")
+    at = sub.add_parser("add-track", help="add a track after another, or a double of one (writes a copy)")
     at.add_argument("project", help=PROJECT_HELP)
     out_or_plan(at)
-    at.add_argument("--name", required=True, help="the new track's name")
-    at.add_argument("--after", required=True, metavar="TRACK", help="an existing track")
-    at.add_argument("--input", type=int, default=1, metavar="N", help="Input N (default 1)")
+    at.add_argument("--name", help="the new track's name; with --duplicate, instead of the name Logic would give it")
+    at.add_argument("--after", metavar="TRACK", help="an existing track")
+    at.add_argument("--duplicate", metavar="TRACK", help="double this track, directly under it: its plug-ins, sends, levels, routing, "
+                    "stack and group, without its regions and automation")
+    at.add_argument("--input", type=int, metavar="N", help="Input N (default 1)")
     at.add_argument("--stereo", action="store_true",
                     help="audio: record from the pair Input N-(N+1); instrument: a stereo channel")
     at.add_argument("--instrument", action="store_true", help="a software instrument track")

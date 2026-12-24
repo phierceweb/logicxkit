@@ -32,6 +32,7 @@ from ..stream.validate import require_full_walk, require_valid
 # pairs in Logic's saves differ nowhere else.
 ID_WINDOW, ID_TAIL = 20, 4
 _WIDTH_NAMES = {MONO: "mono", STEREO: "stereo"}
+LOADED_AT, LOADED = 80, 4               # the channel record's bit for a loaded channel strip setting
 
 
 def slot_class_version(data: bytes) -> int | None:
@@ -220,6 +221,35 @@ def copy_reference(src: bytes, dst: bytes, *, src_owner: int, dst_owner: int) ->
     at = (owned[-1] + 1) if owned else len(kept)
     out = [r.raw for r in kept[:at]] + [new] + [r.raw for r in kept[at:]]
     result = sync_key_flags(reassemble(dst, out))
+    require_valid(result)
+    return result
+
+
+def setting_loaded(data: bytes, owner: int) -> bool:
+    """The channel record's bit for a loaded setting: on in the saves with a `.cst` loaded, off once Reset Channel
+    Strip takes it away (`strip-reference-reset-logic`). In a worked-on song it stands apart from the reference:
+    a channel can hold either without the other."""
+    raw = next(r.raw for r in project_records(data) if is_mixer_record(r) and r.owner == owner)
+    return bool(raw[HEADER + LOADED_AT] & LOADED)
+
+
+def clear_reference(data: bytes, owner: int, *, loaded: bool = False) -> bytes:
+    """Take the strip reference off one channel: its record goes and its key flag with it, as a channel Logic saved
+    with a chain and no named strip stands. ``loaded`` is the bit such a channel holds beside it. The archives above
+    the reference keep their keys (`strip-reference-reset-logic`, the instrument channel's)."""
+    require_full_walk(data)
+    key, at = property_key_base(data), HEADER + LOADED_AT
+    records, kept = project_records(data), []
+    for r in records:
+        raw = r.raw
+        if r.owner == owner and r.tag == b"UCuA" and r.key == key:
+            continue
+        if r.owner == owner and is_mixer_record(r):
+            raw = raw[:at] + bytes([raw[at] & ~LOADED | (LOADED if loaded else 0)]) + raw[at + 1:]
+        kept.append(raw)
+    if len(kept) == len(records):
+        raise ValueError(f"channel {owner} carries no strip reference")
+    result = sync_key_flags(reassemble(data, kept))
     require_valid(result)
     return result
 

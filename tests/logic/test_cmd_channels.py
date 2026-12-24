@@ -13,6 +13,7 @@ from _cli import count, data, owner, run, source, written
 
 from logicxkit.logic.services.mixer.binding import channels, output_routing
 from logicxkit.logic.services.mixer.mixer import channel_formats
+from logicxkit.logic.services.mixer.patch import read_patch
 from logicxkit.logic.services.mixer.slots import slot_bypassed
 from logicxkit.logic.services.project.project import read_project, strip_chain
 from logicxkit.logic.services.mixer.sends import read_sends
@@ -20,6 +21,8 @@ from logicxkit.logic.services.mixer.transplant import channel_slots
 from logicxkit.logic.services.stream.integrity import regressions
 
 INSERTS = "inserts-native-logic"        # Audio 1: Channel EQ -> Compressor; Audio 2 and 3 empty
+INSERTS_13 = "inserts-native-all-13-0-logic"     # Logic 13.0's save: eight of Logic's own on Audio 1
+EIGHT = ["Channel EQ", "Compressor", "Gain", "ChromaVerb", "SilverVerb", "EnVerb", "Echo", "Enveloper"]
 SEND = "send-bus-1-logic"               # Audio 1 sends to Bus 1
 LEVELS = "levels-resave-logic"          # Audio 1 alone, no sends
 STEREO = "tracks-stereo-pair-logic"     # Audio 4 stereo, Audio 1-3 mono
@@ -33,7 +36,7 @@ def chain(bundle, label: str) -> list:
                  if c["label"] == label), [])
 
 
-@_goldens.needs(INSERTS, SEND, LEVELS, STEREO, STACK, LANES, "stack-folder-flattened-logic")
+@_goldens.needs(INSERTS, INSERTS_13, SEND, LEVELS, STEREO, STACK, LANES, "stack-folder-flattened-logic")
 class ChannelCommandsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -158,6 +161,15 @@ class ChannelCommandsTest(unittest.TestCase):
         self.assertEqual([p for p, _ in strip_chain(cst.read_bytes())], ["Channel EQ", "Compressor"])
         code, text = run("strip-save", _goldens.path(INSERTS), "--channel", "Audio 1", "-o", cst)
         self.assertEqual((code, "--overwrite" in text), (1, True), text)
+
+    def test_strip_save_and_patch_build_from_a_logic_13_save(self):
+        cst = self.out / "Audio 1.cst"
+        code, text = run("strip-save", _goldens.path(INSERTS_13), "--channel", "Audio 1", "-o", cst)
+        self.assertEqual(code, 0, text)
+        self.assertEqual([p for p, _ in strip_chain(cst.read_bytes())], EIGHT)
+        code, text = run("patch", "--build", cst, "--name", "Built", "--out", self.out)
+        self.assertEqual(code, 0, text)
+        self.assertEqual(read_patch(self.out / "Built.patch").channels[0].plugins, EIGHT)
 
     def test_strip_save_refuses_logics_own_library_without_install(self):
         library = self.out / "Audio Music Apps"

@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from ._apply_template import _copy_display, _left_alone, _rebased, _skip
+from ._apply_template import _copy_display, _left_alone, _only, _rebased, _skip
 from ._edit import (CommandError, bump_track_count, closing, edit_copy, first_project_data, needs_out, plan_step,
                     planning)
 from .orchestrators import migrate
@@ -102,6 +102,14 @@ def _display(template_project: Path, alternative: Path, plan: bool) -> list[str]
         return _copy_display(template_project, Path(tmp))
 
 
+def _nothing_changed(args, outcomes: list[migrate.Outcome]) -> bool:
+    """Whether a run kept to named tracks changed nothing on them; it says so."""
+    if not (args.track or args.stack) or any(op.status in ("done", "failed") for o in outcomes for op in o.ops):
+        return False
+    print("\n  nothing " + ("would change on the named track(s)" if planning(args) else "changed on the named track(s); no copy written"))
+    return True
+
+
 def cmd_migrate(args) -> int:
     if args.map and args.save_map:
         print("  --save-map writes propose-map's draft; with --map nothing is proposed")
@@ -119,7 +127,9 @@ def cmd_migrate(args) -> int:
         song, out_dir = Path(args.project).expanduser(), Path(args.out).expanduser() if args.out else None
         project, template_project = find_project(song), find_project(Path(args.template).expanduser())
         template, session = first_project_data(template_project), first_project_data(project)
+        session_count = project_metadata(project).get("tracks")
         _one_song(song)
+        _only(args, session, session_count)
     except (CommandError, ValueError) as e:
         print(f"  {e}")
         return 2
@@ -130,7 +140,7 @@ def cmd_migrate(args) -> int:
         return 2
     template_count = project_metadata(template_project).get("tracks")
     print(f"template: {template_project}\nsession : {project}")
-    pairing = _pairing(args, template, template_count, session, project_metadata(project).get("tracks"))
+    pairing = _pairing(args, template, template_count, session, session_count)
     if isinstance(pairing, int):
         return pairing
 
@@ -139,11 +149,14 @@ def cmd_migrate(args) -> int:
     def step(data, count, data_file):
         original, data = data, _rebased(data)
         alt = data_file.parent.name
+        only = _only(args, data, count)
+        if only is not None:
+            print(f"  only {len(only)} row(s)")
         try:
             kept = session_only(template, data, template_count=template_count, session_count=count,
                                 forced=pairing.forced, excluded=pairing.excluded)
             out, ops, added = apply_template(template, data, template_count=template_count, session_count=count,
-                                             skip=skip, forced=pairing.forced, excluded=pairing.excluded)
+                                             skip=skip, only=only, forced=pairing.forced, excluded=pairing.excluded)
         except ValueError as e:
             if not _left_alone(e, pairing.forced, data_file):
                 raise
@@ -152,6 +165,12 @@ def cmd_migrate(args) -> int:
             return original
         for op in ops:
             print("  " + op.line())
+        if only is not None:
+            kept = [r for r in kept if r["object_id"] in only]
+            if kept:
+                print("  " + migrate.left_as_they_are(kept))
+            outcomes.append(migrate.Outcome(alt, ops, kept))
+            return out
         if "display" not in skip:
             for line in _display(template_project, data_file.parent, planning(args)):
                 print("  " + line)
@@ -174,12 +193,15 @@ def cmd_migrate(args) -> int:
         except (CommandError, ValueError) as e:
             print(f"  {e}")
             return 1
+        _nothing_changed(args, outcomes)
         closing(args)
         return 1 if any(op.status == "failed" for o in outcomes for op in o.ops) else 0
     staging = out_dir / f".{Path(name).stem}.partial"
     fresh = not out_dir.exists()
     try:
         dest = edit_copy(song, staging, step)
+        if _nothing_changed(args, outcomes):
+            return 0
         bundle = _place(dest, staging, out_dir, name)
     except (CommandError, ValueError) as e:
         print(f"  {e}")
@@ -231,6 +253,10 @@ def register(sub) -> None:
     ap.add_argument("--map", metavar="FILE", help="pair tracks as this map file says, instead of propose-map's draft")
     ap.add_argument("--save-map", metavar="FILE", help="write propose-map's draft here (never overwrites)")
     ap.add_argument("--skip", metavar="KIND,...", help="ops to leave out, as apply-template's --skip")
+    ap.add_argument("--track", action="append", metavar="NAME",
+                    help="migrate this track of the song only (repeatable; 'Drums (Aux 2)' picks among duplicates)")
+    ap.add_argument("--stack", action="append", metavar="NAME",
+                    help="migrate the tracks of this stack only (repeatable)")
     ap.add_argument("--force", action="store_true",
                     help="apply even when the two projects are not the same lineage and no map was given")
     ap.add_argument("--verify", action="store_true",

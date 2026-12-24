@@ -3,6 +3,8 @@ corpus, no golden tests, and no path of a real machine; it and the wheel built f
 packaged data file. The leak gate reads the git index, so this is the only check that sees the
 archives themselves. Skips without the `build` package."""
 
+import contextlib
+import fcntl
 import importlib.util
 import os
 import subprocess
@@ -12,7 +14,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
+from _goldens import SUBRUN
+from _inner import pytest_command
 from _paths import REPO, tracked
 
 FORBIDDEN_DIRS = ("docs/pw-foundation/", "config/local/", "tests/corpus/", "tests/goldens/")
@@ -22,13 +27,51 @@ PATH_SHAPES = tuple("/".join(p) for p in (("", "Users", ""), ("~", "projects", "
 SHAPE_EXEMPT = ("tests/test_no_live_library.py",)
 
 
+@contextlib.contextmanager
+def the_only_build(tree: Path = REPO):
+    """setuptools stages an sdist in a folder of the tree it builds, so of two builds at once one fails; a gate
+    on workers reaches two, this file's and the clean-clone run's."""
+    with open(tree / "pyproject.toml") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        yield
+
+
+class OneBuildAtATimeTest(unittest.TestCase):
+    def test_the_build_is_made_holding_the_tree(self):
+        held = []
+
+        def build(*_args, **_kwargs):
+            with open(REPO / "pyproject.toml") as other:
+                try:
+                    fcntl.flock(other, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    held.append(True)
+            return subprocess.CompletedProcess([], 1, "", "not built")
+
+        with mock.patch.object(subprocess, "run", build), self.assertRaisesRegex(unittest.SkipTest, "not built"):
+            SdistTest.setUpClass()
+        SdistTest.tearDownClass()
+        self.assertEqual(held, [True])
+
+    def test_a_second_build_of_a_tree_waits_for_the_first(self):
+        attempt = [sys.executable, "-c", "import fcntl; fcntl.flock(open('pyproject.toml'), fcntl.LOCK_SH | fcntl.LOCK_NB)"]
+        with tempfile.TemporaryDirectory() as tree:
+            (Path(tree) / "pyproject.toml").write_text("")
+            with the_only_build(Path(tree)):
+                during = subprocess.run(attempt, cwd=tree, capture_output=True, text=True)
+            after = subprocess.run(attempt, cwd=tree, capture_output=True, text=True)
+        self.assertIn("BlockingIOError", during.stderr)
+        self.assertEqual((after.returncode, after.stderr), (0, ""))
+
+
 @unittest.skipUnless(importlib.util.find_spec("build"), "the build package is not installed")
 class SdistTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
-        run = subprocess.run([sys.executable, "-m", "build", "--outdir", cls.tmp.name, str(REPO)],
-                             capture_output=True, text=True, cwd=REPO)
+        with the_only_build():
+            run = subprocess.run([sys.executable, "-m", "build", "--outdir", cls.tmp.name, str(REPO)],
+                                 capture_output=True, text=True, cwd=REPO)
         if run.returncode != 0:
             raise unittest.SkipTest("the sdist could not be built here:\n" + run.stderr[-1500:])
         (archive,) = Path(cls.tmp.name).glob("*.tar.gz")
@@ -77,14 +120,15 @@ class SdistTest(unittest.TestCase):
         self.assertTrue(any(not n.endswith(".py") for n in wanted))
         self.assertEqual(sorted(set(wanted) - set(self.members)), [])
 
-    def pytest_in_the_sdist(self, *args: str) -> subprocess.CompletedProcess:
+    def pytest_in_the_sdist(self, *args: str, workers: bool = False) -> subprocess.CompletedProcess:
         (archive,) = Path(self.tmp.name).glob("*.tar.gz")
         with tempfile.TemporaryDirectory() as unpacked:
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
             (root,) = Path(unpacked).iterdir()
-            clean = {k: v for k, v in os.environ.items() if not k.startswith("LOGICXKIT_")}    # a runner has none
-            return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args],
+            clean = {k: v for k, v in os.environ.items()
+                     if not k.startswith(("LOGICXKIT_", "PYTEST_"))}    # a runner has none
+            return subprocess.run(pytest_command(os.environ if workers else {}, *args),
                                   capture_output=True, text=True, cwd=root, env=clean)
 
     def test_the_sdist_collects_its_own_tests(self):
@@ -92,10 +136,11 @@ class SdistTest(unittest.TestCase):
         run = self.pytest_in_the_sdist("--collect-only")
         self.assertEqual(run.returncode, 0, run.stdout[-2500:] + run.stderr[-500:])
 
+    @unittest.skipIf(os.environ.get(SUBRUN), "CI runs the unpacked sdist's tests in a step of its own")
     def test_the_sdist_passes_its_own_tests(self):
         """What CI runs on the unpacked sdist: the tests it carries pass or skip with no corpus, no manifest
         and nothing of the checkout beside them. This file is left out: it would build the sdist again."""
-        run = self.pytest_in_the_sdist("--ignore=tests/test_sdist.py")
+        run = self.pytest_in_the_sdist("--ignore=tests/test_sdist.py", workers=True)
         self.assertEqual(run.returncode, 0, run.stdout[-2500:] + run.stderr[-500:])
 
     def test_every_packaged_data_file_ships_in_both(self):

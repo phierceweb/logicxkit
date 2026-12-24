@@ -11,7 +11,7 @@ import secrets
 from groovebin.transforms import BY_NAME, WHOLE_PART, parse_operation, parse_select, parse_value
 
 from ._edit import CommandError
-from ._midi_edit_cmd import Edit, matched
+from ._midi_edit_cmd import Edit, matched, on_track
 from .services.song.events import PPQ
 from .services.midi.midi import MidiRegion, read_midi
 from .services.midi.midi_transform import Transform, apply_transform
@@ -145,7 +145,7 @@ def targets(data: bytes, count: int | None, numbers: list[int], track: str | Non
             if not 1 <= n <= len(regions):
                 raise CommandError(f"region {n}: the song has {len(regions)} MIDI region(s)")
         return [(n, regions[n - 1]) for n in dict.fromkeys(numbers)]
-    mine = [(n, r) for n, r in enumerate(regions, 1) if r.track == track]
+    mine = on_track(data, count, regions, track)
     if not mine:
         raise CommandError(f"no MIDI region on track {track!r}")
     return mine

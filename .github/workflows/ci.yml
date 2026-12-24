@@ -35,11 +35,12 @@ jobs:
       - name: Tests
         env:
           LOGICXKIT_REQUIRE_GOLDENS: public
-          # This job is the fresh clone tests/test_clean_clone.py would run the suite in again.
+          # This job stands for a fresh clone: the tests that would run the suite again inside it skip.
           LOGICXKIT_CLEAN_CLONE_SUBRUN: "1"
         run: |
           set -o pipefail
-          python -m pytest -q | tee pytest.out
+          echo "cores: $(sysctl -n hw.ncpu)"
+          python -m pytest -q -n auto --dist loadscope --durations=40 | tee pytest.out
           grep -E "goldens: [0-9]+ of [0-9]+ keys found" pytest.out
 
       - name: The sdist passes its own tests
@@ -48,4 +49,4 @@ jobs:
           python -m build --sdist --outdir "$RUNNER_TEMP/sdist"
           mkdir "$RUNNER_TEMP/unpacked"
           tar xzf "$RUNNER_TEMP"/sdist/*.tar.gz -C "$RUNNER_TEMP/unpacked" --strip-components=1
-          cd "$RUNNER_TEMP/unpacked" && python -m pytest -q -p no:cacheprovider --ignore=tests/test_sdist.py
+          cd "$RUNNER_TEMP/unpacked" && python -m pytest -q -p no:cacheprovider -n auto --dist loadscope --ignore=tests/test_sdist.py

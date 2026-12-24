@@ -138,7 +138,7 @@ def cmd_apply_template(args) -> int:
         except ValueError as e:
             print(f"  {e}")
             return 2
-        print(f"session : {session_project}" + (f"\nonly    : {len(only)} row(s)" if only else "") + "\n")
+        print(f"session : {session_project}" + (f"\nonly    : {len(only)} row(s)" if only is not None else "") + "\n")
         for op in ops:
             print("  " + op.line())
         kept = session_only(template, session, template_count=template_count, session_count=count,
@@ -159,7 +159,7 @@ def cmd_apply_template(args) -> int:
     def step(data, count, data_file):
         original, data = data, _rebased(data)
         only = _only(args, data, count)
-        if only:
+        if only is not None:
             print(f"  only {len(only)} row(s)")
         try:
             out, ops, added = apply_template(template, data, template_count=template_count,
@@ -172,15 +172,15 @@ def cmd_apply_template(args) -> int:
             return original
         for op in ops:
             print("  " + op.line())
-        if not only and "display" not in skip:
+        if only is None and "display" not in skip:
             for line in _copy_display(template_project, data_file.parent):
                 print("  " + line)
-        if not only and "modes" not in skip:
+        if only is None and "modes" not in skip:
             from .services.song.modes import copy_modes
             out, modes = copy_modes(template, out)
             lit = [name for name, on in modes.items() if on is True]
             print(f"  modes    {', '.join(lit) if lit else 'none'} lit, count-in {modes['Count-in']}, as the template")
-        if not only and "metronome" not in skip:
+        if only is None and "metronome" not in skip:
             from .services.song.metronome import copy_metronome
             out, met = copy_metronome(template, out)
             on = [name for name, v in met.items() if v is True]

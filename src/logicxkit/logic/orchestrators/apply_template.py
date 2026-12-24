@@ -18,7 +18,7 @@ from ..services.mixer.binding import channels, input_labels
 from ..services.mixer.pairing import extra_rows, forced_by_object, match_quality, pair_rows, pair_tracks
 from ..services.arrange.stacks import read_stacks, read_tracks
 from .apply_ops import apply
-from .ops import KINDS, STRUCTURE, Op  # noqa: F401  (the names callers import from here)
+from .ops import KINDS, STRUCTURE, Op, leave_reference  # noqa: F401  (the names callers import from here)
 from .template_plan_channels import channel_ops, group_ops, return_ops
 from .template_plan_rows import field_ops, order_ops, structure_ops
 from .template_stacks import stack_of, stack_targets
@@ -36,31 +36,50 @@ def plan(template: bytes, session: bytes, *, template_count: int | None, session
          excluded: set[str] | None = None) -> list[Op]:
     """The ops that take ``session`` to ``template``'s layout, in the order they must run.
 
-    ``only`` restricts the plan to the session rows with those object ids — a stack's
-    members, say — and drops the structural ops, which are never about one row. ``known``
+    ``only`` keeps the plan to the session rows with those object ids — a stack's
+    members, say — so no track is added and no stack made. ``known``
     pairs rows an earlier round made (object id -> the template row's key) before any rule
     runs, so a new track that shares its name with an old one is not added twice.
     ``excluded`` names template rows the map leaves out: never paired, never added."""
     ops = _plan(template, session, template_count=template_count, session_count=session_count,
-                forced=forced, known=known, excluded=excluded)
+                forced=forced, known=known, excluded=excluded, stacks=only is None)
     if only is not None:
-        ops = [op for op in ops if op.row in only]
+        ops = _about(only, ops)
     for op in ops:
-        if op.kind in skip and op.status == "planned":
+        if op.status != "planned":
+            continue
+        if op.kind in skip:
             op.status, op.note = "skipped", "skipped by request"
+        else:
+            leave_reference(op, "planned")
     return ops
 
+
+def _about(only: set[int], ops: list[Op]) -> list[Op]:
+    """The ops on the rows in ``only``. The other rows keep their order, so one of these is moved only when it is
+    not right below its template neighbour, or that one is moved too."""
+    kept, moving = [], set()
+    for op in ops:
+        if op.row not in only:
+            continue
+        if op.kind == "order":
+            if op.args["in_place"] and op.args["after"] not in moving:
+                continue
+            moving.add(op.args["track"])
+        kept.append(op)
+    return kept
 
 
 def _plan(template: bytes, session: bytes, *, template_count: int | None,
           session_count: int | None, forced: dict | None = None,
-          known: dict[int, int] | None = None, excluded: set[str] | None = None) -> list[Op]:
+          known: dict[int, int] | None = None, excluded: set[str] | None = None,
+          stacks: bool = True) -> list[Op]:
     t_rows, s_rows = read_tracks(template, template_count), read_tracks(session, session_count)
     pairs = pair_rows(t_rows, s_rows, forced=forced, known=known, excluded=excluded)
     t_stacks, s_stacks = read_stacks(template, template_count), read_stacks(session, session_count)
     t_in, s_in = stack_of(t_stacks), stack_of(s_stacks)
     target_of = stack_targets(pairs, t_stacks, s_stacks)
-    ops = structure_ops(pairs, t_in, s_in, target_of)
+    ops = structure_ops(pairs, t_in, s_in, target_of, stacks)
     ops += order_ops(pairs, t_stacks, t_in, s_in, target_of)
     ops += field_ops(pairs)
     channel, reads = channel_ops(template, session, pairs)
@@ -70,23 +89,23 @@ def _plan(template: bytes, session: bytes, *, template_count: int | None,
     return ops
 
 
-def with_template_inputs(template: bytes, session: bytes) -> tuple[bytes, list[Op]]:
-    """The session with every mono `Input N` the template routes from, made before anything
-    is planned — an insert moves every later channel owner, so it cannot run among ops that
-    already name owners."""
+def with_template_inputs(template: bytes, session: bytes, owners: set[int] | None = None) -> tuple[bytes, list[Op]]:
+    """The session with every mono `Input N` the template routes from — into the template channels
+    ``owners`` names, when given — made before anything is planned: an insert moves every later
+    channel owner, so it cannot run among ops that already name owners."""
     from ..services.arrange.inputs_create import ensure_inputs, mono_inputs
     t_ch = channels(template)
     wanted = [int(m.group(1)) for c in t_ch.values() if (m := re.fullmatch(r"Input (\d+)", c.label))]
-    fed = [int(m.group(1)) for label in input_labels(template).values()
-           if label and (m := re.fullmatch(r"Input (\d+)", label))]
+    fed = [int(m.group(1)) for owner, label in input_labels(template).items()
+           if label and (owners is None or owner in owners) and (m := re.fullmatch(r"Input (\d+)", label))]
     need = max(fed, default=0)
     have = mono_inputs(session)
     top = have[-1][0] if have else 0
     if need <= top or not have or need > max(wanted, default=0):
         return session, []
     out = ensure_inputs(session, need)
-    return out, [Op("input", "session", f"Input {top + 1}-{need} made", "template routes from them",
-                    status="done")]
+    made = f"Input {need}" if need == top + 1 else f"Input {top + 1}-{need}"
+    return out, [Op("input", "session", f"{made} made", "template routes from them", status="done")]
 
 
 def apply_template(template: bytes, session: bytes, *, template_count: int | None,
@@ -99,7 +118,11 @@ def apply_template(template: bytes, session: bytes, *, template_count: int | Non
     just made."""
     if forced:
         forced = forced_by_object(forced, read_tracks(session, session_count))
-    data, made_inputs = with_template_inputs(template, session)
+    named = None if only is None else {
+        p.template["owner"] for p in pair_tracks(template, session, template_count=template_count,
+                                                 session_count=session_count, forced=forced, excluded=excluded)
+        if p.session is not None and p.session["object_id"] in only}
+    data, made_inputs = with_template_inputs(template, session, named)
     count, added, done_structural = session_count, 0, list(made_inputs)
     known: dict[int, int] = {}                  # rows made so far -> the template row they stand for
     for _round in range(4):                     # adds first, then the stacks they belong to, then moves

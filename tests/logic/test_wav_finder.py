@@ -60,14 +60,15 @@ class WavFinderTest(unittest.TestCase):
         self.assertEqual(_owner(self.root / "proj" / "Audio Files"), (self.root / "proj").resolve())
         self.assertEqual(self.find(region(self.root / "nowhere")), beside)          # found by the folder, not the record
 
-    def test_a_take_is_the_records_own_when_its_name_agrees_else_the_latest_by_number(self):
-        for n in (2, 4, 9, 10):
-            wav(self.media, f"Kick In#{n:02d}.wav" if n < 10 else f"Kick In#{n}.wav")
-        r = SimpleNamespace(name="Kick In#04", file=SimpleNamespace(name="Kick In#02.wav", folder=str(self.media)))
-        self.assertEqual(self.find(r).name, "Kick In#02.wav")                      # the record's own when its name agrees
-        other = SimpleNamespace(name="Snare", file=SimpleNamespace(name="Kick In#02.wav", folder=str(self.media)))
-        wav(self.media, "Snare#9.wav"), wav(self.media, "Snare#10.wav")
-        self.assertEqual(self.find(other).name, "Snare#10.wav")                    # else the latest take, by number
+    def test_a_take_is_the_records_own_whatever_its_name_and_the_latest_by_number_when_that_is_missing(self):
+        for name in ("Kick In#02", "Kick In#04", "Kick In#10", "Snare#9", "Snare#10"):
+            wav(self.media, f"{name}.wav")
+        for name in ("Kick In#04", "Snare", "Snare: Comp A"):
+            r = SimpleNamespace(name=name, file=SimpleNamespace(name="Kick In#02.wav", folder=str(self.media)))
+            with self.subTest(name):
+                self.assertEqual(self.find(r).name, "Kick In#02.wav")
+        missing = SimpleNamespace(name="Snare: Comp A", file=SimpleNamespace(name="Snare - Comp A merged.wav", folder=str(self.media)))
+        self.assertEqual(self.find(missing).name, "Snare#10.wav")
 
     def test_a_region_with_no_file_of_its_name_falls_back_to_its_record(self):
         own = wav(self.media, "take.wav")

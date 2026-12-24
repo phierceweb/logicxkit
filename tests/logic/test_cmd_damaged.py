@@ -19,7 +19,7 @@ from logicxkit.logic.services.stream.validate import FORMAT_AT
 
 KEY = "automation-volume-three-points-logic"
 READS = (("project",), ("stacks", "--tracks"), ("tempo",), ("signature",), ("levels",), ("modes",), ("regions",),
-         ("settings", "--json"))
+         ("takes",), ("files",), ("settings", "--json"))
 # Each command that takes more than one project: the whole one is WHOLE, the damaged one CUT.
 SECOND = {"header": ("WHOLE", "--from", "CUT"), "controlbar": ("WHOLE", "--from", "CUT"),
           "toolbar": ("WHOLE", "--from", "CUT"), "modes": ("WHOLE", "--from", "CUT"),

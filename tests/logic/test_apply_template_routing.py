@@ -232,7 +232,7 @@ class SharedReferenceTest(unittest.TestCase):
                     chan(402, "Output 1-2", uuid=uuid(80), size=201),
                     track(0, 88), track(1, 92), track(2, 80, flag=3), marker())
 
-    def test_a_reference_the_template_lacks_is_named_and_left(self):
+    def test_a_reference_the_template_lacks_stays_where_neither_channel_has_a_chain(self):
         template = proj(env_obj(88, "Gtr 1"), env_obj(80, "Master", grouping=True),
                         chan(0, "Audio 1", uuid=uuid(88)),
                         chan(402, "Output 1-2", uuid=uuid(80), size=201), track(0, 88), track(1, 80, flag=3), marker())
@@ -240,7 +240,8 @@ class SharedReferenceTest(unittest.TestCase):
                        chan(0, "Audio 1", uuid=uuid(88)), ref(0, "Guitar SLO.cst"),
                        chan(402, "Output 1-2", uuid=uuid(80), size=201), track(0, 88), track(1, 80, flag=3), marker())
         ops = [op for op in plan(template, session, template_count=1, session_count=1) if op.kind == "refs"]
-        self.assertEqual([(op.status, op.detail) for op in ops], [("refused", "carries Guitar SLO.cst; the template has none")])
+        self.assertEqual([(op.status, op.detail, op.note) for op in ops],
+                         [("refused", "Guitar SLO.cst -> none", "it stays: the run does not replace this channel's chain")])
 
     def test_one_of_two_channels_sharing_a_reference_is_repointed_alone(self):
         template = self._project("Guitar SLO.cst", "Guitar SLO M.cst")

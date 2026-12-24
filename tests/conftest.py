@@ -1,11 +1,14 @@
 """Put tests/ on sys.path so subdirectories can import the shared helpers, drop bytecode that
 disagrees with its source (`_bytecode`), refuse any read of Logic's live library (`_liveguard`),
 and say at the end which goldens the run could and could not find (`_goldens`) and whether the
-swift toolchain was there for the tests that need it."""
+swift toolchain was there for the tests that need it. On workers each process keeps its own tally
+and live-library record; the controller gathers them, so the run still ends with one line."""
 
 import os
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent / "logic"))     # _records, _invariants, _fixtures for tests/goldens too
@@ -25,9 +28,40 @@ def pytest_configure(config):
               + ", ".join(p.name for p in removed[:5]), file=sys.stderr)
 
 
+def pytest_sessionfinish(session):
+    """A worker hands the controller what its own tests asked for and read."""
+    output = getattr(session.config, "workeroutput", None)
+    if output is not None:
+        import _goldens
+        import _liveguard
+        output["goldens"] = dict(_goldens.asked)
+        output["live"] = list(_liveguard.violations)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node, error):
+    import _goldens
+    import _liveguard
+    output = getattr(node, "workeroutput", {})           # a worker that crashed left none
+    _goldens.merge(output.get("goldens", {}))
+    _liveguard.violations.extend(output.get("live", []))
+
+
+def untracked_summary() -> str | None:
+    """The line for files this checkout holds outside git's index; none in a fresh clone's run."""
+    import _goldens
+    import _paths
+    if os.environ.get(_goldens.SUBRUN):
+        return None
+    return _paths.untracked_line(_paths.untracked("src", "tests") or [])
+
+
 def pytest_terminal_summary(terminalreporter):
     import _goldens
     import _liveguard
+    untracked = untracked_summary()
+    if untracked:
+        terminalreporter.write_sep("-", untracked)
     line = _goldens.report()
     if line:
         terminalreporter.write_sep("-", line)

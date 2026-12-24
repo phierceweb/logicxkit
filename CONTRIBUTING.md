@@ -19,6 +19,12 @@ bin/run lint
 
 `bin/run setup rig` additionally installs `x32scene`, which only `tests/rig` needs.
 
+`bin/run pytest -n 12 --dist loadscope` runs the same suite on twelve workers (use a number near
+your core count) and ends with the same `goldens:` line; the serial run stays the gate. Keep
+`--dist loadscope`: it holds a class's tests on one worker, so what a class builds once is built
+once. Either run counts, in its last lines, the files under `src/` and `tests/` that git does not
+track: the sdist tests and the clean-clone run can fail until those are staged or committed.
+
 ## What a green suite does and does not prove
 
 The public corpus (Logic's saves of a blank project, one change per save) is in the repo under

@@ -12,6 +12,8 @@ from ._quantize_cmd import _wav_finder
 from ._silence_spec import KEYS, Group, read_spec, settings_from
 from .orchestrators.strip_silence import RegionPlan, Settings, apply_strip, piece_room, plan_strip
 from .services.arrange.project_copy import find_project
+from .services.arrange.stacks import read_tracks
+from .services.arrange.trackname import named_objects
 from .services.project.project import project_metadata
 from .services.song.signature import meter
 
@@ -83,6 +85,7 @@ def cmd_strip_silence(args) -> int:
                 for plan in found:
                     for line in _lines(plan, m):
                         print(f"  {line}")
+            named_objects(read_tracks(data, info.get("tracks")), [t for group in groups for t in group.tracks])
             piece_room(data, [plan for found in plans[alt] for plan in found])
     except (CommandError, ValueError) as e:
         print(f"  {e}")

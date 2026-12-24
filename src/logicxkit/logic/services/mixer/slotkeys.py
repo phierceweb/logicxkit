@@ -10,7 +10,9 @@ the collision.
 Every channel record also carries the base it was written with, as u16 at +28 — 2 or 4,
 matching the slot keys. Left at 2 while the keys sit at 4,
 Logic drops the plugin at slot 0 on any channel that also carries three sends; set to 4, the
-same file keeps them (measured 2026-09-06). `rebase` sets it.
+same file keeps them (measured 2026-09-06). The count record holds it too, a u8 at +60: 2, 3 and 4 on Logic's
+saves with one, two and three sends, and 4 on Logic 12.3.1's save of a song whose write had left it at 2
+(`legacy-migrate-fixed-logic`). `rebase` sets both.
 Logic's conversion also turns the u16 at +30 from 5 to 3 and moves property keys by 1 rather
 than 2; both layouts load, and neither is touched here.
 
@@ -89,6 +91,10 @@ def rebase(data: bytes) -> tuple[bytes, dict]:
             struct.pack_into("<H", buf, HEADER + CHANNEL_BASE_AT, MODERN_BASE)
             raw = bytes(buf)
             marked += 1
+        elif is_channel_count(r) and raw[HEADER + COUNT_BASE_AT] == base:
+            buf = bytearray(raw)
+            buf[HEADER + COUNT_BASE_AT] = MODERN_BASE
+            raw = bytes(buf)
         out.append(raw)
     result = sync_key_flags(reassemble(data, out))
     require_valid(result)

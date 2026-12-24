@@ -134,7 +134,7 @@ class VerifyGateTest(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()) as buf:
             rc = cmd_migrate(Namespace(project=str(self.tmp / "absent.logicx"), template=str(self.tmp),
                                        out=str(self.tmp / "out"), map=None, save_map=None, skip=None,
-                                       force=False, verify=True))
+                                       track=None, stack=None, force=False, verify=True))
         self.assertEqual(rc, 2)
         self.assertIn("--verify refused: Logic Pro is not installed", buf.getvalue())
         self.assertFalse((self.tmp / "out").exists())
@@ -184,6 +184,17 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(self.calls[2][2:], ["CLAUDE migrated - Song (Logic save)", str(self.tmp.resolve())])
         self.assertEqual(len(self.calls), 4)                         # open, dismiss, Save As, close
 
+    def test_it_answers_the_dialogs_logic_opens_a_project_with(self):
+        """Missing audio and an older project by their button; OK on the launch notice of an audio interface that is not
+        there alone, told by its text."""
+        migrate.verify(self.ours, self.tmp, run=self.fake(session()), sleep=lambda _s: None)
+        argv = self.calls[1]
+        self.assertEqual(argv[:2], ["osascript", "-e"])
+        self.assertEqual(argv[2].split("repeat with b in {")[1].split("}")[0], '"Skip All", "Continue"')
+        self.assertEqual([line.strip() for line in argv[2].splitlines() if "click button" in line], [
+            "click button b of w", "click button b of sheet 1 of w",
+            'if ((value of every static text of w) as text) contains "audio interface is not available" then click button "OK" of w'])
+
     def test_a_resave_that_lost_a_name_differs(self):
         v = migrate.verify(self.ours, self.tmp, run=self.fake(session({"Test Bounce": "Untitled"})),
                            sleep=lambda _s: None)
@@ -216,7 +227,7 @@ class VerifyTest(unittest.TestCase):
         song = bundle(self.tmp / "s", "Song", session({"Test Bounce": "Rhythm"}))
         args = Namespace(project=str(song), template=str(bundle(self.tmp / "t", "Tmpl", session())),
                          out=str(self.tmp / "out"), map=None, save_map=None, skip=SYNTHETIC_SKIP,
-                         force=False, verify=True)
+                         track=None, stack=None, force=False, verify=True)
         with mock.patch.object(migrate, "verify_problem", return_value=None), \
              mock.patch.object(migrate, "_run", self.fake(session({"Test Bounce": "Untitled"}))), \
              mock.patch.object(migrate.time, "sleep"), contextlib.redirect_stdout(io.StringIO()) as buf:

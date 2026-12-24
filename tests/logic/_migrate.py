@@ -88,7 +88,7 @@ class Run(unittest.TestCase):
 
     def run_cli(self, song: Path, **kw) -> tuple[int, str]:
         args = Namespace(project=str(song), template=str(self.tmpl), out=str(self.out), map=None,
-                         save_map=None, skip=SYNTHETIC_SKIP, force=False, verify=False)
+                         save_map=None, skip=SYNTHETIC_SKIP, track=None, stack=None, force=False, verify=False)
         for k, v in kw.items():
             setattr(args, k, str(v) if isinstance(v, Path) else v)
         buf = io.StringIO()

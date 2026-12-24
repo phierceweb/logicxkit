@@ -26,6 +26,8 @@ SAVE_POLLS, SAVE_POLL = 36, 5
 # flag word on its own; hidden and on, the bits that mean something, are compared separately.
 CHURN = ("flag",)
 
+# OK is pressed on the launch notice of an audio interface that is not there, which holds the Save As back, and on no
+# other alert
 _DISMISS = """tell application "System Events" to tell process "Logic Pro"
   repeat with b in {"Skip All", "Continue"}
     repeat with w in windows
@@ -36,6 +38,11 @@ _DISMISS = """tell application "System Events" to tell process "Logic Pro"
         click button b of sheet 1 of w
       end try
     end repeat
+  end repeat
+  repeat with w in windows
+    try
+      if ((value of every static text of w) as text) contains "audio interface is not available" then click button "OK" of w
+    end try
   end repeat
 end tell"""
 
@@ -96,6 +103,10 @@ class Outcome:
     note: str = ""
 
 
+def left_as_they_are(kept: list[dict]) -> str:
+    return "session-only, left as they are: " + ", ".join(row_key(r) for r in kept)
+
+
 def checklist(outcomes: list[Outcome], bundle: Path, *, verify: bool = False) -> list[str]:
     lines = []
     several = len(outcomes) > 1
@@ -105,7 +116,7 @@ def checklist(outcomes: list[Outcome], bundle: Path, *, verify: bool = False) ->
             lines.append(f"  {where}left as it was — {o.note}")
         lines += [f"  {where}{op.line()}" for op in o.ops if op.status in ("refused", "failed")]
         if o.kept:
-            lines.append(f"  {where}session-only, left as they are: " + ", ".join(row_key(r) for r in o.kept))
+            lines.append(f"  {where}{left_as_they_are(o.kept)}")
     if not lines:
         lines.append("  nothing refused, no session-only rows")
     if verify:

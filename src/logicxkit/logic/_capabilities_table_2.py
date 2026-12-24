@@ -54,7 +54,9 @@ WRITER_ROWS = (
                "and its chain matched, 2026-12-19). `--set` writes the same names into one slot: one of Logic's "
                "own through its table, each value held to its measured slider's ends and put where the slider keeps "
                "it — a linear row's unit by Logic's single-precision arithmetic, a knob row's nearer sampled "
-               "position (`snap-*`, `slider-linear-resave-logic`, `slider-midpoints-resave-logic`), "
+               "position (`snap-*`, `slider-linear-resave-logic`, `slider-midpoints-resave-logic`; Logic 13.0.1's "
+               "saves of the slider copies hold the same positions, 2026-12-23, `slider-linear-resave-logic-13-0-1`, "
+               "`slider-midpoints-resave-logic-13-0-1`), "
                "FabFilter's pairs or binary state patched in place inside the record's plist at the same "
                "length (sonible's protobuf and iZotope's JSON are read, not written); an EQ takes "
                "`band N=<shape> <freq> …`, rewriting that band and no other. `--at` is the mixer slot. "
@@ -270,9 +272,9 @@ WRITER_ROWS = (
                ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte (`header-from-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("prefs",), "CONFIRMED", "yes, with Logic closed",
                "Logic's own settings: 150 controls across every Settings pane pinned by single "
-               "changes (General > Editing 2026-09-05, the rest 2026-09-08); a box written with Logic "
-               "closed came up that way on relaunch. Not carried: Audio > Devices, Plug-in Delay "
-               "Compensation, Control Surfaces (Logic's own file). Writes go through `defaults`, are "
+               "changes in Logic 12.3.1 (General > Editing 2026-09-05, the rest 2026-09-08); a box written with Logic "
+               "closed came up that way on relaunch. Not read again in Logic 12.4 or 13. Not carried: Audio > Devices, "
+               "Plug-in Delay Compensation, Control Surfaces (Logic's own file). Writes go through `defaults`, are "
                "refused while Logic runs, and take a backup first"),
     Capability(("controlbar",), "CONFIRMED", "yes",
                "Every id measured on fifty single-toggle saves (2026-09-04); a bar copied whole "
@@ -308,6 +310,8 @@ WRITER_ROWS = (
                "bus the template returns and the session will not puts the bus in use first: the lowest "
                "free aux fed from it, output Output 1-2, no track row, as Logic's own output change does "
                "(`route`'s measured aux; a copy with a bus put in use this way has not been opened in Logic). "
+               "A strip reference the template's channel lacks is cleared where that channel's chain is replaced, and "
+               "stays where it is not; a copy with one cleared has not been opened in Logic. "
                "A Logic 11.2 save serves as the template: its routing is read from the channel "
                "records' index words (every routed channel as Logic 12.4 converted it, "
                "2026-10-02); its chains are refused, its slot records being another class"
@@ -319,7 +323,13 @@ WRITER_ROWS = (
                "pairs by object id and the draft is not applied. `--verify` drives Logic Pro — opens "
                "the copy, Save As through `tools/driver`, closes without saving — and compares the "
                "row lists ignoring only the flag word; it runs from a checkout on macOS with Logic "
-               "installed and has not yet been run against Logic. Logic re-saved a migrated legacy session "
+               "installed. Run twice with Logic 13.0.1 (2026-12-23, one open each), once with Logic already open and once with it "
+               "closed and its audio interface not connected, where it answers Logic's notice of that: the row lists matched, and "
+               "Logic's save of one of the owner's Logic 12 songs moved onto a mix template held the rows, stacks, groups, "
+               "plug-ins, sends, regions, take folders and files of the written copy (`takes-tracked-mix-ours-resave-13-0-1`, "
+               "`takes-tracked-mix-closed-ours-resave-13-0-1`). `--track` and `--stack` keep the run to "
+               "named tracks, by the writers above; a copy written that way has not been opened in Logic. "
+               "Logic re-saved a migrated legacy session "
                "with every row and plug-in as written (2026-09-24, `legacy-migrate-fixed-*`)"
                ". On a Logic 13.0 save (format 2514) a migration onto a folder-stack template — the stack made, a track added — was re-saved by Logic 13.0 with every record as written but the two new mixer-order rows' UUIDs, re-minted, and the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-13, `migrate-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
 )

@@ -14,6 +14,8 @@ from . import _midi_edit_cmd as edits
 from . import _midi_transform_cmd as transforms
 from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data, written_alternatives
+from .services.arrange.stacks import read_tracks
+from .services.arrange.trackname import objects_named
 from .services.midi.midi import MidiRegion, read_midi
 from .services.midi.midi_write import add_note, add_region
 from .services.project.project import project_metadata
@@ -140,7 +142,10 @@ def cmd_midi(args) -> int:
         return _write(args, project)
     data = first_project_data(project)
     count = project_metadata(project).get("tracks")
-    numbered = [(n, r) for n, r in enumerate(read_midi(data, count), 1) if not args.track or r.track == args.track]
+    numbered = list(enumerate(read_midi(data, count), 1))
+    if args.track:
+        named = objects_named(read_tracks(data, count), args.track)
+        numbered = [(n, r) for n, r in numbered if r.object_id in named]
     regions = [r for _n, r in numbered]
     note = sys.stderr if args.json else sys.stdout
     if args.export:

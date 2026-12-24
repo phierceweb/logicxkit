@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..services.arrange.groups import read_groups
-from .ops import Op, _reason
+from .ops import Op, _reason, leave_reference
 
 
 def apply(template: bytes, session: bytes, ops: list[Op], *, session_count: int | None) -> tuple[bytes, int]:
@@ -22,7 +22,7 @@ def apply(template: bytes, session: bytes, ops: list[Op], *, session_count: int 
     from ..services.arrange.stack_create import create_stack
     from ..services.arrange.stack_moves import move_out_of_stack, move_to_stack
     from ..services.arrange.track_flags import set_hidden, set_power
-    from ..services.mixer.transplant import copy_reference, remove_slots, transplant
+    from ..services.mixer.transplant import clear_reference, copy_reference, remove_slots, setting_loaded, transplant
     from ..services.mixer.routing import set_input, set_output
     from ..services.stream.validate import tolerating
 
@@ -87,6 +87,10 @@ def apply(template: bytes, session: bytes, ops: list[Op], *, session_count: int 
                     data, _k = remove_slots(data, a["dst_owner"])
                 elif op.kind == "chains":
                     data, _r = transplant(template, data, src_owner=a["src_owner"], dst_owner=a["dst_owner"])
+                elif op.kind == "refs" and a.get("clear"):
+                    if leave_reference(op, "done"):
+                        continue
+                    data = clear_reference(data, a["dst_owner"], loaded=setting_loaded(template, a["src_owner"]))
                 elif op.kind == "refs" and a.get("copy"):
                     data = copy_reference(template, data, src_owner=a["src_owner"], dst_owner=a["dst_owner"])
                 elif op.kind == "refs":

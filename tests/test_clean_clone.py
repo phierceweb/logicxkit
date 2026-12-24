@@ -10,10 +10,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _goldens import SKIP_SHARE
+from _goldens import SKIP_SHARE, SUBRUN
+from _inner import pytest_command
 from _paths import REPO
 
-SUBRUN = "LOGICXKIT_CLEAN_CLONE_SUBRUN"
 CORPUS = REPO / "tests" / "corpus"
 
 
@@ -22,8 +22,6 @@ def _env(resources: str, data: str) -> dict:
     env |= {"LOGICXKIT_RESOURCES": resources, "LOGICXKIT_DATA": data, SUBRUN: "1",
             "LOGICXKIT_REQUIRE_GOLDENS": "public"}
     return env
-
-
 
 
 def _passed(stdout: str) -> int:
@@ -45,8 +43,7 @@ class CleanCloneTest(unittest.TestCase):
             (root / "resources").mkdir()
             (root / "nodata").mkdir()
             run = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
-                cwd=REPO, capture_output=True, text=True,
+                pytest_command(os.environ), cwd=REPO, capture_output=True, text=True,
                 env=_env(str(root / "resources"), str(root / "nodata")))
         failed = [ln for ln in run.stdout.splitlines() if ln.startswith(("FAILED", "ERROR"))]
         self.assertEqual(run.returncode, 0,
@@ -67,6 +64,17 @@ class InnerEnvTest(unittest.TestCase):
             env = _env("/r", "/d")
         self.assertEqual(env["LOGICXKIT_REQUIRE_GOLDENS"], "public")
         self.assertFalse({"PYTEST_ADDOPTS", "PYTEST_PLUGINS"} & set(env))
+
+    def test_a_serial_run_starts_a_serial_inner_run(self):
+        self.assertEqual(pytest_command({}), [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
+
+    def test_a_run_on_workers_gives_the_inner_run_as_many(self):
+        self.assertEqual(pytest_command({"PYTEST_XDIST_WORKER_COUNT": "12"}),
+                         pytest_command({}) + ["-n", "12", "--dist", "loadscope"])
+
+    def test_what_the_inner_run_is_asked_for_comes_last(self):
+        self.assertEqual(pytest_command({"PYTEST_XDIST_WORKER_COUNT": "3"}, "--ignore=x.py")[-5:],
+                         ["-n", "3", "--dist", "loadscope", "--ignore=x.py"])
 
     def test_a_run_that_passed_nothing_counts_as_zero(self):
         self.assertEqual(_passed("5 skipped in 0.1s"), 0)

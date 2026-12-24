@@ -33,7 +33,7 @@ from ..stream.sequence import QESM_ID_AT, Triple, free_seq_id, free_table_slot, 
 from ..song.signature import meter
 from ..arrange.stacks import read_tracks
 from ..arrange.tracklist import arrange_run, row_object, with_content
-from ..arrange.trackname import one_object, rows_named
+from ..arrange.trackname import objects_named, one_object
 from ..stream.validate import require_full_walk, require_valid
 
 _DATA = "midi-region-12.3.1.json"
@@ -187,7 +187,7 @@ class TrackRegion:
 def track_regions(data: bytes, track: str, track_count: int | None = None) -> list[TrackRegion]:
     """The MIDI regions `read_midi` reads on every track named ``track``, less any holding a key
     signature event, found by the entry's type and track object, in the song container's order."""
-    object_ids = {r["object_id"] for r in rows_named(read_tracks(data, track_count), track)}
+    object_ids = objects_named(read_tracks(data, track_count), track)
     if not object_ids:
         raise ValueError(f"no track named {track!r}")
     records = project_records(data)

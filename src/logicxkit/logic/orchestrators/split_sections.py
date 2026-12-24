@@ -16,12 +16,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..services.arrange.stacks import read_tracks
-from ..services.arrange.trackname import one_object
+from ..services.arrange.trackname import named_objects, one_object
 from ..services.regions.audio_regions import AUDIO_ENTRY, AudioRegion, highest_pieces, name_numbers
 from ..services.regions.fades import Fade
 from ..services.regions.overlap import require_no_crossfade
 from ..services.regions.region_edit import audio_track, move_to_track, rename_region, set_fade, split_region
-from ..services.regions.region_locate import Located, listed, renumbered, samples_per_tick_of
+from ..services.regions.region_locate import Located, audio_listed, listed, renumbered, samples_per_tick_of
+from ..services.regions.take_folders import only_takes, require_no_take_folder
 from ..services.song.arrangement import Section, read_sections
 from ..services.song.events import BAR_ONE
 from ..services.stream.stream import project_records
@@ -46,6 +47,7 @@ class RegionPlan:
     ident: tuple
     spans: list[Span]
     to: str | None
+    onto: int | None           # the object of the track `to` names
     spt: float
     rate: int
 
@@ -111,11 +113,11 @@ def _require_room(plans: list[RegionPlan], regions: list[Located], spt: float) -
     for i, (plan, span) in enumerate(moves):
         for loc in regions:
             o = loc.audio
-            if o.track == plan.to and o.start < span.end and _end(o, spt) > span.start:
+            if o.object_id == plan.onto and o.start < span.end and _end(o, spt) > span.start:
                 raise ValueError(f"{plan.region.track}'s {plan.region.name!r} from {plan.seconds(span.start):.1f} s "
                                  f"would land over {o.name!r} on {plan.to!r}")
         for other, span2 in moves[:i]:
-            if other.to == plan.to and span2.start < span.end and span.start < span2.end:
+            if other.onto == plan.onto and span2.start < span.end and span.start < span2.end:
                 raise ValueError(f"{plan.region.track}'s {plan.region.name!r} from {plan.seconds(span.start):.1f} s and "
                                  f"{other.region.track}'s {other.region.name!r} from {other.seconds(span2.start):.1f} s "
                                  f"would land over each other on {plan.to!r}")
@@ -124,10 +126,16 @@ def _require_room(plans: list[RegionPlan], regions: list[Located], spt: float) -
 def plan_split(data: bytes, tracks: list[str], section: str, to: dict[str, str], *, rate: int | None,
                min_piece_s: float, track_count: int | None) -> list[RegionPlan]:
     rows = read_tracks(data, track_count)
+    onto: dict[int, int] = {}
     for track in tracks:
-        if to.get(track) is not None and audio_track(rows, to[track]) == one_object(rows, track):
-            raise ValueError(f"{to[track]!r} is the track itself; --to names another track")
+        if to.get(track) is not None:
+            there = audio_track(rows, to[track])
+            if there == one_object(rows, track):
+                raise ValueError(f"{to[track]!r} is the track itself; --to names another track")
+            require_no_take_folder(data, there, track_count)
+            onto[one_object(rows, track)] = there
         one_object(rows, track)
+    named = named_objects(rows, tracks)
     sections = [s for s in read_sections(data) if s.name == section]
     if not sections:
         raise ValueError(f"no section named {section!r}")
@@ -135,10 +143,13 @@ def plan_split(data: bytes, tracks: list[str], section: str, to: dict[str, str],
         raise ValueError("the project's sample rate is unknown; an audio region's length in ticks needs it")
     spt = samples_per_tick_of(data, rate)
     min_ticks = min_piece_s * rate / spt
-    regions = [loc for loc in listed(data, track_count) if loc.audio]
+    regions = audio_listed(data, named, track_count)
     plans = [RegionPlan(loc.audio, loc.ident, _spans(loc.audio.start, _end(loc.audio, spt), sections, min_ticks),
-                        to.get(loc.audio.track), spt, rate)
-             for loc in regions if loc.audio.track in tracks]
+                        to.get(loc.audio.track), onto.get(loc.audio.object_id), spt, rate)
+             for loc in regions if loc.audio.object_id in named]
+    for object_id, track in named.items():
+        if not any(loc.audio.object_id == object_id for loc in regions) and (held := only_takes(data, track, track_count)):
+            raise ValueError(held)
     require_no_crossfade([p.region for p in plans if not p.unchanged], [loc.audio for loc in regions], spt)
     _require_room(plans, regions, spt)
     return plans
@@ -188,8 +199,8 @@ def _cut(data: bytes, plan: RegionPlan, highest: dict[int, int], named: dict[int
     frames = 0
     for ident, span in pieces:
         loc = found.get(ident)
-        track = plan.to if plan.to and span.inside else r.track
-        if loc is None or (loc.audio.track, loc.audio.start) != (track, span.start):
+        there = plan.onto if plan.to and span.inside else r.object_id
+        if loc is None or (loc.audio.object_id, loc.audio.start) != (there, span.start):
             raise ValueError(f"the cuts on {r.track}'s region {r.name!r} did not land where planned")
         frames += loc.audio.frames
     if frames != r.frames:

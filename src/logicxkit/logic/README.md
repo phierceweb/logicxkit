@@ -458,6 +458,14 @@ and Waves among them. Other pairs are identical outright, so Logic itself someti
 two instances with one id. The window is **not** always an id: a quarter of all slots carry
 zeros or parameter floats there, which is why the bytes are still measured, not assumed.
 
+**Where the id sits when a Compare copy follows it.** On most slots the state starts at `+172` and the
+u32 at `+152` is its length; the id (16 bytes, a version-1 uuid) follows the state, and the u32 after the id
+counts the bytes left in the record. That is 0 on a slot with no Compare copy, which puts the id in
+the window above, and the copy's length on a slot that holds one; the copy is often the state's size,
+not always. The original's three effects and the double's in `dup-compare-13-0-1-logic` show both. On
+some slots `+152` does not measure the state (a Sampler's among them); the id, where there is one, is
+then in the window above.
+
 `instance_offsets()` derives them by diffing real instances of that exact plugin; with fewer
 than two available it returns nothing and the clone is copied verbatim. `transplant.id_offsets`
 diffs only inside the window, so two instances saved with different settings are not mistaken
@@ -624,7 +632,9 @@ Mixer no row on an audio track). BPM Counter's never-opened mono record carries 
 blocks (440 B) against its stereo one's single block (316 B), so the library files both. The
 multi-FX carry pattern data — Step FX 29019 floats, Remix FX 4102, Beat Breaker 452, Phat FX
 245 — and one slider moves many of them, so their tables hold what matched by value: Beat
-Breaker 14 of 174 rows, Step FX 49/276, Remix FX 7/54, Phat FX 16/76 (`stockfx-mfx-*`);
+Breaker 14 of 174 rows, Step FX 49/276, Remix FX 7/54, Phat FX 16/76 (`stockfx-mfx-*`; Remix FX's seven and
+Beat Breaker's Repeat 3 matched words that are not the parameters and do not read a moved value — the 13.0.1
+Controls reads below);
 Binaural Post-Processing has no slider, and I/O's row the OCR never read. A save
 made after a plug-in's window was opened and a parameter moved carries its record with a
 second `GAMETSPP` block appended (the compare state), so the `-spots` and `-mono` saves' edited
@@ -1099,8 +1109,8 @@ lists every byte 13.0 moves and fails on any other). Logic 13.0.1 (7801.111.1) w
   lists five — Logic Pro Virtual In and Touch Keyboard A–D — where 12.3.1 listed one or two;
 - the selected-row marker (`selection.py`: `karT` row `+43` 0x40) is cleared on every selected row but one;
   the object's `ivnE +80` and the song record's `+94` stand. What a 13.0 add sets there is unmeasured;
-- channel record `+80` 8 on channels carrying keyed records (4 there is the loaded setting, cleared by Reset
-  Channel Strip); `+128` 1 on two instrument channels; the Smart Controls archives' trailing 16-byte stamps;
+- channel record `+80` 8 on channels carrying keyed records (4 there is the loaded setting: "Strip
+  references, per channel"); `+128` 1 on two instrument channels; the Smart Controls archives' trailing 16-byte stamps;
   a byte each in three `qSxT`, one `gRuA` (the piece-number byte past the name) and three `vEuA` records, unread here.
 
 Three of the eleven bases — the earliest saves of the blank — also gained what the other eight 12.3.1 saves
@@ -1255,6 +1265,34 @@ under 13.0 in their trailing stamps alone, and Pitch Correction's comes back 4 b
 saves carry words in the instrument object (`ivnE +386..391`) and the multiband automation save a lane value word
 (`vEuA +48..50`) that 13.0 recomputes. Nothing else moves.
 
+The later measurement sets under 13.0.1 (2026-12-23, `<key>-13-0-1` — the stereo rows, the output strip's one-row saves,
+the row-order checks, the slider grids and the AutoFilter save with Beat Sync off, 103 bundles,
+`test_logic_13_0_1_measurements.py`): Logic 13.0.1 opened each on a copy and saved it with no change. Every save reads as
+its source through every reader, validates clean, and every table row of its 481 slots decodes to the value Logic 12.4's
+save holds (10,160 rows). A raw copy written here is set against 12.4's own save of it: 13.0.1 lays each of the 304
+written values on the position 12.4 did, the midpoints included. In the records 13.0.1 adds its two (`gnnT`, `ktSU`)
+and, on the lanes copy, a record per lane (7 `vEuA`); writes `MroC` 300 or 400 B longer; clears a track row's `+43` mark
+and a slot's `+151` bit; writes the AutoFilter save's trailing archive 1402 → 1439 B; and fills up to four words at the
+end of the Multipressor's block (payload `+428..+443`, floats no table row names, zero in 12.4's saves) on the 24
+Multipressor slots of the slider saves, the output-strip saves' Multipressors keeping them zero. Nothing else moves.
+
+Logic 13.0.1's Controls view on the 13.0 twins of the stock saves, for the seven plug-ins 13.0 restates (2026-12-23,
+`shown_13_0_1` on `stockfx-{amp,dr,mfx,util,eq}-{defaults,spots}-13-0`, `test_controls_13_0_1.py`): the tables decode
+what the view shows on every row of Pedalboard (8), Pitch Correction (7), ChromaVerb (51), Tuner (2) and Multipressor
+(53; the view's unnamed Response, Reduction and Exp. Threshold rows run band 4 first) and on 13 of Beat Breaker's 14.
+Pedalboard's and the Tuner's two reads are both of the defaults, Logic's re-save having restated their moved values.
+**Remix FX's seven rows and Beat Breaker's Repeat 3 do not read a moved value**: after a one-unit move the view shows 0.01
+on each Remix FX row and 2 on Repeat 3, where the words those rows name hold values near zero and 0.99 — in the 12.3.1
+save too. Remix FX keeps the seven moved values as floats at payload `+477`, `+505`, `+521`, `+541`, `+625`, `+4497` and
+`+4501` (0.0 at the defaults, 0.01 after the move, copied 16664 B on in the compare block), a byte past the block's
+four-byte grid, so no block index reads them; which is which is not measured.
+
+A strip `strip-save` made from Audio 1 of `inserts-native-all-13-0-logic` and the patch `patch --build` made from that
+strip, each installed in the user library and chosen from the channel strip's Setting menu in Logic 13.0.1 (User Channel
+Strip Settings, User Patches), arrive with all eight inserts in order, each slot decoding as the source's (2026-12-23,
+`strip-built-loaded-13-0-1-logic`, `patch-built-loaded-13-0-1-logic`, `test_library_loads_13_0_1.py`). Logic names the
+track for the setting. The source's chain is at its defaults, so a moved value through that path is not measured.
+
 The families the one-write sitting left (2026-11-13, `<family>-ours-13-0` and `<family>-ours-resave-13-0-logic`,
 `test_logic_13_0_families.py`): nineteen writes on Logic 13.0 saves, the gate opened for the run, each re-saved by Logic
 13.0 with no change; every pair reads the same through the family's readers. The families that need audio or sections
@@ -1391,8 +1429,17 @@ strip's Setting menu, Logic 12.4, 2026-11-04; every reference record on hand agr
 Loading a setting onto a track still named for its channel renames the track to the setting, and
 Reset Channel Strip in the same menu (`strip-reference-reset-logic`, Logic 13.0) takes every keyed
 record of the channel away — the reference, the slots and both Smart Controls archives — with their
-key flags, sets the channel record's `+80` from 4 to 0 and names the track for its channel again. A
-synthetic record with a zero head and no UUID opened as "Project may be damaged"; the chains
+key flags, sets the channel record's `+80` from 4 to 0 and names the track for its channel again.
+
+**No strip named** is no record at the property key and that key's flag at 0, or a record there with an empty name:
+Logic writes both. In the first the slots and the archives keep their keys. Bit 4 of the channel record's `+80` marks a
+loaded setting — on in the public saves with a `.cst` loaded, off in those with neither setting nor patch — but in a
+song that has been worked on it stands apart from the record: a channel can hold either without the other.
+`clear_reference` takes the record and its flag away and leaves the bit as the template's channel holds it
+(`apply-template`, `migrate`), only where that channel's chain is replaced in the same run; a loaded patch's name stays.
+A copy with one cleared has not been opened in Logic.
+
+A synthetic record with a zero head and no UUID opened as "Project may be damaged"; the chains
 command test clones Logic's record and renames it (`retrack_channels`).
 
 ### Sends — `UCuA` keys 0-2
@@ -1528,45 +1575,40 @@ owner)` and the file is the record with the entry's slot, on every project on ha
 (earlier the entries were ranked onto the records by counter order, which mispaired every region
 after a split). The file record: `+8` u16 the name's length in UTF-16 units, `+10` the name in
 UTF-16 LE (`v040-é.wav` in the NFD form the file system keeps, `🥁` as a surrogate pair), then
-`LFUA`; from that magic `+7` u8 1 on the newest import only, `+138` the Media folder's path in a
-256-byte NUL-padded buffer, `+400` u8 channels, `+406` u32 file size, `+456` the format as a
-reversed four-CC (`EVAW`), `+464` u32 data offset, `+468` u32 frames, `+476` u32 sample rate, `+480`
-u16 channels, `+482` u16 bits, `+508` u32 the number of region records on the file (every file
-record on hand but one agrees; Logic loads that many, so a split's second piece with the count left
-at 1 was dropped), `+512` u32 ord (1-based), `+518` u32 link — the next file's word, `0xFFFFFFFF` on
-the last — the file as Logic stored it, converted to the project's rate on import. The region
-record: `+5` bit 1 Mute (mirrored by the entry's `+12` bit 0), `+6` u32 the region's first frame
-within the file (22050 after a one-beat start trim at 120 bpm), `+22` u32 its length in frames,
-`+38` u8 1 on the record Logic last touched, `+42` u64 a time in 100 ns on the clock of the region's
-UUID, `+74` the name (u16 byte length, UTF-8 — `Snare 🥁` — padded to an even length), a v1 UUID 47
-bytes before its end followed by `ffffffff`. An import clears the selected bit (`+15` bit 7) on
-every other song-container entry. Logic's first import writes one kind-0x0b entry directly before
-the 0x0c run in each `gnoS` stride (24- and 16-byte); each later import appends one after it, valued
-four times the ordinal. Measured on Logic's first, second and third imports onto one blank-born
-project (2026-09-13) and its move, trim, split, mute, rename, loop, fade and further imports on the
-`regions-a*` goldens (2026-09-15). Logic's own mixes and legacy saves hold more `gRuA` records than
-type-0x24 entries and more `gRuA` than `lFuA`: records no entry names are kept, never paired. A
-split also gave the registry a blank kind-0x17 pair for the next free sequence slot (the next MIDI
-region took the slot after it) and a blank kind-0x1e pair keyed by the parent's slot, which Logic
-dropped on its next load; the record's split-link word, 11 bytes from its end (it follows the
-name, so its offset from the start moves with the name's length), read `ffffffff` on the parent
-and 1 on the piece for a few saves. Logic's re-save of a copy kept those words as written, a piece
-of a piece's `ffffff01` (byte 1 over its parent's `ffffffff`) included (`arrangement-gaps-resave`),
-and its own later save of a set reads 0 on every record (`live-set-pieces`, 2026-10-27): the word
-is transient. A piece's is written as the u32 1, Logic's own for a fresh piece; a piece of a piece
-written so has not been re-saved. `regions --split` writes all of that; Logic's re-save kept the piece once the file's
-region count was raised, and dropped it when the count alone was left at 1. A recorded project's
-registry held no kind-0x1e run at all, and Logic's own splits of it, read across two of its backups,
-added none (2026-10-25): the pair is written only where a run exists. The piece number at the
-entry's `+40` is a u16, not a byte: Logic 12.4's own save of a live set (a 10.8.1 project it
-converted) holds audio entries numbered well past 255, every one pairing with its record when read
-so, `+42..43` zero throughout (2026-10-25). Its song container's first entry runs 96 bytes: a fifth
-16-byte row whose byte 7 reads `0xbe`. Every row of an entry past its first carries bit 7 at byte 7
-(`0x89`, `0xbc`, `0x8a`, `0x89` on the four of an 80-byte entry), so `entry_blocks` takes such a row,
-when it is no flex marker block, as the entry's own — on every container on hand, flexed ones
-included. The writers move entries 80 bytes at a time, so the integrity gate refuses a write
-that changes a container holding such an entry, or that leaves an entry so (`live-set-pieces`,
-2026-11-02).
+`LFUA`; from that magic `+7` u8 1 on the newest import only, `+138` the audio folder's path in a
+256-byte NUL-padded buffer (`Audio Files`; the project's own folder and `Audio Files`, relative to the folder above it;
+a full path; or one from `~/`), `+400` u8 channels, `+406` u32 file size, `+456` the format as a reversed four-CC
+(`EVAW`), `+464` u32 data offset, `+468` u32 frames, `+476` u32 sample rate, `+480` u16 channels, `+482` u16 bits,
+`+395` u8 how Logic made the file (*Which files are used*, below), `+508` u32 the number of region records on the file
+(every file record on hand but one agrees; Logic loads that many, so a split's second piece with the count left at 1 was
+dropped), `+512` u32 ord (1-based), `+518` u32 link — the next file's word, `0xFFFFFFFF` on the last — the file as Logic
+stored it, converted to the project's rate on import. The region record: `+5` bit 1 Mute (mirrored by the entry's `+12`
+bit 0), `+6` u32 the region's first frame within the file (22050 after a one-beat start trim at 120 bpm), `+22` u32 its
+length in frames, `+38` u8 1 on the record Logic last touched and 253 on that of a Smart Tempo downmix, `+42` u64 a time
+in 100 ns on the clock of the region's UUID, `+74` the name (u16 byte length, UTF-8 — `Snare 🥁` — padded to an even
+length), a v1 UUID 47 bytes before its end followed by `ffffffff`. An import clears the selected bit (`+15` bit 7) on
+every other song-container entry. Logic's first import writes one kind-0x0b entry directly before the 0x0c run in each
+`gnoS` stride (24- and 16-byte); each later import appends one after it, valued four times the ordinal. Measured on
+Logic's first, second and third imports onto one blank-born project (2026-09-13) and its move, trim, split, mute,
+rename, loop, fade and further imports on the `regions-a*` goldens (2026-09-15). Logic's own mixes and legacy saves hold
+more `gRuA` records than type-0x24 entries and more `gRuA` than `lFuA`: records no entry names are kept, never paired. A
+split also gave the registry a blank kind-0x17 pair for the next free sequence slot (the next MIDI region took the slot
+after it) and a blank kind-0x1e pair keyed by the parent's slot, which Logic dropped on its next load; the record's
+split-link word, 11 bytes from its end (it follows the name, so its offset from the start moves with the name's length),
+read `ffffffff` on the parent and 1 on the piece for a few saves. Logic's re-save of a copy kept those words as written,
+a piece of a piece's `ffffff01` (byte 1 over its parent's `ffffffff`) included (`arrangement-gaps-resave`), and its own
+later save of a set reads 0 on every record (`live-set-pieces`, 2026-10-27): the word is transient. A piece's is written
+as the u32 1, Logic's own for a fresh piece; a piece of a piece written so has not been re-saved. `regions --split`
+writes all of that; Logic's re-save kept the piece once the file's region count was raised, and dropped it when the
+count alone was left at 1. A recorded project's registry held no kind-0x1e run at all, and Logic's own splits of it,
+read across two of its backups, added none (2026-10-25): the pair is written only where a run exists. The piece number
+at the entry's `+40` is a u16, not a byte: Logic 12.4's own save of a live set (a 10.8.1 project it converted) holds
+audio entries numbered well past 255, every one pairing with its record when read so, `+42..43` zero throughout
+(2026-10-25). Its song container's first entry runs 96 bytes: a fifth 16-byte row whose byte 7 reads `0xbe`. Every row
+of an entry past its first carries bit 7 at byte 7 (`0x89`, `0xbc`, `0x8a`, `0x89` on the four of an 80-byte entry), so
+`entry_blocks` takes such a row, when it is no flex marker block, as the entry's own — on every container on hand,
+flexed ones included. The writers move entries 80 bytes at a time, so the integrity gate refuses a write that changes a
+container holding such an entry, or that leaves an entry so (`live-set-pieces`, 2026-11-02).
 
 **A region on another track** is the entry's `+16` (track object) and `+20` (row) and nothing else:
 Logic 12.4's own drag of a split piece onto another track left its `gRuA` untouched, the entry
@@ -1599,6 +1641,94 @@ the Reverse row is disabled on a flexed region. **Colour** is a palette index, t
 `+3` for an audio region and the ninth byte past the padded name of a MIDI region's `qeSM`; a region
 born on a track carries the track's index, and the Color window's swatch k writes 24 + k (12 -> 36,
 40 -> 64).
+
+### Which files are used (`logic files`, read 2026-12-22)
+
+A file is used when an audio entry of any sequence names its slot, not only the song container's. Two other
+sequences hold them: a take folder's (below), and one named `Track Alternatives`, which every save has.
+It is empty but in three public saves (`regions-b29-underneath-moved-bar-2-logic`, `-b31-`, `-b32-`), where
+it holds a row naming Audio 3 and three audio entries with region records of their own: the regions of a
+track alternative that is not showing, read from the name, since no save switches one. The file record's
+count of regions (`+508` past the magic) does not tell: it counts region records, and those stay when the
+region is taken off its track.
+
+Logic writes its own answer into each save. `Alternatives/NNN/MetaData.plist` names the audio files that were on
+disk at that moment, the ones in use in `AudioFiles` and the rest in `UnusedAudioFiles`; one it could not find is
+in neither, and a copy written by this tool keeps the lists of the save it came from. They split the files as the
+entries do, a take or a muted region being a use, with one exception: Smart Tempo's downmix of a multitrack set,
+which no entry places and Logic lists as in use (`tracking-convert-before`, `-resave-logic`). Its file record says
+so: the u8 at `+395` past the magic is 1, with the set's number in the u16 at `+398`, where a file Logic rendered
+from regions reads 2 (a bounce in place, `arrangement-gaps-resave`) and any other 0.
+
+Logic 13.0.1 shows the split one step a save (`files-a01-base-13-0-1-logic` to `files-a03-clean-13-0-1-logic`,
+2026-12-23): a file whose one region is deleted moves to `UnusedAudioFiles`, and one that only a muted region
+plays stays in `AudioFiles`. File > Project Management > Clean Up with Delete Unused Audio Files listed that
+one file, and the save after it names the file in neither list and holds no record of it. In that dialog
+Delete Unused Audio Files ticks Delete Unreferenced Audio Files and Delete Backups with it. A comp flattened
+and merged leaves its takes' files in `UnusedAudioFiles` the same way (`takes-a09-merge-13-0-1-logic`). On two of the
+owner's songs with their audio beside them, the window listed for Delete Unused Audio Files the files no region on a track
+plays and no take folder holds, with the files in the audio folders that no record names, and for Delete Unreferenced
+Audio Files alone the second kind only; a file that only a muted region plays was in neither list (2026-12-23, each
+list read and cancelled; the `clean_up_13_0_1` fact of `mix-01` and `mix-03`).
+
+**What Clean Up changes, record by record** is at the head of `services/regions/audio_remove.py`. The other files keep
+their slots and their numbers (u16 at `+512` past the magic), so both have gaps after; the chain (u32 at `+518`: the slot of the next file by number, ffffffff on the last) closes over the
+file that went. In every save with audio the registry's kind-0x0b pair of a slot is filled just when the slot has a
+file. `files --clean` writes the same records for the same file (`services/project/audio_clean.py` holds what goes from
+the disk); Logic 13.0.1 opened its copy and saved it record for record as written, nothing rewritten outside what every
+save rewrites (`files-clean-ours-resave-13-0-1`, 2026-12-23).
+
+### Take folders (`logic takes`, read 2026-12-22; Logic 13.0.1's own steps 2026-12-23)
+
+A take folder is a sequence of its own, placed on its track by an entry of the MIDI regions' type, 0x20
+(`+4` its start, `+16` the track object, `+20` the arrange row, `+32` the slot of its triple). The triple
+is laid out as the song's own: a `qeSM` with the folder's name at `+16`, one 58-byte `karT` row per lane (56 in a
+format-2000 save), and a `qSvE` of the lanes' audio entries. Every lane's row names the folder's own track at `+8`, and
+the `qeSM` counts them in the word the song's counts its tracks in, 269 bytes from its end, 60 a row (a format-2000
+save's headers are five bytes shorter and hold neither count there).
+
+A lane's entry is the song container's type-0x24 entry with two differences: `+4` counts from the folder's
+start, at 34560, and `+20` is the lane, 1-based. It pairs with its region record by `(+44, +40)` like any
+other, and no two lanes, nor a lane and a region on the tracks, name one record. **The lane that plays** is
+marked twice: its row has bit 0x08000000 of `+0` clear and 0x0c at `+43` (the bit set and 0 on every other
+row), and its entries have 0 at `+12` (0x10 on every other lane's). One lane is marked so in each folder.
+
+**A comp is a lane.** It plays pieces numbered 1 and up of the files whose pieces 0 are the takes on the
+folder's other lanes, each starting where the one before ends, through tempo changes too; Logic 13.0.1's
+below plays three. A region record's own Mute bit (`+5` bit 1) does not follow the lane that
+plays.
+
+**Logic 13.0.1's own steps, one save each** (`takes-a01-base-13-0-1-logic` to `takes-a09-merge-13-0-1-logic`,
+2026-12-23). Pack Take Folder on two regions at one position on two tracks makes a folder on the first track,
+a lane each, the second playing; Select Next Take makes the first play. A comp
+swiped over the second bar of the take that does not play is a third lane, `Comp A`, of three regions: the
+first take's piece 1, the other's piece 1 and the first's piece 2, each starting where the one before ends
+and as far into its file as it is into the folder. Flatten leaves those three regions on the track, each
+named `<folder>: Comp A`, and no folder. Unpack to Independent Tracks leaves the same three and puts each
+take whole on a new track, named `<folder>: <take>`. Flatten and Merge leaves one region of a new file,
+`<folder> - Comp A.wav`, and Logic lists the takes' files as unused. Two regions that follow each other on
+one track pack into a folder of one lane, which plays, and flatten back to two regions named for the folder
+and the last of them. Logic's window named the folder `Audio 1: 2 - take-a` with the take playing and
+`Audio 1: 2 - Comp A` with the comp.
+
+The layout was read from sessions recorded with takes in Logic 12 and Logic 12.4's and 13.0's re-saves of
+them (the owner's keys with a `take_folders` fact: `takes-tracked`, `mix-01`, `mix-03`, `meter-song` and
+their re-saves), and the nine saves above read by it. A folder's length is in its `qeSM` where a MIDI region's
+is (`midi_write.LENGTH_AFTER_NAME`), and is the end of its longest lane in every folder read at one tempo; the placing
+entry's `+28` is the 0x3fffffff of a region that does not loop. Unread: its Mute (the placing entry's `+12` is 0x10 on
+some folders and 0 on others, as on MIDI regions), a folder holding several comps, MIDI takes, and which name Logic's
+menu gives a lane.
+
+**What Flatten changes, record by record** is the table at the head of `services/regions/take_flatten.py`, read from the
+`-a04` to `-a05` and `-a06` to `-a07` pairs. The takes that do not play keep their region records, with no entry; the
+folder's own `qeSM`, rows and `qSvE` go and its slot is blanked in the registry. The song's `qeSM` holds the selection
+too: 87 bytes before its end the number of regions selected, 107 before it the slot of the selected region that has a
+sequence, 99 to 75 before it words that change with the selection alone. `takes --flatten` writes the same records but
+for the empty automation sequence Logic gives a comp's pieces. Logic 13.0.1 opened a copy of each and saved it without
+adding that sequence, every record ours but the flattened track's row, whose mark at `+43` lost bit 0x40; on the row
+flattened it wrote one bar's regions in another order in their sequence. Its save of its own Flatten did both
+(`takes-flatten-comp-ours-resave-13-0-1`, `takes-flatten-row-ours-resave-13-0-1`, `takes-a07-row-flatten-resave-13-0-1`,
+2026-12-23, one open each).
 
 ### Marker track (`logic markers`, measured 2026-09-15)
 
@@ -2302,6 +2432,39 @@ strip, below). Logic 12.4 re-saved two folder stacks written by this rule — on
 one inside a summing stack — with every row, stack, strip, parent and table entry as written
 (`stackid-written-*`, 2026-10-06); its load set one byte (+80) on the metronome's channel record.
 
+**Logic 13.0.1's own Delete Track and New Track With Duplicate Settings, one save a step** (2026-12-23). The
+saves read as Logic's window listed its tracks after each step. Deleting an audio track, an instrument track
+and one of a summing stack's two members takes that track's row and leaves the others in their order, the
+stack with the member left (`gone-t01-base-13-0-1-logic` to `gone-t04-in-summing-13-0-1-logic`). A double is
+the row under its original, inside the stack and the group its original is in, on a channel strip of its
+own that holds the original's plug-ins, sends, fader and pan (`dup-a01-base-13-0-1-logic` to
+`dup-a06-group-13-0-1-logic`). A track the user had named gives its name to its double (`Keys`, `+45` bit 0 of its
+object set); the four audio tracks with Logic's own names have doubles named for their new channels. What each record
+of the double takes from the original is at the head of `services/arrange/duplicate_track.py`. Logic put the
+instrument's double on the strip and object of its metronome, free in a blank-born project; `add-track --duplicate`
+gives it a new strip. Logic 13.0.1's save of a copy with five doubles of ours kept every record and every arrange
+row's id; it gave the five rows that end the mixer-order list, the ones after the row of the instrument double's new
+strip, a new id each (`+24`, 16 bytes, a version-1 uuid) and fourteen `karT` records that have no payload a new slot
+number, and wrote the sequence that lists those slots in another order. Its save of its own five duplicates
+kept ids, slots and order (`dup-five-ours-resave-13-0-1`, `dup-a06-group-resave-13-0-1`, 2026-12-23, one
+open each); why it makes those five ids again is not read. A channel strip reference (`UCuA` at the property key, 192
+bytes) ends with an id no other channel's has: Logic 13.0.1's save of a double that carried its original's kept every
+other reference's id and made one of the two that shared one new, and its save of a double with an id of its own kept them all
+(`mix-04-double-ours-resave-13-0-1`, `mix-04-double-fixed-ours-resave-13-0-1`, 2026-12-23, one open each).
+A plug-in that holds a Compare copy: Logic's own double has the original's record up to the end of its state with
+`+150` 0, a new id and no copy (`dup-compare-13-0-1-logic`, three effects); `add-track --duplicate` keeps the copy and
+`+150` under a new id. Logic 13.0.1 opened four such doubles with no alert — three of its effects, an Audio Unit, an
+effect on an instrument's strip, an instrument — and saved every plug-in record and the Smart Controls archives of each
+double as written, the window bit of `+151` aside (`dup-compare-ours-resave-13-0-1`, `dup-compare-au-ours-resave-13-0-1`,
+`dup-compare-inst-ours-resave-13-0-1`, `dup-compare-es2-ours-resave-13-0-1`, 2026-12-23, one open each). Where a
+double's plug-ins carried their original's ids, Logic's save gave the double's new ones and kept the copies
+(`dup-compare-shared-ours-resave-13-0-1`). In each of those saves whose original had a mappings archive, Logic wrote the
+original's two Smart Controls archives as a strip's with nothing mapped (303 and 907 bytes), as its save of its own
+double did (`dup-compare-resave-13-0-1-logic`); the one original with a layout archive alone kept it. Why is not read.
+The mixer-order list's `qeSM` counts its rows as the song's does, 60 for each after the first;
+Logic raises it with each track, and `add-track` leaves it, which Logic's re-saves of our copies put right with every row
+kept (`nest-inner-ours-resave-logic`, `add-track-opening-12-ours-resave-13-0-logic`).
+
 **A stack inside a stack** (Logic 12.4's own Create Track Stack over two of a folder's three
 members, 2026-10-02, `nest-inner-folder-logic` and `nest-inner-summing-logic`): the header's row
 takes the members' depth and theirs go one deeper. A folder's new `Sub` strip keeps stack index
@@ -2517,7 +2680,8 @@ blank project (2026-09-12), so the move is never applied without the collision. 
 reads the project's own base (`slot_index_base`, a majority vote over its native chunks and XML AU
 states), so a transplanted chain replaces the old one instead of sitting behind it (Logic loaded
 both: two amp sims in series, two drum instruments on one channel, prompts for plugins the old chain
-used). The rebase also stamps the base into every channel record: the u16 at +28 of a channel's
+used). The rebase also stamps the base into the count record (`+60`, a u8: Logic 12.3.1's save of a write that had left it at 2,
+`legacy-migrate-fixed-logic`, reads 4) and into every channel record: the u16 at +28 of a channel's
 `OCuA` is the slot base it was written with, 2 or 4 to match the slot keys, and left at 2 under keys
 that sit at 4 Logic drops the plugin at slot 0 on any channel that also carries three sends. Stamped
 4, the same file keeps them, and the 2020 song migrates in one pass (2026-09-06). A third send

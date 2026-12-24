@@ -50,8 +50,43 @@ so on stderr, naming the alternative, since a command may miss track names in it
 `diff` compares two projects, or one project against your strip library, which is how you find
 a channel that has drifted from the `.cst` it claims to reference. `stacks`, `levels`,
 `arrangement`, `tempo`, `signature`, `modes`, `metronome`, `group` and `header` each read their
-own part of a session and print it. `decode` reads a `.cst` directly. `manifest` and `recdiff`
-report on the record layer.
+own part of a session and print it. `takes` lists the take folders: where each one sits, its lanes in
+order with the audio on each, and the lane that plays; a comp's pieces say which lane their take is on.
+`--track NAME` keeps it to one track, and `--json` prints the list as data. MIDI takes are counted, not listed. `regions` shows a take folder as
+one line, without a number, and its takes are not in the region list.
+
+`takes --flatten` writes a copy with the take folders flattened, or `--plan` says what it would do: the regions of
+the lane that plays are on the track at the same places, named for the folder and the take or comp, and the
+folder is gone. `--track NAME` flattens that track's folders alone, in every alternative.
+The takes that did not play leave the track; their files stay in the project, and `files` lists one that nothing else
+uses as `unplayed`. `regions --audio` refuses a project with such a file, so import first. A recorded take is named
+`Take N`, counted from the last take up. A folder is refused, and no copy written, when no single lane is marked as
+playing or that lane is empty, when a take is not audio or carries flex markers or automation of its own, and when
+the folder is muted or looped.
+
+`files` lists every audio file the project names and what uses it, over all of its alternatives: `played`
+by a region on a track, or on the lane of a take folder that plays; `take`, held only by a folder's other
+lanes; `hidden`, used where no track shows it: on a track alternative that is not showing, inside a folder,
+or by Smart Tempo, which keeps a downmix of each multitrack set it analyzed; `unplayed`. Where
+alternatives differ, each one's use is given. A file that is not on disk says so, and one kept outside the
+project says where it is. The files in the project's audio folders that no alternative names come last, as
+`unlisted`; another project kept in the same folder may play one. `--unplayed` and `--missing` keep the
+list to those files; the totals below it are always the whole project's, their bytes the ones on disk. `--json` prints the list as data.
+A muted region counts as playing its file, and the line says `muted` when every region that plays it
+is. Freeze files, bounces and a sampler's own audio are not listed.
+
+`files --clean` writes a copy of the song without its leftover audio, or `--plan` says what would go: each
+file that is `unplayed` in every alternative and is on disk goes, and every alternative stops naming it. Every
+other file and every region and take folder stays as it was. An unplayed file outside the project's audio
+folders leaves the song and stays where it is; one that is not on disk stays named, and so does one an
+alternative saved by an earlier Logic names, since such an alternative is left as it is. `--unlisted` leaves
+out the files no alternative names too, but not one that has the name of a file the song keeps. The copy has
+no `Project File Backups`, which would name the files that went. A song with nothing left over is not copied,
+and the exit code is 1; a folder that holds a second `.logicx` is refused. The takes a `takes --flatten` left
+are `unplayed`, so this removes them. `regions --audio` refuses a copy that lost a file the song named, so
+import first.
+
+`decode` reads a `.cst` directly. `manifest` and `recdiff` report on the record layer.
 
 `image` extracts the window screenshot Logic auto-saves into a project, the one exception here:
 it writes that JPEG (to the current directory unless `-o` says where) and keeps an existing file
@@ -77,8 +112,8 @@ was. A run that is killed can leave an unfinished copy there and the folder that
 beside it, as `.<name>.previous`.
 
 With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`,
-`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create` and
-`migrate` run the same edit in memory over every alternative the write would edit and write nothing;
+`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create`,
+`takes --flatten`, `files --clean` and `migrate` run the same edit in memory over every alternative the write would edit and write nothing;
 `--out` is not needed with it. Each line the write prints about a change is printed, a refusal of the
 change is made in the same words, and a plan that was not refused ends `Planned only: nothing was
 written.` `strip-save --plan` builds the strip in memory and says what it would write and how large.
@@ -127,7 +162,9 @@ had is not named again.
 `apply-template` is the orchestrator over the rest: it migrates a session onto another
 project's layout, pairing tracks by Environment object id within a lineage and by an explicit
 map across lineages. It refuses across lineages without a map. A strip reference the template's
-channel lacks stays as it is — clearing one is not written — and the op says so in the plan.
+channel lacks is cleared where the run replaces that channel's chain; where the chain stays, so
+does the reference, and the op says so. What is cleared is the name of a loaded `.cst` strip; the name of
+a loaded patch stays on the channel.
 A template stack is the session stack whose header pairs with its own, else the one stack of
 its name; with two of that name and neither paired, the move is refused naming both. An output
 to a bus the template returns and the session will not (the return's row could not be placed) puts
@@ -149,6 +186,13 @@ checklist of refused and failed ops and session-only tracks. `--verify` is the o
 command that drives Logic itself: it opens the copy, has Logic Save As it into `--out` through
 `tools/driver`, closes without saving, and compares the two row lists. It needs macOS, Logic Pro
 and a checkout, and refuses before writing anything when one is missing.
+
+`--track NAME` and `--stack NAME`, on `apply-template` and `migrate`, each repeatable, keep the run to
+the named tracks of the song and the tracks in the named stacks: every other track stays as it is, no
+track is added and no stack made, and the control bar, track header, toolbar, modes and metronome stay
+the song's. A named track that the template keeps in a stack the song does not have is moved neither into
+a stack nor out of one. `migrate` refuses a name the song has no track or stack for and writes no
+copy; where it says that nothing changed on the named tracks, it has written none either.
 
 A slot is its mixer slot: `--at N` and `slot N` count from 1 with empty slots included, the number
 automation names an insert by. `add-plugin` puts one plug-in from the donor library into slot N of a
@@ -331,14 +375,25 @@ record list against the input.
 
 ### Tracks, stacks and the mixer
 
-The track commands take a track by the name the arrange list shows. Where a stack header shares
-its name with a channel, add the mixer label in parentheses: `Drums (Sub 1)`. The mixer commands
-take a channel by its mixer label (`Audio 5`, `Bus 15`, `Aux 2`).
+The track commands take a track by the name the arrange list shows. Where two tracks share a name,
+or a stack header shares one with a track, add the mixer label in parentheses: `Drums (Sub 1)`.
+`strip-silence`, `split-sections` and `songs` refuse a name two tracks share, and one track given by
+two names, and say what the choices are; `regions`, `midi` and `takes` list what every track of the
+name holds. The mixer commands take a channel by its mixer label (`Audio 5`, `Bus 15`, `Aux 2`).
 
 - `add-track --name NAME --after TRACK` adds an audio track after an existing one, inside that
   track's stack when it has one, recording from `--input N`. `--stereo` records from the pair
   `Input N-(N+1)`, so N is odd. `--instrument` adds a software instrument track instead, and
   `--stereo` then makes its channel stereo.
+- `add-track --duplicate TRACK` adds a double of an audio or instrument track directly under it, in the
+  same stack and group. The double has the original's plug-ins with their settings, its sends, fader, pan,
+  mute, solo, input, output, color and icon; the regions and the automation stay with the original, and
+  the run names the automation left out. A double takes the original's name where you had named that
+  track, and its own channel's where you had not, as Logic names one; `--name` gives it another. `--after`,
+  `--input`, `--stereo` and `--instrument` do not go with it. A stack, an aux or an output is refused, and
+  so is a track that shares its channel with another track or is in two groups. The double's strip can go in below
+  others of its kind, as a new track's can: each later audio or instrument strip then moves up by one number,
+  and an aux that plays an instrument's extra output and a side chain stay with their track.
 - `rename --track OLD=NEW` renames a track and marks the name as the user's; without that mark
   the arrange shows the channel-strip setting's name. A track name is 1 to 127 bytes of UTF-8:
   `rename`, `add-track --name` and `stack-create --name` write names outside ASCII as Logic
@@ -523,7 +578,8 @@ that moves an event out of its region is refused, a MIDI region goes only onto a
 track, and notes at one tick are written low to high. `--remap` keeps the pitch of chokes and stick
 clicks, which GM has no stroke for, and refuses a region holding polyphonic aftertouch. `--map NAME`
 names each note's stroke in the listing. The transforms are Logic's Transform window: `logic midi
-SONG N … --out DIR` (regions by listing number) or `--track NAME` (every region on it) with
+SONG N … --out DIR` (regions by listing number) or `--track NAME` (every region on it). With
+`--track`, a name two tracks holding MIDI share is refused, and the choices are listed. It takes
 `--select COND[,COND…]` — `position` in song bars as the signature track numbers them, a meter
 change and all (a whole number is the whole bar), `pitch`, `velocity`, `length` (ticks, or a note value: `1/16`, a triplet `1/8t`, a dotted `1/8.`),
 `channel`, each `=VALUE`, `=LO-HI` or `<`, `<=`, `>`, `>=`, `!=` a value — and the operations
@@ -571,26 +627,31 @@ anchors of an identity map, as a region bounced in place on a flexed track does,
 file's own markers after them, is cut, each piece re-anchored for its length with those markers
 shifted to its start — a trim past the file is refused, a MIDI
 region has no fades or parameters, and Transpose is written as the entry's field alone (Logic flexes
-the track itself when it transposes an unflexed region). Each edit names a region by its number in
-the input's listing, whatever the imports and edits before it moved; regions playing one sequence
-(aliases) take a mute each and no other edit. A number means the same region (track, name and start)
-in every alternative, and is refused where an alternative lacks it — as is a marker number (name and
-bar) for `logic markers`. `logic markers` lists the marker track and edits it on a copy: `--add
-BAR[:BARS]:NAME`, `--rename N=NAME`, `--move N=BAR`, `--delete N`. Logic's re-save of copies
-carrying every region edit and every marker edit kept all of them. `logic chains` also takes a chain
-keyed by a channel name instead of a strip reference — `Stereo Out` for the main output — listing
-its plug-ins in slot order as declared donors with parameters named as `services/mixer/output_params.py`
-names them, or by an index inside the donor's block; every configured value, a strip-referenced chain's
-`pre`/`post` donors' too, is held to the table's measured range and, where the plug-in's map measures
-the slider, goes to the slider's nearer position (a linear row's nearest unit; a knob row's nearer sampled
-position, or between its samples the curve's value at the nearest unit, unmeasured: Compressor Make Up, Noise Gate
-High Cutoff and the Multipressor's compression thresholds have such gaps), as `--set` writes it; outside either it is refused, as is a value that is not a finite number
-or a number on a choices row that is none of its choices.
-`config/example-mastering.json` is the shape. A
-label two channels carry, a channel keyed both by strip and by name, or an index past the block is
-refused before anything is written, and every configured value is read back afterwards. `logic
-plugins --validate` opens each listed third-party component with `auval -v`, since the registry
-keeps a component whose bundle has gone bad and Logic's own launch trusts that registry.
+the track itself when it transposes an unflexed region). `regions --move`, `--to-track` and `--audio`
+and `split-sections --to` refuse a track that holds a take folder and name the folder's bar. Every
+other edit of a region beside a folder does what it does without one, and the folder stays as it is.
+`strip-silence`, `split-sections`, `songs`, `drums-to-midi` and `quantize-drums` refuse a track that
+holds a take folder and no audio region of its own, naming it; where the track has regions beside the
+folder they work on those and leave the folder as it is. Each edit names a region by its number in the
+input's listing, whatever the imports and edits before it moved; regions playing one sequence (aliases)
+take a mute each and no other edit. A number means the same region (track, name and start) in every
+alternative, and is refused where an alternative lacks it — as is a marker number (name and bar) for
+`logic markers`. `logic markers` lists the marker track and edits it on a copy: `--add
+BAR[:BARS]:NAME`, `--rename N=NAME`, `--move N=BAR`, `--delete N`. Logic's re-save of copies carrying
+every region edit and every marker edit kept all of them. `logic chains` also takes a chain keyed by a
+channel name instead of a strip reference — `Stereo Out` for the main output — listing its plug-ins in
+slot order as declared donors with parameters named as `services/mixer/output_params.py` names them, or
+by an index inside the donor's block; every configured value, a strip-referenced chain's `pre`/`post`
+donors' too, is held to the table's measured range and, where the plug-in's map measures the slider,
+goes to the slider's nearer position (a linear row's nearest unit; a knob row's nearer sampled
+position, or between its samples the curve's value at the nearest unit, unmeasured: Compressor Make Up,
+Noise Gate High Cutoff and the Multipressor's compression thresholds have such gaps), as `--set` writes
+it; outside either it is refused, as is a value that is not a finite number or a number on a choices
+row that is none of its choices. `config/example-mastering.json` is the shape. A label two channels
+carry, a channel keyed both by strip and by name, or an index past the block is refused before anything
+is written, and every configured value is read back afterwards. `logic plugins --validate` opens each
+listed third-party component with `auval -v`, since the registry keeps a component whose bundle has
+gone bad and Logic's own launch trusts that registry.
 
 `logic strip-silence PROJECT --track NAME [--track NAME …]` cuts the silent stretches out of the
 named audio tracks' regions and fades the cuts, on a copy with `--out`; without it the plan is printed
@@ -677,7 +738,8 @@ starts with `#` or is named `break`); a break before the first song, two in a ro
 in a name, a file that is not UTF-8 or a setlist naming no song is refused. Name the tracks that go
 quiet between songs — a bass DI, the kick, the snare; a vocal or an amp full of hum is not one. Each
 file is read once into a peak per 10 ms as `strip-silence` reads it; a track is quiet while it stays
-under its file's loud level by more than the `--threshold` figure (default -30 dB, given at or below 0), and wherever no region of it plays;
+under its file's loud level by more than the `--threshold` figure (default -30 dB, given at or below 0), and wherever no
+region of it plays (a take folder counts as quiet);
 a run of `--min-gap` s (default 0.5) with every named track quiet is a gap, a sound under `--min-keep` s
 (default 0.3) between two gaps silence too; gaps less than `--merge` s (default 15) of playing apart are
 one stop, since a band that has stopped noodles and talks; a stop of `--min-stop` s (default 10) separates
@@ -744,20 +806,21 @@ members of a folder stack (or `--track`s) go into a Drums group with Editing (Se
 Quantize-Locked (Audio), the groups named by `--off` are switched off, Q-Reference stays on the
 `--ref` tracks, every member is on flex Slicing, and each member region gets one flex marker per hit
 found in the reference tracks' audio with its target on the `--grid` (4, 8, 16 or 32, the measured
-values; 1/16 by default). The audio is read from `--audio DIR` first, then the bundle's Media,
-`Audio Files` beside the project, or where the file record says unless that is another
-project's audio (a copy's records still name the project it was copied from, so a copy reads only
-its own); it may be 16/24/32-bit PCM or 32/64-bit float WAV. A song whose tempo changes, and reference audio with no hits, are refused and
-nothing is written. `--bars FIRST-LAST` re-quantizes only the hits in those song bars, on `--grid`
-or each region's own Quantize value, and keeps every other marker block's bytes; regions outside the
-range are untouched. It refuses a region that does not start on a line of the song's grid (quantize
-it whole instead), a hit whose new target would cross a kept hit's, and an entry whose slot names a
-sequence other than an RBA Sequence; a region already quantized keeps its one RBA Sequence. On a
-project Logic quantized itself, whose first quantize writes the hits on the first Q-Reference region
-alone, a member whose list holds only the two anchors takes that region's hits as its own (the
-regions must start together with the same first frame and length), and the group is reused when
-every member that has audio regions is in it. Logic's re-save of a `--bars` copy kept every marker
-list.
+values; 1/16 by default). The audio read for a region is the file its record names, looked for in
+`--audio DIR` first, then the bundle's Media, `Audio Files` beside the project, or where the file
+record says unless that is another project's audio (a copy's records still name the project it was
+copied from, so a copy reads only its own); when it is in none of them, the take of the region's name
+with the highest number is read. A folder the record writes from `~/` is not searched. The file may be
+16/24/32-bit PCM or 32/64-bit float WAV. A song whose tempo changes, and reference audio with no hits,
+are refused and nothing is written. `--bars FIRST-LAST` re-quantizes only the hits in those song bars,
+on `--grid` or each region's own Quantize value, and keeps every other marker block's bytes; regions
+outside the range are untouched. It refuses a region that does not start on a line of the song's grid
+(quantize it whole instead), a hit whose new target would cross a kept hit's, and an entry whose slot
+names a sequence other than an RBA Sequence; a region already quantized keeps its one RBA Sequence. On
+a project Logic quantized itself, whose first quantize writes the hits on the first Q-Reference region
+alone, a member whose list holds only the two anchors takes that region's hits as its own (the regions
+must start together with the same first frame and length), and the group is reused when every member
+that has audio regions is in it. Logic's re-save of a `--bars` copy kept every marker list.
 
 ## Drum patterns
 

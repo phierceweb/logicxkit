@@ -88,8 +88,9 @@ def channel_ops(template: bytes, session: bytes, pairs) -> tuple[list[Op], Chann
                 ops.append(Op("chains", name, f"remove {len(s_slots)} slot(s); the template has none",
                               p.rule, args={"dst_owner": so, "remove": True}))
         if not t_ref.get(to) and s_ref.get(so):
-            ops.append(Op("refs", name, f"carries {s_ref[so]}; the template has none", p.rule, status="refused",
-                          note="clearing a strip reference is not written"))
+            chain = next((op for op in ops[first:] if op.kind == "chains"), None)
+            ops.append(Op("refs", name, f"{s_ref[so]} -> none", p.rule,
+                          args={"clear": True, "src_owner": to, "dst_owner": so, "chain": chain}))
         elif t_ref.get(to) and t_ref.get(to) != s_ref.get(so):
             if s_ref.get(so) is None:
                 ops.append(Op("refs", name, f"set reference {t_ref[to]}", p.rule,

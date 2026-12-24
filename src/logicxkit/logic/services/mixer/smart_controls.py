@@ -57,6 +57,15 @@ def drop_mapping_slot(raw: bytes, index: int) -> bytes:
     return _rewrite(raw, plist)
 
 
+def owned_by(raw: bytes, object_id: int) -> bytes:
+    """``raw`` with every mapping naming the Environment object ``object_id``, the track its channel is bound to."""
+    plist = _plist(raw)
+    named = [m for m in _mappings(plist["$objects"]) if "kGInstIDKey" in m]
+    for m in named:
+        m["kGInstIDKey"] = object_id
+    return _rewrite(raw, plist) if named else raw
+
+
 def _rewrite(raw: bytes, plist: dict) -> bytes:
     body = plistlib.dumps(plist, fmt=plistlib.FMT_BINARY)
     payload = bytearray(raw[HEADER:])

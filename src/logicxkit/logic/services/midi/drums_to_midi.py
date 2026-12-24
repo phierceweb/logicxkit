@@ -32,6 +32,7 @@ from .midi_edit import END_TICK, edit_region, from_part, meter_map
 from .midi_write import add_region, require_instrument
 from ..regions.onsets import Detector, merge_hits, onsets, read_wav
 from ..regions.quantize_drums import WavFinder, _object_ids
+from ..regions.take_folders import only_takes
 from ..song.signature import meter
 from ..song.tempo import project_tempo, read_tempo_events
 from ..stream.validate import require_full_walk
@@ -186,7 +187,7 @@ def drums_to_midi(data: bytes, *, hits: Sequence[tuple[str, str]], target: str, 
     for (track, term), object_id, note in zip(hits, _object_ids(data, tracks, track_count), notes, strict=True):
         mine = [r for r in regions if r.object_id == object_id]
         if not mine:
-            raise ValueError(f"no audio regions on {track!r}")
+            raise ValueError(only_takes(data, track, track_count) or f"no audio regions on {track!r}")
         found = _track_hits(mine, wav_of, bpm, replace(detector, floor_db=floors[track]) if track in floors else detector)
         placed += [(t, note, v) for (t, _peak), v in zip(found, velocities([p for _t, p in found]), strict=True)]
         report.hits.append((track, term, note, len(found)))

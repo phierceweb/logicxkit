@@ -27,6 +27,17 @@ class Op:
         return f"{self.kind:7s} {self.target:28s} {self.detail}{note} {tag}".rstrip()
 
 
+def leave_reference(op: Op, replaced: str) -> bool:
+    """A strip reference is cleared only with the chain it named. When ``op`` clears one and its channel's chain is
+    not replaced, the reference stays and the op says so -> True. ``replaced`` is the status of a chain's op once the
+    chain goes: planned in a plan, done in a run."""
+    chain = op.args.get("chain")
+    if not op.args.get("clear") or (chain is not None and chain.status == replaced):
+        return False
+    op.status, op.note = "refused", "it stays: the run does not replace this channel's chain"
+    return True
+
+
 def _reason(e: Exception) -> str:
     """The first line of an error that says something: a gate's heading line names no problem."""
     lines = [ln.strip() for ln in str(e).splitlines() if ln.strip()]

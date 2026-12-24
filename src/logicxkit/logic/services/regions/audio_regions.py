@@ -10,7 +10,7 @@ audio, and the file is the record with the entry's slot.
 
 The file record: `+0` and `+4` u32 920 from Logic 12 and 952 from 13.0 (`+0`'s high bits, 0 in every public file,
 kept; `--audio` writes the project's own word), `+8` u16 the name's length in UTF-16 units, `+10` the name (UTF-16 LE), then
-`LFUA`; from that magic, `+138` the Media folder's path in a 256-byte NUL-padded buffer, `+406`
+`LFUA`; from that magic, `+138` the audio folder's path in a 256-byte NUL-padded buffer, `+406`
 u32 file size, `+456` the format as a reversed four-CC (`EVAW`), `+464` u32 data offset, `+468`
 u32 frames, `+476` u32 sample rate, `+480` u16 channels, `+482` u16 bits, `+508` u32 the number of
 region records on the file (Logic loads that many: a split's second piece with the count left at
@@ -49,6 +49,7 @@ PIECE_LIMIT = 0xFFFF                         # an entry's piece number is a u16 
 ENTRY_PIECE_AT, ENTRY_ORDINAL_AT = 40, 44
 NAME_COUNT_AT, NAME_AT = 8, 10
 PATH_AT, SIZE_AT, FORMAT_AT, OFFSET_AT, FRAMES_AT, RATE_AT, CHANNELS_AT, BITS_AT = 138, 406, 456, 464, 468, 476, 480, 482
+MADE_AT, SET_DOWNMIX = 395, 1                # u8 from the magic: how Logic made the file, 2 on one it rendered itself
 REGION_COUNT_AT = 508                        # u32 from the magic: the file's region records — Logic loads that many
 REGION_MUTE_AT, REGION_MUTE_BIT = 5, 0x02
 PIECE_SUFFIX = re.compile(r"\.\d+$")
@@ -153,6 +154,12 @@ def files_by_slot(records) -> dict[int, AudioFile]:
     return {slot_of(r.raw): _file(r.raw[HEADER:]) for r in records if r.tag == FILE_TAG}
 
 
+def downmix_slots(records) -> set[int]:
+    """The slots of the files Smart Tempo made for itself, each the downmix of a multitrack set. No entry places one, and
+    Logic lists it among the audio files in use (`tracking-convert-before`)."""
+    return {slot_of(r.raw) for r in records if r.tag == FILE_TAG and r.raw[HEADER + magic_at(r.raw[HEADER:]) + MADE_AT] == SET_DOWNMIX}
+
+
 def region_name(payload: bytes) -> str:
     n = struct.unpack_from("<H", payload, REGION_NAME_AT)[0]
     return payload[REGION_NAME_AT + 2:REGION_NAME_AT + 2 + n].decode("utf-8", "replace")
@@ -221,32 +228,37 @@ def audio_entry_words(records) -> list[int]:
     return [slot for slot, _piece in audio_entry_pairs(records)]
 
 
+def audio_region(events: bytes, off: int, records, by_key: dict[tuple[int, int], int], files: dict[int, AudioFile],
+                 names: dict[int, str]) -> AudioRegion | None:
+    """The region the entry at ``off`` places, its start counted as the song container counts it; None for an entry
+    of another type, or one whose region record is missing."""
+    e = events[off:off + ENTRY]
+    if struct.unpack_from("<H", e, 0)[0] != AUDIO_ENTRY:
+        return None
+    slot, piece = entry_pair(e)
+    k = by_key.get((slot, piece))
+    if k is None:
+        return None
+    rec = records[k].raw[HEADER:]
+    oid = struct.unpack_from("<H", e, TRACK_OBJECT_AT)[0]
+    flags = entry_flags(e)
+    return AudioRegion(names.get(oid, f"object {oid}"), struct.unpack_from("<H", e, TRACK_ROW_AT)[0], region_name(rec),
+                       struct.unpack_from("<I", e, ENTRY_TICK_AT)[0] - REGION_BAR_ONE + BAR_ONE,
+                       struct.unpack_from("<I", rec, REGION_FRAMES_AT)[0], files.get(slot),
+                       struct.unpack_from("<I", rec, REGION_OFFSET_AT)[0], oid,
+                       bool(flags & MUTE_BIT), bool(flags & LOOP_BIT), piece, read_fade(e), off, k, slot,
+                       read_params(e), rec[REGION_COLOUR_AT], crossfaded(e))
+
+
 def read_audio_regions(data: bytes, track_count: int | None = None) -> list[AudioRegion]:
-    """Every audio region in the song container's order, with the record and file its entry names."""
+    """Every audio region in the song container's order, with the record and file its entry names. What a take
+    folder holds is in the folder's own sequence (`take_folders.py`), not here."""
     records = project_records(data)
-    run = arrange_run(records, track_count)
-    song = song_container(records, run)
+    song = song_container(records, arrange_run(records, track_count))
     if song is None:
         return []
     names = {r["object_id"]: r["name"] for r in read_tracks(data, track_count)}
     files, by_key = files_by_slot(records), region_records(records)
     payload = records[song.end].raw[HEADER:]
-    out = []
-    for off in entry_offsets(payload):
-        e = payload[off:off + ENTRY]
-        if struct.unpack_from("<H", e, 0)[0] != AUDIO_ENTRY:
-            continue
-        slot, piece = entry_pair(e)
-        k = by_key.get((slot, piece))
-        if k is None:
-            continue
-        rec = records[k].raw[HEADER:]
-        oid = struct.unpack_from("<H", e, TRACK_OBJECT_AT)[0]
-        flags = entry_flags(e)
-        out.append(AudioRegion(names.get(oid, f"object {oid}"), struct.unpack_from("<H", e, TRACK_ROW_AT)[0], region_name(rec),
-                               struct.unpack_from("<I", e, ENTRY_TICK_AT)[0] - REGION_BAR_ONE + BAR_ONE,
-                               struct.unpack_from("<I", rec, REGION_FRAMES_AT)[0], files.get(slot),
-                               struct.unpack_from("<I", rec, REGION_OFFSET_AT)[0], oid,
-                               bool(flags & MUTE_BIT), bool(flags & LOOP_BIT), piece, read_fade(e), off, k, slot,
-                               read_params(e), rec[REGION_COLOUR_AT], crossfaded(e)))
-    return out
+    found = (audio_region(payload, off, records, by_key, files, names) for off in entry_offsets(payload))
+    return [r for r in found if r is not None]

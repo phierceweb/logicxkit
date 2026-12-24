@@ -61,6 +61,19 @@ class ReportTest(unittest.TestCase):
                 self.assertRegex(_goldens.report(), r"goldens: \d+ of \d+ keys found")
 
 
+class MergeTest(unittest.TestCase):
+    def test_a_key_is_found_when_any_process_found_it(self):
+        with mock.patch.dict(_goldens.asked, {"a": True, "b": False, "c": False}, clear=True):
+            _goldens.merge({"b": True, "c": False, "d": True, "e": False})
+            self.assertEqual(dict(_goldens.asked),
+                             {"a": True, "b": True, "c": False, "d": True, "e": False})
+
+    def test_a_process_that_missed_a_key_does_not_unfind_it(self):
+        with mock.patch.dict(_goldens.asked, {"a": True}, clear=True):
+            _goldens.merge({"a": False})
+            self.assertEqual(dict(_goldens.asked), {"a": True})
+
+
 class TooManySkippedTest(unittest.TestCase):
     def test_a_run_that_skipped_more_than_its_share_says_both_numbers(self):
         line = _goldens.too_many_skipped(752, 153)

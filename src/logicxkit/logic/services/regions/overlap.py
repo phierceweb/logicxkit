@@ -18,7 +18,7 @@ def require_no_crossfade(cut: list[AudioRegion], regions: list[AudioRegion], spt
     that no longer overlaps."""
     for r in cut:
         for o in regions:
-            if o is r or o.track != r.track:
+            if o is r or o.object_id != r.object_id:
                 continue
             if r.fade.out_type in CROSSFADES and r.start < o.start < _end(r, spt):
                 raise ValueError(f"{r.track}'s region {r.name!r} is crossfaded into {o.name!r}; cut it by hand")

@@ -2,7 +2,8 @@
 # bin/run — invoke a command via the logicxkit venv.
 #
 #   bin/run setup [rig]       create the venv and install editable ('rig' adds x32scene)
-#   bin/run pytest [args]     run the test suite in the venv
+#   bin/run pytest [args]     run the test suite in the venv; `-n 12 --dist loadscope` runs it
+#                             on twelve workers and ends with the same goldens line
 #   bin/run python [args]     one-off venv'd python
 #   bin/run pip|ruff [args]   pip / ruff in the venv
 #   bin/run pw-guards [args]  pw-foundation structural gate directly (lint runs it too)

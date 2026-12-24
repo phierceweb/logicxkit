@@ -19,6 +19,24 @@ def tracked(*paths: str) -> list[str] | None:
     names = [n for n in run.stdout.decode().split("\0") if n]
     return names if run.returncode == 0 and names else None
 
+
+def untracked(*paths: str, repo: Path = REPO) -> list[str] | None:
+    """The files under ``paths`` git neither tracks nor ignores, or None where ``repo`` is no checkout."""
+    import subprocess
+    if not (repo / ".git").exists():
+        return None
+    run = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "-z", "--", *paths],
+                         capture_output=True, cwd=repo)
+    return sorted(n for n in run.stdout.decode().split("\0") if n) if run.returncode == 0 else None
+
+
+def untracked_line(names: list[str]) -> str | None:
+    """The end-of-run line for files under src/ and tests/ that are not in git's index, or None."""
+    if not names:
+        return None
+    return (f"untracked: {len(names)} file{'' if len(names) == 1 else 's'} not in git's index; tests/test_sdist.py "
+            "and tests/test_clean_clone.py can fail until they are staged or committed")
+
 # Anchored to the repo, not the process cwd: a run started elsewhere would find no goldens at
 # all and skip the whole layer green.
 RESOURCES = env_path("LOGICXKIT_RESOURCES", REPO / "resources")
@@ -73,8 +91,7 @@ def staged(name: str) -> Path:
     carry.
 
     Two copies saved by the *same* Logic build are a tie, and picking one by list order chose
-    a golden baseline by accident — two differing copies once sat staged like that. So a
-    tie is raised rather than resolved.
+    a golden baseline by accident. So a tie is raised rather than resolved.
     """
     candidates = [RESOURCES / "templates" / f"{PROJECT_PREFIX} - {name}.logicx"]
     found = [c for c in candidates if c.exists()]

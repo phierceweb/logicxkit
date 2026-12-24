@@ -10,8 +10,8 @@ piece's start to the next; the first span's start and the last span's end trimme
 region begins or ends in a gap; a fade on every edge this run cut; a region silent throughout
 muted, since there is no region delete. The pieces are named ``<stem>.N`` (`AudioRegion.stem`)
 from `name_numbers` — a cut of piece ``take.3`` gives ``take.4``, never ``take.3.1``; a parent keeps its
-name, so ``take.3`` as a parent gives ``take.3.1`` — and re-found between
-edits by their record's (slot, piece). A kept span shorter than a tick cannot be written and is dropped.
+name, so ``take.3`` as a parent gives ``take.3.1`` — and re-found between edits by their record's
+(slot, piece). A kept span shorter than a tick cannot be written and is dropped.
 """
 
 from __future__ import annotations
@@ -22,14 +22,16 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..services.arrange.stacks import read_tracks
+from ..services.arrange.trackname import named_objects
 from ..services.regions.audio_regions import AUDIO_ENTRY, PIECE_LIMIT, AudioRegion, highest_pieces, name_numbers
 from ..services.regions.fades import Fade
 from ..services.regions.fundamental import fundamental
 from ..services.regions.overlap import require_no_crossfade
 from ..services.regions.region_edit import rename_region, set_fade, set_mute, split_region, trim_region
-from ..services.regions.region_locate import listed, renumbered, samples_per_tick_of
+from ..services.regions.region_locate import audio_listed, listed, renumbered, samples_per_tick_of
 from ..services.regions.silence import Envelope, bleed_stretches, keeps, peak_envelope, quiet_stretches, rms_envelope, writable
 from ..services.regions.silence_refs import aligned_references
+from ..services.regions.take_folders import only_takes
 from ..services.song.events import BAR_ONE
 from ..services.stream.stream import project_records
 from ..services.stream.validate import require_valid
@@ -125,17 +127,15 @@ TILT_BAND_SPAN = (0.7, 1.4)        # around the fundamental
 
 def plan_strip(data: bytes, tracks: list[str], wav_of: WavOf, *, rate: int | None, settings: Settings,
                track_count: int | None, cache: Cache | None = None) -> list[RegionPlan]:
-    names = {t["name"] for t in read_tracks(data, track_count)}
-    for track in (*tracks, *settings.refs):
-        if track not in names:
-            raise ValueError(f"no track named {track!r}")
-    for track in tracks:
-        if track in settings.refs:
+    rows = read_tracks(data, track_count)
+    cut, heard = named_objects(rows, tracks), named_objects(rows, settings.refs)
+    for object_id, track in cut.items():
+        if object_id in heard:
             raise ValueError(f"{track!r} is named both as a track to cut and as a reference; a mic cannot be its own reference")
-    regions = [loc for loc in listed(data, track_count) if loc.audio]
-    for track in (*tracks, *settings.refs):
-        if not any(loc.audio.track == track for loc in regions):
-            raise ValueError(f"{track!r} has no audio regions")
+    regions = audio_listed(data, cut | heard, track_count)
+    for object_id, track in (cut | heard).items():
+        if not any(loc.audio.object_id == object_id for loc in regions):
+            raise ValueError(only_takes(data, track, track_count) or f"{track!r} has no audio regions")
     if not rate:
         raise ValueError("the project's sample rate is unknown; an audio region's length in ticks needs it")
     for band in (settings.band, settings.against, settings.tilt_band if isinstance(settings.tilt_band, tuple) else None):
@@ -159,15 +159,15 @@ def plan_strip(data: bytes, tracks: list[str], wav_of: WavOf, *, rate: int | Non
             raise ValueError(f"{wav.name} is at {envelopes[key].rate} Hz; the project is at {rate} Hz")
         return envelopes[key]
 
-    refs = [(loc.audio, envelope(loc.audio)) for loc in regions if loc.audio.track in settings.refs]
+    refs = [(loc.audio, envelope(loc.audio)) for loc in regions if loc.audio.object_id in heard]
     plans = []
     for loc in regions:
         r = loc.audio
-        if r.track not in tracks:
+        if r.object_id not in cut:
             continue
         env = envelope(r)
         if refs:
-            playing, references = aligned_references(r, env, refs, spt=spt, threshold_db=settings.threshold_db, order=settings.refs)
+            playing, references = aligned_references(r, env, refs, spt=spt, threshold_db=settings.threshold_db, order=tuple(heard))
             if not any(playing):
                 plans.append(RegionPlan(r, loc.ident, spt, rate, [(r.offset, r.offset + r.frames)], env.loud_db, env.loud_db,
                                         note="no reference plays beside it, so its bleed floor cannot be read"))
@@ -187,7 +187,7 @@ def plan_strip(data: bytes, tracks: list[str], wav_of: WavOf, *, rate: int | Non
                                                       window_ms=settings.window_ms, against=against, tilt_db=settings.tilt_db,
                                                       tilted=tilted, gate_db=settings.gate_db)
             gate = settings.above_db if settings.gate_db is None else settings.gate_db
-            bleed = ", ".join(f"{name} {ratio:+.1f}" for name, ratio in zip(settings.refs, usual, strict=True) if ratio != math.inf)
+            bleed = ", ".join(f"{name} {ratio:+.1f}" for name, ratio in zip(heard.values(), usual, strict=True) if ratio != math.inf)
             kept, short = _kept(r, stretches, pad, spt)
             note = "; ".join(s for s in (note, f"bleed from {bleed} dB" if bleed else "", short) if s)
             plans.append(RegionPlan(r, loc.ident, spt, rate, kept, env.loud_db, floor + gate, None, floor, note, settings.above_db))

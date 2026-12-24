@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy
+from .services.project.audio_files import audio_folders, natural
 from .services.regions.flexmarkers import GRIDS
 
 
@@ -31,11 +32,6 @@ def _prefix(name: str) -> str:
     return name.split("#")[0].split(":")[0].strip()
 
 
-def _take_order(path: Path) -> list:
-    """A file name's numbers compared as numbers: `Bass#10` after `Bass#9`."""
-    return [(0, int(s), "") if s.isdigit() else (1, 0, s) for s in re.split(r"(\d+)", path.name)]
-
-
 def _owner(folder: Path) -> Path | None:
     """The project an audio folder belongs to: the bundle whose Media it is, or the folder an
     `Audio Files` sits in beside a bundle."""
@@ -47,14 +43,14 @@ def _owner(folder: Path) -> Path | None:
 
 
 def _wav_finder(project_file: Path, audio_dir: str | None):
-    """A region's WAV: a file named after the region (the record paired with it when that
-    agrees, else the latest take), looked for under --audio, in the bundle's Media, beside the
-    project folder, then where the file record says unless that is another project's audio — a
-    copy's records still name the bundle it was copied from; a region without a same-named file
-    falls back to its paired record."""
+    """A region's WAV: the file its record names, whatever the region is called (a comp's `Kick: Comp A`
+    plays `Kick - Comp A merged.wav`), looked for under --audio, in the bundle's Media, beside the
+    project folder, then where the record says unless that is another project's audio — a copy's
+    records still name the bundle it was copied from; when it is in none of them, the latest take
+    of the region's name."""
     bundle = project_file.parents[2]
     folders = [Path(audio_dir)] if audio_dir else []
-    folders += [bundle / "Media" / "Audio Files", bundle.parent / "Audio Files"]
+    folders += audio_folders(bundle)
     ours = {bundle.resolve(), bundle.parent.resolve()}
 
     def find(region):
@@ -63,11 +59,11 @@ def _wav_finder(project_file: Path, audio_dir: str | None):
         recorded = Path(region.file.folder)
         places = [*folders, *([recorded] if _owner(recorded) in ours | {None} else [])]
         paired = next((f / region.file.name for f in places if (f / region.file.name).exists()), None)
-        want = _prefix(region.name)
-        if paired is not None and _prefix(paired.stem) == want:
+        if paired is not None:
             return paired
-        same = sorted({p for f in places if f.is_dir() for p in f.glob("*.wav") if _prefix(p.stem) == want}, key=_take_order)
-        return same[-1] if same else paired
+        want = _prefix(region.name)
+        same = sorted({p for f in places if f.is_dir() for p in f.glob("*.wav") if _prefix(p.stem) == want}, key=lambda p: natural(p.name))
+        return same[-1] if same else None
     return find
 
 
