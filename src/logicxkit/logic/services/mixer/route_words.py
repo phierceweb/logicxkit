@@ -1,7 +1,7 @@
 """The routing words a class-7 channel keeps beside its UUIDs (`binding`), written from what the
-UUIDs name, so a written record says the same thing both ways, as Logic's own re-save of a written
-route makes it (`route-b01-resave`). A word whose channel the decode does not name is left as it
-was, and so is an aux's input word when no UUID feeds it: an instrument output keeps its source there."""
+UUIDs name, so a written record says the same thing both ways, as Logic's own re-save of a written route makes it. A word
+whose channel the decode does not name is left as it was, and so is an aux's input word when no UUID feeds it, as where an
+instrument output does."""
 
 from __future__ import annotations
 

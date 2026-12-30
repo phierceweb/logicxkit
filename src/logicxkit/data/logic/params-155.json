@@ -137,5 +137,5 @@
   "Wah Mode",
   "Wah"
  ],
- "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved; 13 indices matched by value between stockfx-dist-defaults and stockfx-dist-spots, 0 by order. Popup rows unmapped."
+ "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved; 13 indices matched by value between stockfx-dist-defaults and stockfx-dist-spots-13-0, Logic 13.0's re-save of that save, 0 by order. Popup rows unmapped."
 }

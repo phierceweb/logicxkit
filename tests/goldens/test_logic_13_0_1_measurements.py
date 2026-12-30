@@ -1,11 +1,9 @@
-"""Logic 13.0.1's saves of the measurement sets only Logic 12.4 had saved — the stereo rows, the output strip's
-one-row saves, the row-order checks, the slider grids and the AutoFilter save with Beat Sync off — staged as
-`<key>-13-0-1` beside `<key>` (2026-12-23: each opened on a copy and saved with no change). Each reads as its source
+"""Logic 13.0.1's saves of the output strip's Limiter save and the slider grids, staged as `<key>-13-0-1` beside `<key>` (2026-12-23: each opened on a copy and saved with no change). Each reads as its source
 through every reader, validates clean and decodes every table row to the same value. A copy this library wrote
-(`slider-*-raw`) is compared with Logic 12.4's own save of it: 13.0.1 lays each written value on the position 12.4
-did. Past Logic 13's two records, the longer `MroC`, the track rows' cleared mark and the slots' view byte, 13.0.1
-fills up to four words at the end of the Multipressor's block that 12.4 left zero, and writes the AutoFilter save's
-trailing archive longer. Skips without the public corpus."""
+(`slider-*-raw`) is compared with Logic 12.4's own save of it, as 13.0.1 saved that: 13.0.1 lays each written value on
+the position 12.4 did. Past Logic 13's two records, the longer `MroC`, the track rows' cleared mark and the slots' view
+byte, 13.0.1 fills up to four words at the end of the Multipressor's block that 12.4 left zero. Skips without the public
+corpus."""
 
 import difflib
 import json
@@ -13,6 +11,7 @@ import unittest
 from collections import Counter
 
 import _goldens
+from _goldens import staged
 from goldens.test_logic_12_4 import VIEW_AT, VIEW_BIT, reading
 from goldens.test_logic_13_0_public_twins import slots
 from goldens.test_logic_13_0_twins import CHURN, allowed, records
@@ -27,19 +26,17 @@ from logicxkit.logic.services.stream.validate import file_format, validate_proje
 from logicxkit.logicx import project_data
 
 SUFFIX = "-13-0-1"
-SETS = ("stereofx-", "master-", "effectcheck-", "slider-", "stockfx-autofilter-sync-off-defaults")
-STAGED = 103
+SETS = ("master-", "slider-")
+STAGED = 20
+BESIDE_12_4 = 4                                # the saves whose Logic 12.4 save is staged
 NEW_RECORDS = [b"gnnT", b"ktSU"]
 LANES = "slider-lanes-ours"                     # written here, never saved by 12.4: 13.0.1 adds a record per lane
 LANE_RECORDS = 7
 MROC_LONGER = {300, 400}
-WINDOW_BYTE = {"slider-snap-raw": 150}         # 12.4 saved this one with the plug-in windows open
 MULTIPRESSOR_WORDS = set(range(428, 444))
-MULTIPRESSORS_FILLED = 24
-AUTOFILTER = "stockfx-autofilter-sync-off-defaults"
-ARCHIVE_LONGER = (1402, 1439)
+MULTIPRESSORS_FILLED = 2
 WRITTEN_ROWS = 304
-SLOTS_READ, ROWS_READ = 481, 10160             # every slot a table reads over the saves, and the rows it names
+SLOTS_READ, ROWS_READ = 117, 2646             # every slot a table reads over the saves, and the rows it names
 TABLES = load_tables()
 
 
@@ -48,11 +45,10 @@ def known() -> set[str]:
 
 
 def logics_save(source: str) -> str:
-    """Logic 12.4's own save of ``source``: itself, or for a copy written here its re-save."""
+    """Logic 12.4's own save of ``source``: itself, or for a copy written here its re-save, as Logic 13.0.1 saved that."""
     if not source.endswith("-raw"):
         return source
-    keys = known()
-    return source + "-resave-logic" if source + "-resave-logic" in keys else source[:-len("-raw")] + "-resave-logic"
+    return next(k for name in (source, source.removesuffix("-raw")) if (k := staged(name + "-resave-logic")) in known())
 
 
 def pairs() -> list[tuple[str, str]]:
@@ -138,10 +134,12 @@ class Logic1301MeasurementsTest(unittest.TestCase):
         self.assertEqual(rows, WRITTEN_ROWS)
 
     def test_the_records_differ_in_the_measured_ways_alone(self):
-        filled, longer, windows = 0, Counter(), set()
+        filled, longer = 0, Counter()
         for key, source in self.found():
             with self.subTest(key):
                 base = logics_save(source)
+                if file_format(project_data(_goldens.path(base))) == 2514:
+                    continue
                 same, added, removed, (rows_was, rows_now) = split(base, key)
                 extra = [b"vEuA"] * LANE_RECORDS if source == LANES else []
                 self.assertEqual(sorted(r.tag for r in added if r.tag not in CHURN), sorted(NEW_RECORDS + extra))
@@ -158,19 +156,15 @@ class Logic1301MeasurementsTest(unittest.TestCase):
                     old, new = ra.raw[HEADER:], rb.raw[HEADER:]
                     name = named.get((ra.owner, ra.key)) if ra.tag == b"UCuA" else None
                     if len(old) != len(new):
-                        if ra.tag == b"MroC":
-                            self.assertIn(len(new) - len(old), MROC_LONGER)
-                        else:
-                            self.assertEqual((source, ra.tag, name, len(old), len(new)), (AUTOFILTER, b"UCuA", None, *ARCHIVE_LONGER))
+                        self.assertEqual(ra.tag, b"MroC", (ra.owner, ra.key))
+                        self.assertIn(len(new) - len(old), MROC_LONGER)
                         longer[ra.tag] += 1
                         continue
                     stray = {i for i in range(len(old)) if old[i] != new[i] and not allowed(ra.tag, old, new, i)}
                     if not stray:
                         continue
                     self.assertIsNotNone(name, (ra.tag, ra.owner, ra.key, sorted(stray)[:8]))
-                    if WINDOW_BYTE.get(source) in stray:
-                        windows.add(source)
-                    state = stray - {VIEW_AT, WINDOW_BYTE.get(source)}
+                    state = stray - {VIEW_AT}
                     if VIEW_AT in stray:
                         self.assertEqual(old[VIEW_AT] - new[VIEW_AT], VIEW_BIT, name)
                     if state:
@@ -180,8 +174,7 @@ class Logic1301MeasurementsTest(unittest.TestCase):
                             self.assertEqual(old[at:at + 4], bytes(4), at)
                         filled += 1
         self.assertEqual(filled, MULTIPRESSORS_FILLED)
-        self.assertEqual(windows, set(WINDOW_BYTE))
-        self.assertEqual(longer, Counter({b"MroC": STAGED, b"UCuA": 1}))
+        self.assertEqual(longer, Counter({b"MroC": BESIDE_12_4}))
 
 
 if __name__ == "__main__":

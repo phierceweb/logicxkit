@@ -3,8 +3,9 @@
 import unittest
 
 import _goldens
-from logicxkit.logic.services.song.metronome import BITS, PREROLL, copy_metronome, read_metronome, set_metronome
+from logicxkit.logic.services.song.metronome import BITS, LOGICS_OWN, PREROLL, copy_metronome, read_metronome, set_metronome
 from logicxkit.logic.services.song.modes import read_modes
+from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logic.services.stream.recdiff import diff_records, load_project_data
 
 KEYS = ["metronome-simple-off-logic", "metronome-click-recording-off-logic", "metronome-click-playing-off-logic",
@@ -15,6 +16,11 @@ KEYS = ["metronome-simple-off-logic", "metronome-click-recording-off-logic", "me
         "recording-count-in-2-bars-logic", "grid-on-logic", "grid-off-logic", "click-button-on-logic"]
 PATHS = {k: _goldens.path(k) for k in KEYS}
 BASE = _goldens.path("modes-base-b-logic")
+
+
+def colorize(raw: bytes) -> bool:
+    """The box as Logic 12 kept it in the song record; no command reads it."""
+    return bool(next(r.raw for r in project_records(raw) if r.tag == b"gnoS")[HEADER + 223] & 0x02)
 
 
 def _data(key):
@@ -29,7 +35,7 @@ class GoldenMetronomeTest(unittest.TestCase):
             state, modes = read_metronome(_data(key)), read_modes(_data(key))
             with self.subTest(key=key):
                 for name in facts.get("on", []):
-                    self.assertTrue(state[name], name)
+                    self.assertTrue(state[name] if name != LOGICS_OWN else colorize(_data(key)), name)
                 for name in facts.get("off", []):
                     self.assertFalse(state[name], name)
                 if "rows_on" in facts:
@@ -48,6 +54,12 @@ class GoldenMetronomeTest(unittest.TestCase):
                     self.assertEqual(modes["Count-in"], facts["count_in"])
                 if "grid" in facts:
                     self.assertEqual(modes["Use Musical Grid"], facts["grid"])
+
+    def test_copying_a_template_leaves_the_box_logic_keeps_itself(self):
+        on, off = _data("recording-colorize-on-logic"), load_project_data(BASE)
+        self.assertEqual((colorize(on), colorize(off)), (True, False))
+        self.assertFalse(colorize(copy_metronome(on, off)[0]))
+        self.assertTrue(colorize(copy_metronome(off, on)[0]))
 
     def test_button_and_box_share_the_click_bit(self):
         self.assertTrue(read_modes(_data("click-button-on-logic"))["Metronome Click"])

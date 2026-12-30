@@ -21,7 +21,7 @@ from logicxkit.utils.data import PACKAGED
 
 SOURCE = "master-track-limiter-logic"
 LIBRARY = [PACKAGED / "donors"]          # the package's own donors: the same on every machine
-CASES = (("addplugin-mid-mine", "addplugin-mid-logic", 6), ("addplugin-end-mine", "addplugin-end-logic", None))  # slot 6: the Multipressor's
+CASES = (("addplugin-mid-mine", "addplugin-mid-logic-13-0", 6), ("addplugin-end-mine", "addplugin-end-logic-13-0", None))  # slot 6: the Multipressor's
 KEYS = (SOURCE,) + tuple(k for case in CASES for k in case[:2])
 LABEL, PLUGIN = "Audio 1", "Channel EQ"
 
@@ -103,14 +103,14 @@ class ResaveTest(unittest.TestCase):
                 self.assertEqual(struct.unpack_from("<H", _channel_record(logic), HEADER + 30)[0], facts["shown"])
 
     def test_the_moved_mappings_point_at_the_moved_plug_in(self):
-        logic = project_data(_goldens.path("addplugin-mid-logic"))
+        logic = project_data(_goldens.path("addplugin-mid-logic-13-0"))
         slots = mapping_slots(_archives(logic)[0])
         self.assertTrue(slots)
-        self.assertEqual(set(slots), {_goldens.entry("addplugin-mid-logic")["facts"]["mapping_slots"]})
+        self.assertEqual(set(slots), {_goldens.entry("addplugin-mid-logic-13-0")["facts"]["mapping_slots"]})
 
 
-EDIT_KEYS = ("addplugin-mid-mine", "addplugin-remove-mine", "addplugin-remove-logic", "addplugin-remove-logic-12-4",
-             "addplugin-replace-mine", "addplugin-replace-logic", "addplugin-replace-logic-12-4")
+EDIT_KEYS = ("addplugin-mid-mine", "addplugin-remove-mine", "addplugin-remove-logic", "addplugin-replace-mine",
+             "addplugin-replace-logic")
 
 
 @_goldens.needs(*EDIT_KEYS)
@@ -131,10 +131,9 @@ class RemoveReplaceTest(unittest.TestCase):
         """The staged writes left the key range where the removal found it (the remove) or a key higher (the
         replace), and Logic 12.3.1 moved it: shown slots 10 to 9 after the remove, the archives down a key, the
         channel records a flag word shorter. On this input the writers lay it out that way, so outside the per-save
-        records a fresh write differs from Logic 12.3.1's re-save, and from 12.4's, in the arrange row's mark alone."""
+        records a fresh write differs from Logic 12.3.1's re-save in the arrange row's mark alone."""
         row_mark = {(b"karT", 65535, 0, 1): (43,)}
-        for ours, logic_key in ((self.removed, "addplugin-remove-logic"), (self.replaced, "addplugin-replace-logic"),
-                                (self.removed, "addplugin-remove-logic-12-4"), (self.replaced, "addplugin-replace-logic-12-4")):
+        for ours, logic_key in ((self.removed, "addplugin-remove-logic"), (self.replaced, "addplugin-replace-logic")):
             with self.subTest(logic_key):
                 only_ours, only_logic, changed = compared([r for r in project_records(ours) if r.tag not in CHURN],
                                                           records(logic_key))

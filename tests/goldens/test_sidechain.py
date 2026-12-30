@@ -13,7 +13,7 @@ from logicxkit.logic.services.mixer.transplant import channel_slots, slot_at
 from logicxkit.logicx import project_data
 
 KEYS = ("sidechain-comp-none", "sidechain-comp-bus1", "sidechain-comp-bus2", "sidechain-comp-track",
-        "sidechain-gate-bus1", "sidechain-proc-bus1", "sidechain-ours", "sidechain-ours-resave-logic")
+        "sidechain-gate-bus1", "sidechain-proc-bus1", "sidechain-ours", "sidechain-ours-resave-logic-13-0")
 
 
 def _slot(key: str):
@@ -57,7 +57,7 @@ class SideChainGoldensTest(unittest.TestCase):
         """`add-plugin --side-chain 'Bus 2'` wrote the Noise Gate; Logic showed Bus 2 in its
         header and re-saved the record with the word as written."""
         _d, _f, ours = _slot("sidechain-ours")
-        _d2, facts, theirs = _slot("sidechain-ours-resave-logic")
+        _d2, facts, theirs = _slot("sidechain-ours-resave-logic-13-0")
         self.assertEqual(side_chain(ours[HEADER:]), SideChain(0x45, 1))
         self.assertEqual(side_chain(theirs[HEADER:]), SideChain(0x45, 1))
         self.assertEqual(facts["source"]["menu"], "Bus 2")
@@ -72,13 +72,13 @@ class SideChainGoldensTest(unittest.TestCase):
         self.assertEqual(source_name(src, side_chain(raw[HEADER:])), "Bus 1")   # the file names no aux return
 
 
-@_goldens.needs("sidechain-input2-logic", "sidechain-inst1-logic", "sidechain-inst-mine", "sidechain-inst-logic")
+@_goldens.needs("sidechain-input2-logic", "sidechain-inst1-logic", "sidechain-inst-mine", "sidechain-inst-logic-13-0")
 class InputAndInstrumentBytesTest(unittest.TestCase):
     """Logic's own saves of an input and an instrument track as the source, and `add-plugin
     --side-chain 'Inst 1'` kept as written."""
 
     def test_the_word_logic_wrote_and_the_one_we_write(self):
-        for key in ("sidechain-input2-logic", "sidechain-inst1-logic", "sidechain-inst-mine", "sidechain-inst-logic"):
+        for key in ("sidechain-input2-logic", "sidechain-inst1-logic", "sidechain-inst-mine", "sidechain-inst-logic-13-0"):
             facts = _goldens.entry(key)["facts"]
             data = project_data(_goldens.path(key))
             payload = slot_at(data, owner_by_label(data, facts["channel"]), facts["slot"]).raw[HEADER:]

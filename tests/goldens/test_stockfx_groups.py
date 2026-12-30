@@ -17,8 +17,8 @@ from logicxkit.logic.services.mixer.transplant import channel_slots
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
-RUNS = tuple((k, k[:-len("-defaults")] + "-spots") for k in sorted(_goldens.manifest())
-             if k.startswith("stockfx-") and k.endswith("-defaults") and k[:-len("-defaults")] + "-spots" in _goldens.manifest())
+RUNS = tuple((_goldens.staged(k), _goldens.staged(k[:-len("-defaults")] + "-spots")) for k in _goldens.names()
+             if k.startswith("stockfx-") and k.endswith("-defaults") and k[:-len("-defaults")] + "-spots" in _goldens.names())
 SHORT = {"AdLimit": "Adaptive Limiter", "Multipr": "Multipressor", "Linear EQ": "Linear Phase EQ",
          "Single EQ": "Single Band EQ", "Cnsl EQ": "Vintage Console EQ", "Graph EQ": "Vintage Graphic EQ",
          "Tube EQ": "Vintage Tube EQ", "Tru-Tape": "Tru-Tape Delay", "Delay D": "Delay Designer",
@@ -116,16 +116,16 @@ class StockGroupsTest(unittest.TestCase):
                     self.assertFalse({p.index for p in params if p.name not in moved[name]} & changed)
 
 
-@_goldens.needs("stockfx-dist-defaults-12-4", "stockfx-dist-spots-12-4")
+@_goldens.needs("stockfx-dist-defaults-13-0", "stockfx-dist-spots-13-0")
 class AutoFilterRowsTest(unittest.TestCase):
     """Three AutoFilter rows placed by a Controls read of the spots save: the floats read back as
     the view showed them on both saves."""
 
     def test_dry_signal_stereo_spread_and_lfo_rate(self):
         tables = load_tables([PACKAGED / "logic"])
-        moved = _goldens.entry("stockfx-dist-spots-12-4")["facts"]["moved"]["AutoFilter"]
-        label = _goldens.entry("stockfx-dist-defaults-12-4")["facts"]["channel"]
-        saves = {"before": _goldens.path("stockfx-dist-defaults-12-4"), "after": _goldens.path("stockfx-dist-spots-12-4")}
+        moved = _goldens.entry("stockfx-dist-spots-13-0")["facts"]["moved"]["AutoFilter"]
+        label = _goldens.entry("stockfx-dist-defaults-13-0")["facts"]["channel"]
+        saves = {"before": _goldens.path("stockfx-dist-defaults-13-0"), "after": _goldens.path("stockfx-dist-spots-13-0")}
         for when, path in saves.items():
             type_id, floats, variant = next(b for b in _blocks(project_data(path), label) if b[0] == 162)
             values = decode(table_for(tables, type_id, variant), floats)

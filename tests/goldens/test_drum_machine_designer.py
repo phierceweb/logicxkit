@@ -1,4 +1,4 @@
-"""Drum Machine Designer chosen in an instrument slot's menu (`instrument-drum-machine-designer-logic`):
+"""Drum Machine Designer chosen in an instrument slot's menu (`instrument-drum-machine-designer-logic-13-0-1`):
 Logic writes no plug-in slot for it. It builds its Empty Kit track stack — the stack's main, an
 aux, carries a kit record; two auxes get the kit's send effects — and the track's channel is
 left with no instrument and two sends."""
@@ -14,7 +14,7 @@ from logicxkit.logic.services.mixer.transplant import channel_slots
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logicx import project_data
 
-KEY = "instrument-drum-machine-designer-logic"
+KEY = "instrument-drum-machine-designer-logic-13-0-1"
 
 
 @_goldens.needs(KEY)

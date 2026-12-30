@@ -24,7 +24,7 @@ EFFECTS_HIGHEST = ("strip-reference-library-logic", "strip-reference-library-13-
                    "chains-ours-resave-13-0-logic", "retrack-ours-resave-13-0-logic", "retrack-map-ours-resave-13-0-logic",
                    "patch-built-loaded-logic", "sessionplayer-track-logic", "sessionplayer-player-logic",
                    "sessionplayer-complexity-logic", "sessionplayer-fills-logic", "sessionplayer-swing-logic",
-                   "instrument-drum-machine-designer-logic")
+                   "instrument-drum-machine-designer-logic-13-0-1")
 INSTRUMENT_HIGHEST = ("midi-import-resave-logic", "midi-nested-import-logic",     # Inst 1: its instrument and three effects
                       "reference-range-inst-fourth-ours-resave-13-0-logic",       # Logic's re-saves of a chain this tool grew
                       "reference-range-patch-slot-9-ours-resave-13-0-logic")

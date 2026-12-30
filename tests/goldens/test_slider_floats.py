@@ -6,6 +6,7 @@ import struct
 import unittest
 
 import _goldens
+from _goldens import staged
 from goldens.test_slider_maps import MAPS, _slots, _values
 
 from logicxkit.logic.services.mixer.slider import slider_curve
@@ -13,8 +14,8 @@ from logicxkit.logic.services.translate.translate import map_for
 
 SETS = ("midpoints", "ties1", "ties2", "ties3", "siblings")
 KEYS = [k for name in SETS for side in ("lo", "hi")
-        for k in (f"slider-nbr-{side}-{name}-raw", f"slider-nbr-{side}-{name}-resave-logic")]
-MIDPOINT_KEYS = [k for name in SETS for k in (f"slider-{name}-raw", f"slider-{name}-resave-logic")]
+        for k in (f"slider-nbr-{side}-{name}-raw", staged(f"slider-nbr-{side}-{name}-resave-logic"))]
+MIDPOINT_KEYS = [k for name in SETS for k in (f"slider-{name}-raw", staged(f"slider-{name}-resave-logic"))]
 
 
 def _f32(x: float) -> float:
@@ -33,7 +34,7 @@ class StoredFloatsTest(unittest.TestCase):
     def test_each_copy_lands_on_the_position_it_sits_inside(self):
         for name in SETS:
             for side in ("lo", "hi"):
-                raw_key, resave_key = f"slider-nbr-{side}-{name}-raw", f"slider-nbr-{side}-{name}-resave-logic"
+                raw_key, resave_key = f"slider-nbr-{side}-{name}-raw", staged(f"slider-nbr-{side}-{name}-resave-logic")
                 written, kept = _goldens.fact(raw_key, "written"), _goldens.fact(resave_key, "kept")
                 raw, resaved = _slots(raw_key), _slots(resave_key)
                 for plugin, rows in written.items():
@@ -54,7 +55,7 @@ class StoredFloatsTest(unittest.TestCase):
         ties = total = 0
         for name in SETS:
             written = _goldens.fact(f"slider-{name}-raw", "written")
-            lo, hi = _values(f"slider-nbr-lo-{name}-resave-logic"), _values(f"slider-nbr-hi-{name}-resave-logic")
+            lo, hi = (_values(staged(f"slider-nbr-{side}-{name}-resave-logic")) for side in ("lo", "hi"))
             raw = _slots(f"slider-{name}-raw")
             for plugin, rows in written.items():
                 m = map_for(raw[plugin][0], MAPS)

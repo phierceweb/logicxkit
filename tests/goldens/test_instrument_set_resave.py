@@ -16,7 +16,7 @@ from logicxkit.logic.services.mixer.slot_width import plugin_variant
 from logicxkit.logicx import project_data
 
 SLUGS = ("es1", "esm", "b3", "es2", "vgeq")
-KEYS = tuple(f"instrument-set-{s}-{side}" for s in SLUGS for side in ("mine", "resave-logic"))
+KEYS = tuple(_goldens.staged(f"instrument-set-{s}-{side}") for s in SLUGS for side in ("mine", "resave-logic"))
 
 
 def _payload(key: str) -> bytes:
@@ -39,7 +39,7 @@ class SetResavedTest(unittest.TestCase):
         """A copy whose `words` were written at another scale than its table's reads as Logic
         showed it instead (`test_vgeq_curve.py`)."""
         for slug in SLUGS:
-            key = f"instrument-set-{slug}-mine"
+            key = _goldens.staged(f"instrument-set-{slug}-mine")
             if _goldens.fact(key, "words") is not None:
                 continue
             with self.subTest(slug):
@@ -51,7 +51,7 @@ class SetResavedTest(unittest.TestCase):
         """ES1's Glide 120 ms came back 124 ms: Logic puts a value between slider positions on
         one; every other word came back as written."""
         for slug in SLUGS:
-            key = f"instrument-set-{slug}-resave-logic"
+            key = _goldens.staged(f"instrument-set-{slug}-resave-logic")
             if _goldens.fact(key, "words") is not None:
                 continue                                       # its words held as written: `test_vgeq_curve.py`
             with self.subTest(slug):
@@ -62,14 +62,14 @@ class SetResavedTest(unittest.TestCase):
 
     def test_logic_derived_the_linked_word_from_the_one_written(self):
         """ES2's MM2 Amount written alone: Logic's load set word 47 to the same value."""
-        ours, logic = _payload("instrument-set-es2-mine"), _payload("instrument-set-es2-resave-logic")
+        ours, logic = _payload("instrument-set-es2-mine"), _payload("instrument-set-es2-resave-logic-13-0-1")
         words = [read_block_floats(p, *find_blocks(p)[0][::2]) for p in (ours, logic)]
         self.assertEqual((words[0][46], words[0][47]), (0.5, 0.0))
         self.assertEqual((words[1][46], words[1][47]), (0.5, 0.5))
-        self.assertEqual(_goldens.fact("instrument-set-es2-resave-logic", "derived"), {"47": 0.5})
+        self.assertEqual(_goldens.fact("instrument-set-es2-resave-logic-13-0-1", "derived"), {"47": 0.5})
 
     def test_the_mirror_of_a_lower_manual_drawbar_is_kept_in_step(self):
-        for key in ("instrument-set-b3-mine", "instrument-set-b3-resave-logic"):
+        for key in ("instrument-set-b3-mine", _goldens.staged("instrument-set-b3-resave-logic")):
             payload = _payload(key)
             self.assertEqual((struct.unpack_from("<i", payload, 1060)[0], struct.unpack_from("<f", payload, 1220)[0]), (3, 3.0))
 
@@ -78,7 +78,7 @@ class SetResavedTest(unittest.TestCase):
         manifest records them: ES1's Glide on its slider position, the Vintage Graphic EQ's
         8.0K band 2.7 dB for a word of 4.0 — its display is not the word's half past 1 dB."""
         for slug in SLUGS:
-            shown = _goldens.fact(f"instrument-set-{slug}-resave-logic", "shown")
+            shown = _goldens.fact(_goldens.staged(f"instrument-set-{slug}-resave-logic"), "shown")
             self.assertTrue(shown, slug)
         self.assertEqual(_goldens.fact("instrument-set-es1-resave-logic", "shown")["Glide"], "124.000 ms")
         self.assertEqual(_goldens.fact("instrument-set-vgeq-resave-logic", "shown")["8.0K"], "2.7 dB")

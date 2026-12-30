@@ -46,7 +46,7 @@ class MixerSlotTest(unittest.TestCase):
             self.assertIn("names one row twice", text)
 
 
-ADAPTIVE = "master-out-adaptive-limiter-logic"
+ADAPTIVE = "master-out-adaptive-limiter-logic-13-0-1"
 
 
 @_goldens.needs(ADAPTIVE)

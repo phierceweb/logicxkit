@@ -1,5 +1,5 @@
 """The slot writers carry the automation that names a slot by its insert number: on Logic's own
-`autoset-resave-logic` (Audio 2: Compressor, Noise Gate, Pro-C 2 in slots 1-3, a lane on each),
+`autoset-resave-logic-13-0` (Audio 2: Compressor, Noise Gate, Pro-C 2 in slots 1-3, a lane on each),
 a plug-in put in front moves every lane down one insert, a removal drops its slot's lanes and
 moves the later ones up. An instrument channel's slot 1 is its instrument. Skips without the
 public corpus."""
@@ -17,7 +17,7 @@ from logicxkit.logic.services.mixer.transplant import channel_slots, slot_at, sl
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
-KEY, INST = "autoset-resave-logic", "tracks-instrument-logic"
+KEY, INST = "autoset-resave-logic-13-0", "tracks-instrument-logic"
 
 
 def _lanes(data: bytes, owner: int) -> dict[tuple[int, int], int]:

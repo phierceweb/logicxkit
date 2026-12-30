@@ -3,6 +3,7 @@
 import unittest
 import _goldens
 from logicxkit.logic.services.regions.audio_regions import read_audio_files, read_audio_regions
+from logicxkit.logic.services.song.signature import meter
 from logicxkit.logicx import project_data
 
 
@@ -15,7 +16,7 @@ class OneRegionTest(unittest.TestCase):
         self.assertEqual((f.name, f.frames, f.rate, f.channels, f.bits, f.format), (facts["file"], facts["frames"], facts["rate"], facts["channels"], facts["bits"], "WAVE"))
         self.assertTrue(f.folder.endswith("/Media/Audio Files"))
         (r,) = read_audio_regions(data)
-        self.assertEqual((r.track, r.name, r.start_bar, r.frames, r.file.name), (facts["track"], "v030-tone", facts["start_bar"], facts["frames"], facts["file"]))
+        self.assertEqual((r.track, r.name, meter(data).bar(r.start), r.frames, r.file.name), (facts["track"], "v030-tone", facts["start_bar"], facts["frames"], facts["file"]))
 
 
 @_goldens.needs("audio-three-regions-logic")

@@ -7,9 +7,9 @@ index. A switch is on from half a unit."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from ..regions.automation import Lane, Point, read_automation
+from ..regions.automation import Lane, read_automation
 from ..regions.automation_write import set_param_lane
 from ..mixer.plugin_params import Table
 from ..mixer.slider import SWITCH_PER, interp, point_at, slider_by_name, units_at
@@ -106,7 +106,7 @@ def carry_lane(lane: Lane, src: Map, dst: Map, src_table: Table | None, dst_tabl
         return None
     target = dst.items[name]
     try:
-        points = tuple(Point(p.tick, to_point(dst, target, to_vocab(src, item, p.value)), p.fraction) for p in lane.points)
+        points = tuple(replace(p, value=to_point(dst, target, to_vocab(src, item, p.value))) for p in lane.points)
     except ValueError as e:
         notes.append(f"lane {lane.parameter} ({name}): {e}; dropped")
         return None
@@ -160,6 +160,6 @@ def rewrite_lanes(data: bytes, track_object: int, slot: int, lanes: list[Lane], 
     for lane in lanes:
         data = set_param_lane(data, track_object, lane.param_index, [], slot=slot)
     for lane, new in carried:
-        data = set_param_lane(data, track_object, new.param_index, [(p.tick, p.value, p.fraction) for p in new.points], slot=slot)
+        data = set_param_lane(data, track_object, new.param_index, [(p.tick, p.value, p.fraction, p.flags) for p in new.points], slot=slot)
         notes.append(f"lane {lane.parameter} -> {new.parameter}: {len(new.points)} point(s) carried")
     return data

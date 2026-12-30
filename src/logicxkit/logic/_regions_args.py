@@ -3,6 +3,9 @@ refused with the shape it wants."""
 
 from __future__ import annotations
 
+import re
+from decimal import Decimal
+
 from ._edit import CommandError
 from .services.regions.fades import OUT_CODES
 
@@ -49,6 +52,17 @@ def _fade(spec: str, flag: str) -> tuple[int, int | None, int, str]:
     if kind not in kinds or len(parts) > 3:
         raise CommandError(f"bad --{flag} {spec!r}: {shape}")
     return n, ms, curve, kind
+
+
+def _gain(spec: str, flag: str) -> tuple[int, int]:
+    """``N=DB`` -> (N, tenths of a dB)."""
+    n, rest = _split(spec, flag, "N=DB")
+    if not re.fullmatch(r"[+-]?(\d+(\.\d+)?|\.\d+)", rest, re.ASCII):
+        raise CommandError(f"bad --{flag} {spec!r}: N=DB")
+    tenths = Decimal(rest) * 10
+    if tenths != int(tenths):
+        raise CommandError(f"bad --{flag} {spec!r}: a gain goes in steps of 0.1 dB")
+    return n, int(tenths)
 
 
 def _int(spec: str, flag: str, shape: str) -> tuple[int, int]:

@@ -19,7 +19,7 @@ class MirroredAndLinkedTest(unittest.TestCase):
     """Vintage B3 keeps each lower-manual drawbar as an int32 past the block and the same number
     as a float further on; a write sets both. A row that moved other words too (`linked`) is
     written at its own word alone: Logic's load derives the linked word from it
-    (`instrument-set-es2-resave-logic`: word 47 came back as MM2 Amount's value)."""
+    (`instrument-set-es2-resave-logic-13-0-1`: word 47 came back as MM2 Amount's value)."""
 
     def _payload(self) -> bytes:
         import struct

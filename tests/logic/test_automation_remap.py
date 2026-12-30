@@ -66,6 +66,13 @@ class ValueTest(unittest.TestCase):
         self.assertEqual((to_vocab(m, m.items["auto_release"], 0.0), to_vocab(m, m.items["auto_release"], 0.1)), (False, True))
 
 
+MARKED = (Point(38400, 0.5, ramp=False), Point(39000, 0.6, 77, ramp=True), Point(42240, 0.8, curve_off=True))
+
+
+def marks(lane: Lane) -> list[tuple]:
+    return [(p.tick, p.fraction, p.ramp, p.curve_off) for p in lane.points]
+
+
 class MeasuredCompressorTest(unittest.TestCase):
     """The Compressor's measured tables: 128 units per 1.0, 0.5 dB a unit from -50 dB."""
 
@@ -85,6 +92,10 @@ class MeasuredCompressorTest(unittest.TestCase):
         self.assertEqual((got.param_index, got.slot, got.parameter), (0, 3, "insert 3 parameter 0"))
         self.assertEqual([math.floor(p.value * 128) for p in got.points], [40, 76])       # -30 dB, -12 dB
         self.assertEqual(notes, [])
+
+    def test_a_ramp_point_and_a_curve_that_is_off_stay_so(self):
+        lane = Lane("insert 3 parameter 1", None, 1, MARKED, False, slot=3)
+        self.assertEqual(marks(carry_lane(lane, PROC, COMP, None, COMP_TABLE, [])), marks(lane))
 
 
 class PointForTest(unittest.TestCase):
@@ -132,6 +143,12 @@ class BandLanesTest(unittest.TestCase):
         on = Lane("insert 1 parameter 1", None, 1, (Point(38400, 0.0), Point(42240, 1.0)), False, slot=1)   # enabled
         got = carry_lane(on, PROQ, cheq, None, table, [], assignment=placement)
         self.assertEqual((got.param_index, [p.value for p in got.points]), (2, [0.0, 1.0]))
+
+    def test_a_ramp_point_and_a_curve_that_is_off_stay_so(self):
+        cheq, table = self._cheq()
+        lane = Lane("insert 1 parameter 26", None, 26, MARKED, False, slot=1)
+        got = carry_lane(lane, PROQ, cheq, None, table, [], assignment={2: cheq.raw["slots"]["bell"][0]})
+        self.assertEqual(marks(got), marks(lane))
 
     def test_an_unplaced_band_and_an_odd_field_are_dropped_with_notes(self):
         cheq, table = self._cheq()

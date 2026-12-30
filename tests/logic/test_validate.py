@@ -120,13 +120,13 @@ class ValidateProjectTest(unittest.TestCase):
 
     def test_a_midi_effect_is_not_one_of_the_channels_audio_slots(self):
         """Logic keys a MIDI effect past the audio slots with an index of its own, counted from
-        0 again (`instrument-fx-two-midi-logic`)."""
+        0 again (`instrument-fx-two-midi-logic-13-0-1`)."""
         midi = [headed(slot(6 + n, n, fmt=0), kind=2, flags=0x02) for n in (0, 1)]
         self.assertEqual(validate_project(proj(channel(0), slot(4, 0), slot(5, 1), *midi)), [])
 
     def test_the_instruments_width_is_not_judged_against_the_channels(self):
         """The channel's width is its chain's output: Logic keeps a mono channel under a stereo
-        instrument that a mono effect follows (`instrument-es2-over-chromaglow-logic`)."""
+        instrument that a mono effect follows (`instrument-es2-over-chromaglow-logic-13-0-1`)."""
         instrument = headed(slot(4, 0, fmt=2, type_id=214), flags=0x08)
         chan = bytearray(channel(0, fmt=1))
         chan[36 + 86] = 1                                                             # a stereo instrument feeds it

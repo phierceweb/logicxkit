@@ -1,6 +1,7 @@
 """`logic takes` — every take folder on the tracks: its lanes, the audio on each, and the lane that plays, a comp's
 pieces with the takes they are from (`take_folders.py`). `--flatten` writes a copy where the lane that plays is ordinary
-regions on the track (`take_flatten.py`)."""
+regions on the track (`take_flatten.py`), `--unpack` one where each lane has a track (`_takes_unpack.py`), `--play` one
+where another lane plays (`_takes_play.py`)."""
 
 from __future__ import annotations
 
@@ -9,13 +10,14 @@ from pathlib import Path
 
 from ._args import JSON_HELP, PROJECT_HELP
 from ._edit import CommandError, closing, first_project_data, out_or_plan, run_step, written_alternatives
+from ._takes_found import folders_named, require_folders
+from ._takes_play import cmd_play
+from ._takes_unpack import cmd_unpack
 from .services.arrange.project_copy import find_project
-from .services.arrange.stacks import read_tracks
-from .services.arrange.trackname import objects_named
 from .services.project.project import project_metadata
 from .services.regions.audio_regions import AudioRegion
 from .services.regions.take_flatten import flatten
-from .services.regions.take_folders import Lane, TakeFolder, read_take_folders
+from .services.regions.take_folders import Lane, TakeFolder
 from .services.song.signature import Meter, meter
 
 
@@ -47,33 +49,18 @@ def _lane_lines(folder: TakeFolder, lane: Lane, m: Meter) -> list[str]:
     return [head + text for head, text in zip(heads, rest or ["empty"], strict=False)]
 
 
-def _named(data: bytes, count: int | None, track: str | None) -> tuple[list[TakeFolder], bool]:
-    """The take folders of ``track``, or all of them, and whether the project has a track of that name."""
-    folders = read_take_folders(data, count)
-    if not track:
-        return folders, True
-    objects = objects_named(read_tracks(data, count), track)
-    return [f for f in folders if f.object_id in objects], bool(objects)
-
-
 def cmd_flatten(args) -> int:
     """Flatten the take folders of a track, or of the song, on a copy."""
     if args.json:
         print("  --json goes with the listing, not with --flatten")
         return 2
     if args.plan or args.out:                                # refused before a copy is made
-        project = find_project(Path(args.project))
-        found = [_named(f.read_bytes(), project_metadata(project, f.parent.name).get("tracks"), args.track)
-                 for f in written_alternatives(project)]
-        if not any(has for _folders, has in found):
-            raise CommandError(f"no track named {args.track!r}")
-        if not any(folders for folders, _has in found):
-            raise CommandError(f"no take folder {f'on {args.track!r}' if args.track else 'in this project'}; nothing to flatten")
+        require_folders(args, "flatten")
     gone: dict[Path, list] = {}
 
     def step(data, count, data_file):
         gone[data_file], m = [], meter(data)
-        for f in _named(data, count, args.track)[0]:
+        for f in folders_named(data, count, args.track)[0]:
             try:
                 data, key = flatten(data, f, count)
             except ValueError as e:
@@ -90,15 +77,25 @@ def cmd_flatten(args) -> int:
 
 
 def cmd_takes(args) -> int:
+    if sum(map(bool, (args.flatten, args.unpack, args.play))) > 1:
+        print("  one of --flatten, --unpack and --play a run")
+        return 2
+    if args.all_sound and not args.unpack:
+        print("  --all-sound goes with --unpack")
+        return 2
     if args.flatten:
         return cmd_flatten(args)
+    if args.unpack:
+        return cmd_unpack(args)
+    if args.play:
+        return cmd_play(args)
     if args.out or args.plan:
-        print("  --out and --plan go with --flatten; the listing writes nothing")
+        print("  --out and --plan go with --flatten, --unpack or --play; the listing writes nothing")
         return 2
     project = find_project(Path(args.project))
     data = first_project_data(project)
     count = project_metadata(project, written_alternatives(project)[0].parent.name).get("tracks")
-    (folders, has), m = _named(data, count, args.track), meter(data)
+    (folders, has), m = folders_named(data, count, args.track), meter(data)
     if not has:
         raise CommandError(f"no track named {args.track!r}")
     if args.json:
@@ -113,11 +110,17 @@ def cmd_takes(args) -> int:
 
 
 def register(sub) -> None:
-    ap = sub.add_parser("takes", help="every take folder: its lanes, the audio on each and the lane that plays; --flatten writes a copy")
+    ap = sub.add_parser("takes", help="every take folder: its lanes, the audio on each and the lane that plays; "
+                                            "--flatten, --unpack and --play write a copy")
     ap.add_argument("project", help=PROJECT_HELP)
     ap.add_argument("--track", metavar="NAME", help="only this track's folders")
     ap.add_argument("--flatten", action="store_true",
                     help="write a copy where the lane that plays is ordinary regions on the track, and the folder is gone")
-    out_or_plan(ap, "with --flatten: output directory (a copy)")
+    ap.add_argument("--unpack", action="store_true",
+                    help="write a copy where each other lane is on a new track of its own under the folder's, muted, and the folder is gone")
+    ap.add_argument("--all-sound", action="store_true", help="with --unpack: leave the regions unmuted")
+    ap.add_argument("--play", action="append", metavar="TRACK=LANE",
+                    help="write a copy where that lane of the track's take folder plays, by the number the listing gives it (repeatable)")
+    out_or_plan(ap, "with --flatten, --unpack or --play: output directory (a copy)")
     ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.set_defaults(func=cmd_takes)

@@ -50,7 +50,7 @@ SAVES = ("dup-a01-base-13-0-1-logic", "dup-a06-group-13-0-1-logic", "inserts-nat
          "sidechain-comp-bus1", "sidechain-inst1-logic", "send-three-base-4-logic", "send-independent-pan-logic", "group-drums-logic",
          "stack-summing-logic", "stack-newtrack-in-folder-in-summing-after-logic", "nest-inner-ours-resave-logic", "midi-write-resave-logic",
          "regions-a04-audio-split-logic", "sessionplayer-track-logic", "automation-region-converted-logic",
-         "instrument-params-drum-kit-designer-spots", "stockfx-mod-spots-13-0")
+         "instrument-params-drum-kit-designer-spots-13-0-1", "stockfx-mod-spots-13-0")
 KINDS = ("audio", "instrument", "named", "not named", "--name", "in a folder or stack", "two deep", "in a group", "with plug-ins", "with sends", "with a strip reference",
          "with a side chain", "with settings where an id would be", "with a Compare copy", "with regions", "with automation", "refused: a stack or an aux", "refused: in two groups", "refused: a shared channel")
 

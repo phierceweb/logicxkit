@@ -17,7 +17,7 @@ def _lanes(data: bytes, track: str) -> dict[str, list[tuple[float, float]]]:
     for a in read_automation(data):
         if a.track == track:
             for lane in a.lanes:
-                out[lane.parameter] = [(p.tick, round(p.value, 4)) for p in lane.points]
+                out[lane.parameter] = [(p.tick, round(p.value, 4)) for p in lane.points if not p.ramp]
     return out
 
 
@@ -29,10 +29,10 @@ class SetParamLaneTest(unittest.TestCase):
 
     def test_a_native_lane_lands_on_slider_units_and_a_third_party_on_its_range(self):
         data, line = _apply(self.data, None, "set", "Audio 2:slot 1 Threshold=-30@1,-24@5,-12@9", self.bars)
-        self.assertEqual(line, "Audio 2: slot 1 Compressor Threshold = -30@1,-24@5,-12@9 -> -30 (unit 40), -24 (unit 52), -12 (unit 76)")
+        self.assertEqual(line, "Audio 2: slot 1 Compressor Threshold = -30@1,-24@5,-12@9 -> -30 (unit 40), -24 (unit 52), -12 (unit 76), 34 point(s) between")
         data, _l = _apply(data, None, "set", "Audio 2:slot 1 Auto Release=on@1,off@5", self.bars)
         data, line = _apply(data, None, "set", "Audio 2:slot 3 Threshold=-20@1,-10@5", self.bars)
-        self.assertEqual(line, "Audio 2: slot 3 FabF/FC2p Threshold = -20@1,-10@5 -> -20, -10")
+        self.assertEqual(line, "Audio 2: slot 3 FabF/FC2p Threshold = -20@1,-10@5 -> -20, -10, 21 point(s) between")
         _d, line = _apply(data, None, "set", "Audio 2:slot 1 Threshold=-46.3@1", self.bars)
         self.assertTrue(line.endswith("-> -46.5 (unit 7)"), line)                       # a linear row: exact though unread
         lanes = _lanes(data, "Audio 2")
@@ -62,7 +62,7 @@ class SetParamLaneTest(unittest.TestCase):
     def test_a_native_value_past_its_slider_is_held_there_with_a_note(self):
         _d, line = _apply(self.data, None, "set", "Audio 2:slot 1 Threshold=999@1,-999@5", self.bars)
         self.assertEqual(line, "Audio 2: slot 1 Compressor Threshold = 999@1,-999@5 -> 0 (unit 100; the slider runs -50..0), "
-                               "-50 (unit 0; the slider runs -50..0)")
+                               "-50 (unit 0; the slider runs -50..0), 100 point(s) between")
 
 
 @_goldens.needs("audio-one-region-logic")
@@ -98,10 +98,10 @@ class EmptySlotsCountTest(unittest.TestCase):
         self.assertIn("slot(s) 5, 6, 7, 8", str(e.exception))
 
 
-@_goldens.needs("autoset-ours", "autoset-resave-logic")
+@_goldens.needs("autoset-ours", "autoset-resave-logic-13-0")
 class LogicShowedTest(unittest.TestCase):
     def test_the_event_list_named_every_lane_on_the_written_units(self):
-        facts = _goldens.entry("autoset-resave-logic")["facts"]
+        facts = _goldens.entry("autoset-resave-logic-13-0")["facts"]
         rows = {(r["bar"], r["ch"], r["num"]): (r["name"], r["val"]) for r in facts["shown"]}
         self.assertEqual(rows[(1, 2, 0)], ("Threshold", 40))                 # insert 1's Compressor: ch 2 = slot 1
         self.assertEqual([rows[(b, 2, 0)][1] for b in (1, 5, 9)], [40, 52, 76])
@@ -109,7 +109,7 @@ class LogicShowedTest(unittest.TestCase):
         self.assertEqual([rows[(b, 3, 4)] for b in (1, 5)], [("Hold", 25), ("Hold", 20)])
         self.assertEqual([rows[(b, 4, 1)] for b in (1, 5)], [("Threshold", 85), ("Threshold", 106)])   # 0.6667 and 0.8333 of 128
         ours = _lanes(project_data(_goldens.path("autoset-ours")), "Audio 2")
-        theirs = _lanes(project_data(_goldens.path("autoset-resave-logic")), "Audio 2")
+        theirs = _lanes(project_data(_goldens.path("autoset-resave-logic-13-0")), "Audio 2")
         self.assertEqual(ours, theirs)                                        # Logic kept the points as written
 
 

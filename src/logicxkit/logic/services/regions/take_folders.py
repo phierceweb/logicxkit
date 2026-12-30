@@ -1,7 +1,8 @@
 """Take folders: the takes kept together on one track, and which of them plays. Read from Logic 12's saves of sessions
 recorded with takes, from Logic 12.4's and 13.0's re-saves of them and from one format-2000 save (2026-12-22, the
 owner's keys with a `take_folders` fact), and from Logic 13.0.1's blank-born saves of a pack, a take chosen and a comp
-swiped (2026-12-23, `takes-a02-packed-13-0-1-logic` to `takes-a06-row-packed-13-0-1-logic`).
+swiped (2026-12-23, `takes-a02-packed-13-0-1-logic` to `takes-a06-row-packed-13-0-1-logic`) and of a comp left for a
+take, chosen again, and a folder of four lanes (2026-12-28, `takes-b01-…` to `takes-b05-first-lane-13-0-1-logic`).
 
 The song container places a folder as it places a MIDI region (`midi.py`): an entry of type 0x20 with the track's object
 and row, the folder's start at `+4` and its sequence's slot at `+32`. The folder is a container of its own: between
@@ -15,6 +16,7 @@ a format-2000 header is five bytes shorter and holds neither count there).
                    +4   the tick inside the folder, the folder's start at 34560
                    +12  0x10, 0 on the lane that plays
                    +20  the lane, 1-based
+    a region       its record's Mute bit (`+5` bit 1) set, clear on the lane that plays in every 13.0.1 save
 
 One lane plays in each folder, and each entry has a region record of its own, which no other lane and no region on the
 tracks names. A comp is a lane as well: it plays later pieces (`+40` 1 and up) of the files whose first pieces are the
@@ -76,10 +78,14 @@ class TakeFolder:
                      if any(r.file_slot == region.file_slot and not r.piece for r in lane.regions)), None)
 
 
+def folder_rows(records: list[ProjRecord], triple: Triple, object_id: int) -> list[int]:
+    """The places of the rows between the folder's `qeSM` and `qSvE`, or none when one of them names another track."""
+    rows = [i for i in range(triple.start + 1, triple.end) if records[i].tag == TRACK_TAG and not is_marker(records[i])]
+    return rows if all(row_object(records[i].raw) == object_id for i in rows) else []
+
+
 def _lane_rows(records: list[ProjRecord], triple: Triple, object_id: int) -> list[bytes]:
-    """The rows between the folder's `qeSM` and `qSvE`, or none when one of them names another track."""
-    rows = [r.raw for r in records[triple.start + 1:triple.end] if r.tag == TRACK_TAG and not is_marker(r)]
-    return rows if all(row_object(raw) == object_id for raw in rows) else []
+    return [records[i].raw for i in folder_rows(records, triple, object_id)]
 
 
 def read_take_folders(data: bytes, track_count: int | None = None) -> list[TakeFolder]:

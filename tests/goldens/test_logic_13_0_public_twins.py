@@ -1,5 +1,4 @@
-"""Logic 13.0's re-saves of the public writer saves and the stock plug-in saves — the bundles the 12.4 campaign
-re-saved — staged as `<key>-13-0` beside `<key>` and `<key>-12-4` (2026-11-13: each opened on a slim copy, missing
+"""Logic 13.0's re-saves of the Logic 12 saves in the corpus, staged as `<key>-13-0` beside `<key>` (2026-11-13: each opened on a slim copy, missing
 audio skipped, saved with no change). Each reads as its source through every reader and validates clean. Past the
 eleven-twins set, 13.0 rewrites what a save with inserts carries: a channel word (`OCuA +81`, 0 -> 2 on 32 channel
 records), the slots' view bytes (`+151`, `+148`), a channel's two trailing keyed archives (regenerated shorter, or
@@ -9,6 +8,7 @@ words in the instrument object (`ivnE +386..391`) and one save a lane value word
 Skips without the public corpus."""
 
 import json
+import re
 import unittest
 from collections import Counter
 
@@ -22,7 +22,7 @@ from logicxkit.logic.services.stream.stream import HEADER
 from logicxkit.logic.services.stream.validate import file_format, validate_project
 from logicxkit.logicx import project_data
 
-SUFFIX, TWIN = "-13-0", "-12-4"
+SUFFIX, OURS = "-13-0", "-ours"                                        # a write on a 13.0 save is no twin of the one on a 12 save
 NEW_RECORDS, REPAIRED = {b"gnnT", b"ktSU"}, {b"karT"}                 # 13.0's two records; track lists pair positionally
 RESIZED = {b"gnoS", b"MroC", b"UCuA"}
 # past the view bytes and the archive stamps `allowed` masks; 12.4 also restated Space Designer and Neutron, whose
@@ -30,8 +30,9 @@ RESIZED = {b"gnoS", b"MroC", b"UCuA"}
 RESTATED = {"Pedalboard", "ChromaVerb", "Tuner", "Remix FX", "Beat Breaker", "Multipressor", "Soni/sGat"}
 LONGER = {"Pitch Correction": 4}
 VIEW_BYTES = {148, VIEW_AT}
+STAGED, ON_13 = 43, 388
 CHANNEL_WORD = {b"OCuA": {81}}
-CHANNEL_WORDS_SET = 32
+CHANNEL_WORDS_SET = 24
 RENUMBERED = "addtrack-order-logic"                                     # trailing archives 14/15 -> 7/8, the shown-slot word lowered
 BEYOND = {RENUMBERED: {b"OCuA": {30}, b"nCuA": {61}},
           "autoset-mb-resave-logic": {b"vEuA": {48, 49, 50}},
@@ -40,22 +41,20 @@ BEYOND = {RENUMBERED: {b"OCuA": {30}, b"nCuA": {61}},
           "stockfx-mfx-spots": {b"ivnE": set(range(386, 392))},
           "stockfx-util-mono": {b"ivnE": set(range(386, 389))},
           "stockfx-util-spots": {b"ivnE": set(range(386, 391))}}
-RESTATED_ARCHIVES = {"slots-remove-logic": {(1, 10)}}                  # an archive the reader lists as no slot
 # (12.x length, 13.0 length) of every unnamed keyed archive 13.0 regenerated — a channel's two trailing ones — and how
 # many records each pair covers over the twins
-UNNAMED_RESIZED = Counter({(1342, 907): 20, (2787, 303): 20, (1342, 1323): 2, (1428, 1441): 2, (1051, 649): 1, (1151, 1188): 1,
+UNNAMED_RESIZED = Counter({(1342, 907): 14, (2787, 303): 14, (1342, 1323): 1, (1428, 1441): 1, (1051, 649): 1, (1151, 1188): 1,
                            (1234, 803): 1, (1261, 803): 1, (1286, 855): 1, (1391, 1428): 1, (1392, 907): 1, (1478, 965): 1,
                            (1549, 1014): 1, (1659, 1118): 1, (1685, 1118): 1, (1753, 303): 1, (3181, 303): 1, (3613, 2721): 1,
-                           (4001, 303): 1, (5069, 303): 1, (5232, 303): 1, (5321, 2721): 1, (5357, 303): 1, (6151, 303): 1,
-                           (6278, 303): 1, (19022, 303): 1})
+                           (4001, 303): 1, (5069, 303): 1, (5232, 303): 1, (5357, 303): 1, (6151, 303): 1, (6278, 303): 1,
+                           (19022, 303): 1})
 
 
 def pairs() -> list[tuple[str, str]]:
-    """(13.0 key, its source) over the public manifest alone (the owner's twins have their own golden): the
-    sources the 12.4 campaign re-saved."""
+    """(13.0 key, its source) over the public manifest alone (the owner's twins have their own golden)."""
     known = {k for k, e in json.loads(_goldens.PUBLIC.read_text()).items() if isinstance(e, dict) and "path" in e}
     return sorted((k, k[:-len(SUFFIX)]) for k in known
-                  if k.endswith(SUFFIX) and k[:-len(SUFFIX)] in known and k[:-len(SUFFIX)] + TWIN in known)
+                  if k.endswith(SUFFIX) and k[:-len(SUFFIX)] in known and not k.endswith(OURS + SUFFIX))
 
 
 def slots(data: bytes) -> dict[tuple[int, int], str]:
@@ -72,7 +71,7 @@ class Logic130PublicTwinsTest(unittest.TestCase):
         return out
 
     def test_the_twins_are_staged(self):
-        self.assertGreaterEqual(len(self.found()), 93)
+        self.assertEqual(len(self.found()), STAGED)
 
     def test_each_twin_reads_as_its_source(self):
         for key, source in self.found():
@@ -81,6 +80,17 @@ class Logic130PublicTwinsTest(unittest.TestCase):
                 self.assertEqual(file_format(data), 2514)
                 self.assertEqual(reading(key), reading(source))
                 self.assertEqual(validate_project(data), [])
+
+    def test_every_save_logic_13_made_of_an_unchanged_project_validates(self):
+        """Those whose Logic 12 save is not here among them."""
+        self.found()
+        keys = [k for k, e in json.loads(_goldens.PUBLIC.read_text()).items() if re.search(r"-13-0(-1)?$", k)
+                and not re.search(rf"{OURS}-13-0(-1)?$", k) and str(e["path"]).endswith(".logicx")]
+        self.assertEqual(len(keys), ON_13)
+        for key in keys:
+            with self.subTest(key):
+                data = project_data(_goldens.path(key))
+                self.assertEqual((file_format(data), validate_project(data)), (2514, []))
 
     def test_the_records_differ_in_the_measured_ways_alone(self):
         words_set, restated, unnamed = 0, set(), Counter()
@@ -116,11 +126,8 @@ class Logic130PublicTwinsTest(unittest.TestCase):
                     if ra.tag == b"UCuA":
                         name = named.get((ra.owner, ra.key))
                         if stray - VIEW_BYTES:
-                            if name is None:
-                                self.assertIn((ra.owner, ra.key), RESTATED_ARCHIVES.get(source, set()), (ra.owner, ra.key))
-                            else:
-                                self.assertIn(name, RESTATED, (name, sorted(stray)[:8]))
-                                restated.add(name)
+                            self.assertIn(name, RESTATED, (ra.owner, ra.key, sorted(stray)[:8]))
+                            restated.add(name)
                         if VIEW_AT in stray:
                             self.assertEqual(old[VIEW_AT] - new[VIEW_AT], VIEW_BIT, name)
                         continue

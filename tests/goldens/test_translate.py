@@ -20,7 +20,7 @@ def _slot(key: str):
     return facts, slot_at(data, owner_by_label(data, facts["channel"]), facts["slot"]).raw[HEADER:]
 
 
-@_goldens.needs("translate-proc", "translate-ours", "translate-ours-resave-logic")
+@_goldens.needs("translate-proc", "translate-ours", "translate-ours-resave-logic-13-0")
 class DialledProC2Test(unittest.TestCase):
     """A Pro-C 2 dialled in Logic reads what its window showed; carried into a Compressor, Logic
     showed and kept the values on the Compressor's own grids."""
@@ -38,7 +38,7 @@ class DialledProC2Test(unittest.TestCase):
         facts, payload = _slot("translate-proc")
         maps = load_maps([PACKAGED / "translate"])
         p = plan(read_settings(payload, map_for(payload, maps)), next(m for m in maps if m.plugin == "Compressor"))
-        shown = _goldens.entry("translate-ours-resave-logic")["facts"]["shown"]
+        shown = _goldens.entry("translate-ours-resave-logic-13-0")["facts"]["shown"]
         for param in ("Threshold", "Ratio", "Make Up", "Knee", "Mix"):     # Logic showed and kept these as planned
             with self.subTest(param):
                 self.assertAlmostEqual(p.values[param], float(re.match(r"-?\d+(?:\.\d+)?", shown[param]).group()), places=3)
@@ -58,7 +58,7 @@ class DialledProC2Test(unittest.TestCase):
 
     def test_logic_kept_our_write_but_for_its_grids(self):
         _f, ours = _slot("translate-ours")
-        _f2, theirs = _slot("translate-ours-resave-logic")
+        _f2, theirs = _slot("translate-ours-resave-logic-13-0")
         from logicxkit.logic._binary import find_blocks, read_block_floats
         a = read_block_floats(ours, *find_blocks(ours)[0][::2])
         b = read_block_floats(theirs, *find_blocks(theirs)[0][::2])

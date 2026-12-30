@@ -52,6 +52,7 @@ REFUSED = {
     ("stacks", "--move-out"): ("Twin",),
     ("strip-silence", "--ref"): ("Twin", "--track", "Audio 3"),
     ("strip-silence", "--track"): ("Twin",),
+    ("takes", "--play"): ("Twin=1",),
 }
 ELSEWHERE = {
     ("apply-template", "--track"): "a second project; test_documented_only.py names tracks by name and strip",

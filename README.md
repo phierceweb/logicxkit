@@ -2,8 +2,30 @@
 
 [![PyPI](https://img.shields.io/pypi/v/logicxkit)](https://pypi.org/project/logicxkit/) · [Project page](https://phierceweb.com/projects/logicxkit/)
 
-Read and change Logic Pro projects from the command line without opening Logic: tracks, regions,
-the mixer, plug-in settings and MIDI, in one project or across a batch.
+You're seven songs into mixing an album. You bus the vocal reverbs together and put an EQ on that bus,
+with a side chain that knocks out the frequencies overlapping the main vocal, and the vocal is
+clearer. Now the first six songs need it too. Through the Logic Pro interface, this is tedious work,
+especially if the bus numbers or inputs are different in each song.
+
+logicxkit makes the change in the saved project, without opening Logic. For song 1:
+
+```bash
+logicxkit logic route "Song 1.logicx" --output "Aux 1=Bus 20" --output "Aux 2=Bus 20" --out bussed
+logicxkit logic transplant "Song 7.logicx" "bussed/Song 1.logicx" --channel "Aux 3" --out edited
+```
+
+1. `route` sends the two reverbs, on Aux 1 and Aux 2 here, to a bus nothing used before. Its new aux
+   is Aux 3.
+2. `transplant` copies song 7's EQ onto that aux with its settings. The side chain follows the track
+   named Vocal, whatever channel it is on in song 1.
+
+Each command writes a changed copy into the `--out` folder and leaves the project it started from
+alone. `logicxkit logic manifest "Song 1.logicx"` lists a song's channels, to see which aux is which.
+An AI coding agent such as Claude Code can look those up and run the commands on every song from a
+plain description of the change. Open each copy in Logic and listen before you use it.
+
+It reads and changes tracks, regions, the mixer, plug-in settings and MIDI;
+[`docs/CAPABILITIES.md`][caps] has the whole list.
 
 ![Two Logic channel strips, the second with Pro-C 2 and Neutron 5 replaced by Logic's Compressor and Channel EQ, beside the Channel EQ's window showing three bands in use.](https://raw.githubusercontent.com/phierceweb/logicxkit/main/.github/images/plug-ins-swapped.jpg)
 
@@ -12,11 +34,7 @@ the mixer, plug-in settings and MIDI, in one project or across a batch.
 ## Why logicxkit
 
 While working in Logic sessions, sound engineers continually make improvements, innovations,
-workflow tweaks, etc. Maybe 7 songs into mixing an album, you discover that bussing the vocal
-reverbs to their own bus, then applying an EQ with a side chain that knocks out some of the
-overlapping frequencies on the reverbs from the main vocals increases clarity. But now that has to
-be applied to every previous song. Through the Logic Pro interface, this is tedious work, especially
-if the bus numbers differ or inputs are different.
+workflow tweaks, etc. A reverb bus that every song on the album needs is one of them.
 
 Or maybe between projects, you've really enhanced your workflow. Your track colors, transport
 preferences and preferred track headers have changed, and maybe you've added aux channels to send
@@ -72,15 +90,10 @@ session you care about.
 - **macOS.** There is no Linux or Windows path. CI runs on a macOS runner with the public golden
   corpus tracked in the repo, so the synthetic layer and every public golden run there; the owner's
   goldens (real sessions) and `tests/rig` (a physical console's scene) skip.
-- **Logic Pro 12.3.1 or 12.4** — the tool reads and writes their file format, and confirming any
-  change means opening the result in Logic; the confirmations were made in 12.3.1 and, from
-  2026-10-01, in 12.4, which re-saved each of the 61 public copies this tool wrote with its
-  goldens holding. The writers take a project in the format both save (2513) and in Logic
-  13.0's (2514) — the rows marked "Also writes Logic 13.0's saves" in `docs/EVIDENCE.md`,
-  each opened on Logic 13.0's re-save of one write, named in its row, the command's other
-  flags taking the format on that evidence — and refuse any other format,
-  naming the one they found: open an older project in Logic and save it first. The
-  readers run on older saves: a Logic 11.2 project reads with its tracks named and routed, and
+- **A project saved by Logic Pro 13.0.1, 13.0, 12.4 or 12.3.1**, to change it. One saved by an older
+  Logic is refused with the reason: open it in the current Logic, save it, and run the command again.
+  [`docs/EVIDENCE.md`][evidence] names the Logic version each command's output was opened in.
+  Reading works on older saves: a Logic 11.2 project reads with its tracks named and routed, and
   serves as an `apply-template` template; before 11.2, tracks may read unnamed.
 - **Python 3.12 or newer.** `bin/run setup` builds the venv with `python3.12`; set
   `PYTHON=python3.13` (or any 3.12+) to use another interpreter.

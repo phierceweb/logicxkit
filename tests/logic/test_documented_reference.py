@@ -21,8 +21,8 @@ from logicxkit.logic.services.mixer.transplant import channel_slots, copy_refere
 from logicxkit.logic.services.stream.stream import HEADER
 
 NAMED, NAMED_13 = "strip-reference-library-logic", "strip-reference-library-13-0-logic"   # Logic's own, on Audio 1
-MOD, FX = "stockfx-mod-defaults-12-4", "instrument-fx-chromaglow-logic"                    # given Logic's record here
-DIST = "stockfx-dist-defaults-12-4"               # MOD's chains on Audio 1 and the output, another on Audio 2
+MOD, FX = "stockfx-mod-defaults-13-0", "instrument-fx-chromaglow-logic-13-0-1"                    # given Logic's record here
+DIST = "stockfx-dist-defaults-13-0"               # MOD's chains on Audio 1 and the output, another on Audio 2
 SESSIONS = {NAMED: (), NAMED_13: (), MOD: ("Audio 1", "Audio 2", "Output 1-2"), FX: ("Inst 1", "Audio 1", "Audio 2")}
 TEMPLATES = ("strip-reference-reset-logic", DIST, "tracks-instrument-logic", "inserts-native-all-logic",
              "retrack-map-ours-resave-13-0-logic")

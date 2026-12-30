@@ -12,7 +12,7 @@ from _cli import run
 
 THREE = "tracks-three-audio-logic"          # Audio 1-3, no stack, no plug-in
 FOLDER = "stack-folder-logic"               # Audio 1-3 in folder `Sub 1`
-PLUGGED = "auto-lanes-resave-logic"         # a Compressor on Audio 2
+PLUGGED = "auto-lanes-resave-logic-13-0"         # a Compressor on Audio 2
 OLD = 2511
 
 

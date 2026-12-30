@@ -3,6 +3,62 @@
 Notable changes to logicxkit. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.23.0 — 2026-12-30
+
+### Added
+
+- `takes PROJECT --play TRACK=LANE (--out DIR | --plan)`, repeatable, writes a copy where that lane of the track's take
+  folder, a take or a comp, is the one that plays.
+- `takes PROJECT --unpack [--track NAME] [--all-sound] (--out DIR | --plan)` writes a copy where each lane of a take folder is
+  on a track of its own: the lane that plays stays, each other one goes to a new track under it, its regions muted unless
+  `--all-sound` is given. When the folder's track is switched off or hidden, so is a new track.
+- `levels PROJECT --ride CHANNEL=DB --out DIR`, repeatable, turns a channel's Volume automation up or down as a whole by a
+  number of dB.
+
+### Changed
+
+- `levels` marks each channel whose fader its Volume automation sets, with the lowest and highest level the automation holds
+  (`volume_automation` in `--json`), and lists it at 0 dB too. `--fader` and `--to` name each channel they change where the
+  automation plays over the fader.
+- Between two points of different values `automation --set` writes points like those Logic draws a slope with, on Volume,
+  ±Volume, Pan and plug-in parameters, and the report says how many (`N point(s) between`). Mute, Solo and the plug-in
+  parameters whose table calls them a switch or a list of choices hold a value until the next point, and so does one that
+  takes `on` and `off`, with every value typed so. **Earlier versions wrote the points alone.** To hold one on a lane that
+  slopes, give it again just before the change: `90@1,90@4.99,60@5`.
+- `automation` marks the points Logic, or `--set`, wrote between two others `(ramp point)`, counts them, and has `ramp` in
+  `--json`. `replace-plugin` keeps the mark on the lanes it carries.
+- `regions` says when an audio region's fade-out slows down, when a Solo silences it and when its SMPTE position is locked, and
+  gives a MIDI region's Velocity Offset, Dynamics and Gate Time; `--json` has them on every region (`out_slow_down` in `fade`,
+  `solo_silenced`, `smpte_locked`, and `params` on a MIDI region).
+- `midi` marks a muted note `(muted)`, and `automation` a curve that is switched off `curve off` (`muted` and `curve_off` in
+  `--json`).
+- `automation --set` tells a number given to a switch of Logic's own plug-ins that it takes `on` or `off`.
+
+### Removed
+
+- `metronome` no longer lists, sets or copies Automatically colorize takes, and `apply-template` and `migrate` leave it as the
+  project has it: Logic 13 keeps that box in its own settings.
+
+### Fixed
+
+- `automation` lists a plug-in parameter numbered past 255 by its own number, where it took it for another
+  parameter, and setting or clearing that other one leaves its lane alone. `--set` refuses a number past 255. With
+  `--keep-automation`, `replace-plugin` writes no copy for a slot with such a lane, and `swap-plugin` leaves the slot as it is
+  and exits 1; both wrote the lane back on the wrong parameter.
+- `regions` reads and writes a region's gain in dB as Logic does. **Earlier versions listed ten times the gain a region
+  has, and `--gain` wrote a tenth of the one asked for**: `--gain 2=5` made +0.5 dB. A copy made with one keeps the small
+  gain, now lists it as it is, and needs its gain set again. `--gain` takes a gain from -30 to 30 dB in steps
+  of 0.1, or the one the region already has, and refuses any other with no copy written; the listing and
+  `--json` give that gain back, and an edit of another parameter leaves it as it is.
+- `regions` and `midi` list a region's and an event's bar in the song's own time signatures, where they counted every bar
+  as 4/4: a listed bar from bar 1 on, typed back into `regions --move` or `--split`, is the listed place, to
+  the two decimals the listing prints.
+- `width`, `chains`, `apply-template` and `migrate` number the bus that feeds an aux as Logic does for the width they give
+  the aux, where they kept the number of the old width. Logic corrects the number in an earlier copy when it saves it.
+- `send --add`, `route --output`, `apply-template` and `migrate` leave the new aux strip they make for an unused bus at
+  0 dB, as Logic does. **Earlier versions left it fully down**, where the project had no spare aux strip, so what the bus
+  carries is silent in that copy until the aux's fader is raised.
+
 ## 0.22.0 — 2026-12-24
 
 ### Added
@@ -900,7 +956,7 @@ versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - `chains` takes a chain keyed by a channel name (`Stereo Out`): its plug-ins in slot order from declared
   donors, parameters by the names `output_params.py` measured or by an index inside the donor's block;
   `config/example-mastering.json`. Logic showed the example chain's values as written and re-saved it
-  intact (`master-ours-resave-logic`). The chain is checked before the write — a name two channels carry,
+  intact (`master-ours-resave-logic-13-0-1`). The chain is checked before the write — a name two channels carry,
   a channel keyed both by strip reference and by name, an index outside the block, a named parameter on a
   donor with a shorter block — and read back after it; `--plan` names the channel; `stereo` widens it; a
   `pre`/`post` parameter goes by name or index; a dialled parameter wins over a strip's float; any refusal

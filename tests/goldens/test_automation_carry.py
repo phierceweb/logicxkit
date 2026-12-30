@@ -35,18 +35,18 @@ class CarriedLanesTest(unittest.TestCase):
         self.assertEqual(sorted(source), [1, 2, 5, 8])                       # the lookahead lane (8) had no home
 
 
-@_goldens.needs("auto-lanes-ours", "auto-lanes-resave-logic")
+@_goldens.needs("auto-lanes-ours", "auto-lanes-resave-logic-13-0")
 class LogicShowedTheCarriedPointsTest(unittest.TestCase):
     def test_logic_kept_the_lanes_and_showed_the_values(self):
         ours = _lanes("auto-lanes-ours", 3)
-        theirs = _lanes("auto-lanes-resave-logic", 3)
+        theirs = _lanes("auto-lanes-resave-logic-13-0", 3)
         self.assertEqual(sorted(theirs), sorted(ours))
         for index in ours:
             with self.subTest(index):
                 self.assertEqual([t for t, _v in theirs[index]], [t for t, _v in ours[index]])
                 for (_t, a), (_t2, b) in zip(ours[index], theirs[index], strict=True):
                     self.assertAlmostEqual(a, b, places=6)
-        shown = _goldens.entry("auto-lanes-resave-logic")["facts"]["shown"]
+        shown = _goldens.entry("auto-lanes-resave-logic-13-0")["facts"]["shown"]
         expect = {"1": {"Threshold": -30.0, "Ratio": 3.9, "Attack": 10.5}, "2": {"Threshold": -24.0, "Attack": 16.0},
                   "3": {"Threshold": -12.0, "Ratio": 2.7}}                     # the Pro-C 2 lanes on the Compressor's grid; 10.5 ms is the static attack before its point
         for bar, rows in expect.items():
@@ -74,21 +74,21 @@ def _band_round(self, key_ours: str, key_theirs: str, slot: int):
             self.assertEqual([(t, round(v, 6)) for t, v in theirs[index]], [(t, round(v, 6)) for t, v in ours[index]])
 
 
-@_goldens.needs("auto-eqlanes", "auto-eqlanes-ours", "auto-eqlanes-resave-logic")
+@_goldens.needs("auto-eqlanes", "auto-eqlanes-ours", "auto-eqlanes-resave-logic-13-0")
 class ChannelEQLanesTest(unittest.TestCase):
     def test_pro_q_4_band_lanes_reached_the_placed_slots(self):
-        _band_round(self, "auto-eqlanes-ours", "auto-eqlanes-resave-logic", 1)
-        shown = _goldens.entry("auto-eqlanes-resave-logic")["facts"]["shown"]
+        _band_round(self, "auto-eqlanes-ours", "auto-eqlanes-resave-logic-13-0", 1)
+        shown = _goldens.entry("auto-eqlanes-resave-logic-13-0")["facts"]["shown"]
         self.assertEqual([shown[b]["Low Cut On/Off"] for b in ("1", "2", "3")], ["1", "0", "1"])
         self.assertEqual([_number(shown[b]["Peak 1 Gain"]) for b in ("1", "2", "3")], [-4.0, 0.0, 6.0])
         self.assertEqual([_number(shown[b]["Peak 3 Frequency"]) for b in ("1", "3")], [1000.0, 2000.0])
 
 
-@_goldens.needs("auto-mblanes", "auto-mblanes-ours", "auto-mblanes-resave-logic")
+@_goldens.needs("auto-mblanes", "auto-mblanes-ours", "auto-mblanes-resave-logic-13-0")
 class MultipressorLanesTest(unittest.TestCase):
     def test_pro_mb_band_lanes_reached_the_placed_slots(self):
-        _band_round(self, "auto-mblanes-ours", "auto-mblanes-resave-logic", 1)
-        shown = _goldens.entry("auto-mblanes-resave-logic")["facts"]["shown"]
+        _band_round(self, "auto-mblanes-ours", "auto-mblanes-resave-logic-13-0", 1)
+        shown = _goldens.entry("auto-mblanes-resave-logic-13-0")["facts"]["shown"]
         self.assertEqual([_number(shown[b]["Band 1 Comp. Threshold"]) for b in ("1", "2", "3")], [-20.0, -12.0, -30.0])
         self.assertAlmostEqual(_number(shown["1"]["Band 4 Comp. Ratio"]), 4.0, delta=0.35)    # 3.675: the ratio knob's grid at unit 46
         self.assertAlmostEqual(_number(shown["3"]["Band 4 Comp. Ratio"]), 2.0, delta=0.15)

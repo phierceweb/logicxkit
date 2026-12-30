@@ -33,8 +33,8 @@ you started from is never touched. Open the copy in Logic to use it.
 
 - **A Mac.** It runs on macOS only.
 - **A project saved by Logic 12.3.1, 12.4, 13.0 or 13.0.1, to change it.** A project an older Logic saved is
-  refused with the reason: open it in the current Logic, save it, and run the command again. Reading
-  works on older projects too.
+  refused with the reason: open it in the current Logic, save it, and run the command again. Reading works on
+  older projects too.
 - **The command line.** Every change is a command, such as
   `logicxkit logic rename Song.logicx --track "Audio 1=Rhythm Gtr" --out edited/`. An AI coding
   agent such as Claude Code can run them for you from a plain description of the change.
@@ -106,11 +106,13 @@ a name, add the channel in parentheses to say which one, as in `Guitar (Audio 5)
   before gets its aux, as in Logic.
 - Add, change and remove sends — the bus, level, pre or post fader, bypass — or copy a channel's
   sends from another project (`send`).
-- Set faders and pans, or copy every fader and pan from another project (`levels`).
+- Set faders and pans, turn a track's volume automation up or down as a whole, or copy every fader and
+  pan from another project (`levels`).
 - Make groups, choose what each one links, and put channels in or take them out (`group`).
 - Write, copy and clear automation: volume, pan, mute and solo, and plug-in parameters on Logic's
   Compressor, Noise Gate, Channel EQ, Linear Phase EQ, Adaptive Limiter, Limiter and Multipressor and on
-  third-party plug-ins logicxkit has a parameter list for (`automation`).
+  third-party plug-ins logicxkit has a parameter list for (`automation`). Between two points of a volume or
+  pan lane it writes a slope.
 
 A change that leaves channels feeding each other in a loop, such as two summing stacks each
 routed into the other, is still written, with a warning that names the loop.
@@ -171,7 +173,9 @@ Smaller pieces copy from one project to another on their own:
   moved onto a track that holds a take folder, nor moved along it: flatten the folder
   first. The commands below that work on audio refuse a track where a take folder is all there is.
 - **Take folders.** Flatten a take or a comp into ordinary regions on its track, as Logic's Flatten
-  does, so the commands that work on audio can use it (`takes --flatten`).
+  does, so the commands that work on audio can use it (`takes --flatten`). Choose another take, or a
+  comp, as the one that plays (`takes --play`). Put each take on a track of its own, the ones that did
+  not play muted, as Logic's Unpack does (`takes --unpack`).
 - **Leftover audio.** Copy a song without the recordings nothing uses, as Logic's Clean Up leaves the
   open one (`files --clean`).
 - **Markers and sections.** Add, rename, move and delete markers (`markers`) and arrangement
@@ -262,7 +266,18 @@ sends, regions and audio files of the written copy (2026-12-23). A copy `migrate
 kept to named tracks, or took a channel strip's name off, has not been opened in Logic. Logic saved a
 live set's copies from `strip-silence` and `split-sections` (with its `regions --to-track` moves),
 and the region entries are as written; some region records carry words Logic rewrites that are not
-yet read. What `takes` lists has not been compared with the menu Logic shows on a take folder. A copy `takes
+yet read. Logic 13.0.1 opened a copy with a volume ride turned by `levels --ride`, and copies with slopes
+`automation --set` wrote on Volume, Pan and a Compressor's Threshold, and saved every automation point as
+written (2026-12-29, each opened once). What `takes`
+lists has not been compared with the menu Logic shows on a take folder. A copy `takes --play` wrote matches
+Logic's own choice of the same take, and one `takes --unpack` wrote holds the regions and tracks of Logic's
+own unpack of the same folder. It differs from Logic's: when the folder's track is switched off or
+hidden, so are the new tracks, where Logic leaves them on and shown; and a new track is named for its channel,
+where Logic names it for the folder's track's channel strip setting if it has one. Logic 13.0.1 opened copies
+of each and saved them with the lanes, tracks and regions as written (2026-12-29 and 2026-12-30, each opened
+once). It also kept a third send `send --add` wrote, with its new aux at 0 dB, and a plug-in's button
+`automation --set` turned off and on (2026-12-30, each opened once). A region gain of 2.55 dB typed into Logic
+is rounded to 2.6. A copy `takes
 --flatten` wrote matches Logic's own Flatten of the same project, one `add-track --duplicate` wrote
 matches Logic's own New Track With Duplicate Settings, and one `files --clean` wrote matches Logic's own
 Clean Up. Logic 13.0.1 opened a copy each of the three wrote, of a small test project and of a song, with
@@ -285,8 +300,9 @@ The settings `project` reads from Logic's own plug-ins were measured on projects
 and 12.4. Logic 13 has saved the effects' projects again and they read through the same tables; Logic
 13.0.1's own Controls view showed the values read for Pedalboard, Pitch Correction, ChromaVerb, the Tuner
 and Multipressor (2026-12-23; the Pedalboard and the Tuner at their defaults). Remix FX's settings and Beat Breaker's
-Repeat 3 read wrong once they are moved off their defaults. Logic's instruments, MIDI effects and
-stompboxes have not been saved again by Logic 13, and `prefs` was measured in Logic 12.3.1 and has not
+Repeat 3 read wrong once they are moved off their defaults. Logic 13.0.1 has saved the projects of its
+instruments, MIDI effects and stompboxes again and they read through the same tables (2026-12-28). `prefs` was
+measured in Logic 12.3.1 and has not
 been checked in a later Logic.
 
 ## Adding a new command

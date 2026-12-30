@@ -59,7 +59,7 @@ class LogicsAddsOnASongTest(_Replay):
     pairs = OWNER_PAIRS
 
 
-@_goldens.needs(TEN, "addtrack-fresh-logic", "midi-import-resave-logic")
+@_goldens.needs(TEN, "addtrack-fresh-logic-13-0", "midi-import-resave-logic")
 class PreviewStaysLastTest(unittest.TestCase):
     def test_ten_adds_keep_the_unused_stubs_and_the_preview_strip_last(self):
         data, count = load(TEN)
@@ -82,7 +82,7 @@ class PreviewStaysLastTest(unittest.TestCase):
                          ("Audio 1", [("Audio 1", True), ("Audio 2", False), ("Audio 3", False), ("Audio 4", True)]))
 
     def test_with_no_unused_stub_the_fresh_strip_goes_before_the_preview_strip(self):
-        data, count = load("addtrack-fresh-logic")
+        data, count = load("addtrack-fresh-logic-13-0")
         out, report = add_track(data, name="New One", after=obj(data, "Audio 1"), track_count=count)
         labels = {o: c.label for o, c in channels(out).items()}
         self.assertEqual(report["label"], labels[report["owner"]])

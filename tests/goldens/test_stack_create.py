@@ -139,13 +139,13 @@ class LogicResavedStacksTest(unittest.TestCase):
         self.assertEqual((mine.name, mine.kind, mine.owner, mine.index, mine.members),
                          (theirs.name, theirs.kind, theirs.owner, theirs.index, theirs.members))
 
-    @_goldens.needs("stack-ours", "stack-resave-logic")
+    @_goldens.needs("stack-ours", "stack-resave-logic-13-0")
     def test_the_first_stack(self):
-        self._check("stack-ours", "stack-resave-logic")
+        self._check("stack-ours", "stack-resave-logic-13-0")
 
-    @_goldens.needs("stack-sub2-ours", "stack-sub2-resave-logic")
+    @_goldens.needs("stack-sub2-ours", "stack-sub2-resave-logic-13-0")
     def test_a_stack_after_a_leftover_sub_strip(self):
-        self._check("stack-sub2-ours", "stack-sub2-resave-logic")
+        self._check("stack-sub2-ours", "stack-sub2-resave-logic-13-0")
 
 
 

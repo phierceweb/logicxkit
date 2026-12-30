@@ -23,7 +23,7 @@ ALL_NATIVE = "inserts-native-all-logic"
 PLAYER = "sessionplayer-track-logic"
 PATCH = "patch-built-loaded-logic"
 MARKERS = "markers-a21-created-logic"
-CLAV = "instrument-params-vintage-clav-defaults"
+CLAV = "instrument-params-vintage-clav-defaults-13-0-1"
 LOGIC_PREFS = Path.home() / "Library/Preferences/com.apple.logic10.plist"
 
 

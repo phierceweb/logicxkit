@@ -1,8 +1,9 @@
 """Writing a track's automation lane: the 16-byte fader events Logic's own Event List creates,
-into the track's ``*Automation`` folder, replacing what that lane held (head +15, the list's
-selection state, is left clear). A lane is a fader id (Volume 7, Pan 10, Mute 9, Solo 3) and
-whether it is the relative lane; a point is (tick, value 0-127[, fraction]) — Volume 90 and Pan 64
-are unity, the relative lane's 64 is 0 dB, the fraction the sub-tick at head +2. Points go in
+into the track's ``*Automation`` folder, replacing what that lane held. A lane is a fader id
+(Volume 7, Pan 10, Mute 9, Solo 3) and whether it is the relative lane; a point is (tick, value
+0-127[, fraction[, flags]]), the value to 1/2^24 — Volume 90 and Pan 64 are unity, the relative
+lane's 64 is 0 dB, the fraction the sub-tick at head +2, the flags head +15's bits for a ramp
+point and a switched-off curve; the list's selection state there is left clear. Points go in
 Logic's own order: (tick, fraction, type, fader, relative). A copied lane keeps its events whole,
 continuation lines included.
 """
@@ -10,12 +11,15 @@ continuation lines included.
 from __future__ import annotations
 
 import struct
+from collections import Counter
 
 from .automation import (
+    CURVE_FLAGS_AT,
     FADER_POINT,
     FOLDER_NAME,
     FRACTION_UNIT,
     PARAM_LAST,
+    param_number,
     param_slot,
     QESM_OBJECT_AT,
     RELATIVE,
@@ -31,27 +35,37 @@ from ..stream.sequence import sequences
 from ..stream.validate import require_valid
 
 VALUE_MAX = 127
+FADER_UNIT = 1 << 24                 # a fader point's u32 at head +8 is this per position
 MAX_TICK = 0x7FFFFFFF                # byte 7's top bit would read as a continuation line
 MAX_FRACTION = FRACTION_UNIT - 1
 
 
-def fader_event(tick: int, value: int, fader: int, relative: bool = False, fraction: int = 0) -> bytes:
-    """One point as Logic's Event List writes it, unselected (head +15 clear)."""
-    if not 0 <= value <= VALUE_MAX:
-        raise ValueError(f"an automation value is 0 to {VALUE_MAX}, not {value}")
+def param_word(value: float) -> int:
+    """A parameter point's u32 for its 0..1 value."""
+    return min(int(round(value * VALUE_UNIT)), VALUE_UNIT - 1)
+
+
+def require_tick(tick: int) -> None:
     if not 0 <= tick <= MAX_TICK:
         raise ValueError(f"a point's tick is 0 to {MAX_TICK}, not {tick}")
+
+
+def fader_event(tick: int, value: float, fader: int, relative: bool = False, fraction: int = 0, flags: int = 0) -> bytes:
+    """One point as Logic's Event List writes it, unselected; ``flags`` is head +15."""
+    if not 0 <= value <= VALUE_MAX:
+        raise ValueError(f"an automation value is 0 to {VALUE_MAX}, not {value}")
+    require_tick(tick)
     if not 0 <= fraction <= MAX_FRACTION:
         raise ValueError(f"a point's sub-tick fraction is 0 to {MAX_FRACTION}, not {fraction}")
     if fader not in FADER_IDS.values():
         raise ValueError(f"fader {fader} is not one of {sorted(FADER_IDS.values())}")
     head = bytearray(LINE)
-    struct.pack_into("<HHI", head, 0, FADER_POINT | (RELATIVE if relative else 0), fraction, tick)
-    head[11], head[12] = value, fader
+    struct.pack_into("<HHII", head, 0, FADER_POINT | (RELATIVE if relative else 0), fraction, tick, round(value * FADER_UNIT))
+    head[12], head[CURVE_FLAGS_AT] = fader, flags
     return bytes(head)
 
 
-def param_event(tick: int, value: float, index: int, fraction: int = 0, slot: int = 1) -> bytes:
+def param_event(tick: int, value: float, index: int, fraction: int = 0, slot: int = 1, flags: int = 0) -> bytes:
     """One plug-in parameter point of insert ``slot`` (from 1; the type word is 0x50 + slot):
     the 0..1 value as a u32 over 2^31 at +8, the parameter index at +12."""
     if not 0.0 <= value <= 1.0:
@@ -60,11 +74,10 @@ def param_event(tick: int, value: float, index: int, fraction: int = 0, slot: in
         raise ValueError(f"a parameter index is 0 to 255, not {index}")
     if not 1 <= slot <= PARAM_LAST - FADER_POINT:
         raise ValueError(f"an insert is 1 to {PARAM_LAST - FADER_POINT}, not {slot}")
-    if not 0 <= tick <= MAX_TICK:
-        raise ValueError(f"a point's tick is 0 to {MAX_TICK}, not {tick}")
+    require_tick(tick)
     head = bytearray(LINE)
-    struct.pack_into("<HHII", head, 0, FADER_POINT + slot, fraction, tick, min(int(round(value * VALUE_UNIT)), VALUE_UNIT - 1))
-    head[12] = index
+    struct.pack_into("<HHII", head, 0, FADER_POINT + slot, fraction, tick, param_word(value))
+    head[12], head[CURVE_FLAGS_AT] = index, flags
     return bytes(head)
 
 
@@ -82,7 +95,7 @@ def _is_lane(e, fader: int, relative: bool) -> bool:
 
 
 def _is_param_lane(e, index: int, slot: int) -> bool:
-    return param_slot(e.type) == slot and e.head[12] == index
+    return param_slot(e.type) == slot and param_number(e.head) == index
 
 
 def _order(raw: bytes) -> tuple:
@@ -100,17 +113,20 @@ def _with_lane(records, i: int, fader: int, relative: bool, new: list[bytes]) ->
     return rec(records[i].tag, records[i].raw, b"".join(merged) + payload[body:])
 
 
+def _refuse_doubled(positions: list[tuple[int, int]]) -> None:
+    if len(set(positions)) < len(positions):
+        dup = next(p for p, n in Counter(positions).items() if n > 1)
+        raise ValueError(f"two points at tick {dup[0]} (fraction {dup[1]}); a position holds one point")
+
+
 def set_lane(data: bytes, track_object: int, fader: int, points, *, relative: bool = False) -> bytes:
-    """The lane's points replaced by ``points`` — (tick, value) or (tick, value, fraction) — every
-    other lane of the folder kept; two points at one position are refused."""
+    """The lane's points replaced by ``points`` — (tick, value[, fraction[, flags]]) — every other
+    lane of the folder kept; two points at one position are refused."""
     if fader not in FADER_IDS.values():
         raise ValueError(f"fader {fader} is not one of {sorted(FADER_IDS.values())}")
-    spec = [(p[0], p[1], p[2] if len(p) > 2 else 0) for p in points]
-    positions = [(t, f) for t, _v, f in spec]
-    if len(set(positions)) < len(positions):
-        dup = next(p for p in positions if positions.count(p) > 1)
-        raise ValueError(f"two points at tick {dup[0]} (fraction {dup[1]}); a position holds one point")
-    new = [fader_event(t, v, fader, relative, f) for t, v, f in sorted(spec, key=lambda p: (p[0], p[2]))]
+    spec = [(*p, 0, 0)[:4] for p in points]
+    _refuse_doubled([(t, f) for t, _v, f, _m in spec])
+    new = [fader_event(t, v, fader, relative, f, m) for t, v, f, m in sorted(spec, key=lambda p: (p[0], p[2]))]
     records = project_records(data)
     i = _folder_record(records, track_object)
     out = [r.raw for r in records]
@@ -122,13 +138,10 @@ def set_lane(data: bytes, track_object: int, fader: int, points, *, relative: bo
 
 def set_param_lane(data: bytes, track_object: int, index: int, points, slot: int = 1) -> bytes:
     """A plug-in parameter lane's points (insert from 1, parameter index) replaced by ``points`` —
-    (tick, value 0..1) or (tick, value, fraction) — every other lane of the folder kept."""
-    spec = [(p[0], p[1], p[2] if len(p) > 2 else 0) for p in points]
-    positions = [(t, f) for t, _v, f in spec]
-    if len(set(positions)) < len(positions):
-        dup = next(p for p in positions if positions.count(p) > 1)
-        raise ValueError(f"two points at tick {dup[0]} (fraction {dup[1]}); a position holds one point")
-    new = [param_event(t, v, index, f, slot) for t, v, f in sorted(spec, key=lambda p: (p[0], p[2]))]
+    (tick, value 0..1[, fraction[, flags]]) — every other lane of the folder kept."""
+    spec = [(*p, 0, 0)[:4] for p in points]
+    _refuse_doubled([(t, f) for t, _v, f, _m in spec])
+    new = [param_event(t, v, index, f, slot, m) for t, v, f, m in sorted(spec, key=lambda p: (p[0], p[2]))]
     records = project_records(data)
     i = _folder_record(records, track_object)
     payload = records[i].raw[HEADER:]

@@ -1,5 +1,5 @@
-"""Logic 12.4's re-saves, staged beside Logic 12.3.1's as `<key>-12-4` — the written public
-bundles, the stock plug-in saves and, on the owner's machine, each session: each has its twin's
+"""Logic 12.4's re-saves, staged beside Logic 12.3.1's as `<key>-12-4` — the one
+public save the two name differently and, on the owner's machine, each session: each has its twin's
 record list, tag for tag, and reads as its twin does through every reader below. The one
 difference is on sessions with groups: each group keeps its settings and members and loses its
 members' Volume events. Skips without the public corpus."""
@@ -33,8 +33,6 @@ RENAMED = {"midi-write-resave-logic-12-4": ("Untitled", "Inst 1")}
 
 
 VIEW_AT, VIEW_BIT = 151, 0x10     # set in a slot's payload while its window has been open
-# the plug-ins whose state 12.4's save of an unopened project changed past it (the logic README)
-RESTATED = {"Pedalboard", "ChromaVerb", "Tuner", "Space Designer", "Remix FX", "Beat Breaker", "iZtp/ZAZH"}
 
 
 def pairs() -> list[tuple[str, str]]:
@@ -82,7 +80,7 @@ def reading(key: str, rename: tuple[str, str] | None = None) -> dict:
 
 class Logic124ResavesTest(unittest.TestCase):
     def test_the_re_saves_are_staged(self):
-        self.assertGreaterEqual(len(pairs()), 61)
+        self.assertIn(next(iter(RENAMED)), dict(pairs()))
 
     def test_each_re_save_reads_as_its_twin(self):
         for key, twin in pairs():
@@ -112,27 +110,6 @@ class Logic124ResavesTest(unittest.TestCase):
                 self.assertEqual(group_errors(project_data(_goldens.path(key))), [])
         if not seen:
             self.skipTest("no save with a group has a twin on this machine")
-
-    def test_the_stock_plug_ins_keep_their_layout_and_all_but_a_few_their_state(self):
-        """The parameter tables were measured on 12.3.1's saves (`stockfx-*`). 12.4 saves every
-        slot at the same length; bit 0x10 of `+151` is cleared on slots whose window the 12.3.1
-        session had open; past that byte only the plug-ins in `RESTATED` differ."""
-        found = [(key, twin) for key, twin in pairs() if key.startswith("stockfx-") and _goldens.path(key) is not None]
-        if not found:
-            self.skipTest("no public corpus")
-        self.assertEqual(len(found), 32)
-        restated = set()
-        for key, twin in found:
-            with self.subTest(key):
-                mine, was = (slot_payloads(project_data(_goldens.path(k))) for k in (key, twin))
-                self.assertEqual([(r.channel, r.key, r.name, len(p)) for r, p in mine],
-                                 [(r.channel, r.key, r.name, len(p)) for r, p in was])
-                for (ref, new), (_ref, old) in zip(mine, was, strict=True):
-                    at = [i for i in range(len(new)) if new[i] != old[i]]
-                    self.assertIn(old[VIEW_AT] - new[VIEW_AT], (0, VIEW_BIT), ref.name)
-                    if set(at) - {VIEW_AT}:
-                        restated.add(ref.name)
-        self.assertEqual(restated, RESTATED)
 
     def test_the_one_rename_is_still_there(self):
         """The allowance above is the whole difference, not a mask over a wider one."""

@@ -132,6 +132,17 @@ class MeterTest(Bundles):
         (folder,) = json.loads(self.read("takes", self.song, "--json"))["take_folders"]
         self.assertEqual([round(r["bar"], 2) for lane in folder["lanes"] for r in lane["regions"]], [2.33, 2.5, 2.33, 2.67])
 
+    def test_a_region_at_the_folders_start_is_listed_at_its_bar(self):
+        """`regions` and `takes` put one tick at one bar."""
+        code, text = run("regions", self.song, "--move", "1=2.33333", "--out", self.root / "moved")
+        self.assertEqual(code, 0, text)
+        text = self.read("regions", self.root / "moved/Song.logicx")
+        folder = next(ln for ln in text.splitlines() if "take folder, " in ln)
+        region = next(ln for ln in text.splitlines() if re.match(r" +\d+ .* bar +2\.33 ", ln))
+        self.assertIn(" bar   2.33 ", folder)
+        self.assertNotIn("take folder", region)
+        self.assertIn(" bar   2.33 ", self.read("takes", self.root / "moved/Song.logicx"))
+
     def test_a_refusal_does_too(self):
         code, text = wrapped("regions", self.song, "--to-track", "1=Audio 2", "--out", self.root / "out")
         self.assertEqual((code, "'Audio 2' holds a take folder at bar 2.33333, " in text), (1, True), text)

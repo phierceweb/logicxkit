@@ -37,6 +37,11 @@ def _label(lane, target) -> str:
     return f"slot {lane.slot} {target.name} ({target.plugin}, parameter {lane.param_index})"
 
 
+def _off(points) -> str:
+    off = sum(p.curve_off for p in points)
+    return "" if not off else ", curve off" if off == len(points) else f", {off} of them switched off"
+
+
 def _text(value) -> str:
     return ("on" if value else "off") if isinstance(value, bool) else f"{value:g}"
 
@@ -65,7 +70,8 @@ def list_lanes(args, project) -> int:
         print(json.dumps([{"sequence": a.sequence, "track": a.track, "track_object": a.track_object,
                            "lanes": [{"parameter": ln.parameter, "fader": ln.fader, "param_index": ln.param_index,
                                       "slot": ln.slot, "region": ln.region, **_named(targets.get((a.track_object, ln.slot, ln.param_index))),
-                                      "points": [{"tick": p.tick, "fraction": p.fraction, "value": p.value, "flagged": p.flagged,
+                                      "points": [{"tick": p.tick, "fraction": p.fraction, "value": p.value, "flagged": p.flagged, "ramp": p.ramp,
+                                                  "curve_off": p.curve_off,
                                                   **_in_unit(targets.get((a.track_object, ln.slot, ln.param_index)), p.value)}
                                                  for p in ln.points]}
                                      for ln in a.lanes]} for a in folders], indent=1))
@@ -77,8 +83,9 @@ def list_lanes(args, project) -> int:
         for ln in a.lanes:
             where = " (region)" if ln.region else ""
             target = targets.get((a.track_object, ln.slot, ln.param_index))
-            print(f"    {_label(ln, target)}{where}: {len(ln.points)} point(s)")
+            made = sum(p.ramp for p in ln.points)
+            print(f"    {_label(ln, target)}{where}: {len(ln.points)} point(s){f', {made} of them ramp points' if made else ''}{_off(ln.points)}")
             for p in ln.points:
                 value = f"{p.value:.4f}" if ln.param_index is not None else f"{p.value:.0f}"
-                print(f"      bar {bars.bar(p.tick + p.fraction / FRACTION_UNIT):9.5f}  {value}{_shown(target, p.value)}{'  ?' if p.flagged else ''}")
+                print(f"      bar {bars.bar(p.tick + p.fraction / FRACTION_UNIT):9.5f}  {value}{_shown(target, p.value)}{'  ?' if p.flagged else ''}{'   (ramp point)' if p.ramp else ''}")
     return 0

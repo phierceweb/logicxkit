@@ -29,7 +29,7 @@ TRANSPLANTED = "transplant-retro-synth"
 UNTOUCHED = ("es2", "es-m", "drum-kit-designer", TRANSPLANTED)      # Logic's re-save is the copy, record for record
 PAIRS = tuple(f"instrument-write-{slug}-{side}" for slug in REPLACED + (TRANSPLANTED,) for side in ("mine", "logic"))
 STRIP_TAGS = (b"OCuA", b"UCuA")                                     # every channel record, slot, send and archive
-OVER_EFFECT = ("instrument-fx-chromaglow-logic", "instrument-es2-logic", "instrument-es2-over-chromaglow-logic")
+OVER_EFFECT = ("instrument-fx-chromaglow-logic-13-0-1", "instrument-es2-logic-13-0-1", "instrument-es2-over-chromaglow-logic-13-0-1")
 
 
 def _data(slug: str, side: str) -> bytes:

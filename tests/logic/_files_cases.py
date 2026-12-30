@@ -24,6 +24,7 @@ from logicxkit.logic.services.regions.audio_regions import (
 from logicxkit.logic.services.regions.region_locate import listed
 from logicxkit.logic.services.regions.regions import ENTRY, TAIL, entry_offsets, song_container
 from logicxkit.logic.services.song.events import BAR_ONE
+from logicxkit.logic.services.song.signature import meter
 from logicxkit.logic.services.stream.recbuild import rec, slot_of
 from logicxkit.logic.services.stream.sequence import sequences
 from logicxkit.logic.services.stream.stream import HEADER, project_records, reassemble
@@ -40,7 +41,8 @@ def base(test, root: Path) -> bytes:
     imports = [a for n in range(FILES) for a in ("--audio", f"{TRACKS[n % 3]}:{2 * n + 1}:{tone(root / f'tone-{n}.wav', 2)}")]
     bundle = written(test, "regions", "tracks-three-audio-logic", *imports, out=root / "in")
     for n, at in ((1, 0.5), (2, 0.25)):
-        cuts = [(loc.number, loc.region.start_bar + at) for loc in listed(first_project_data(bundle)) if not loc.audio.piece]
+        before = first_project_data(bundle)
+        cuts = [(loc.number, meter(before).bar(loc.region.start) + at) for loc in listed(before) if not loc.audio.piece]
         bundle = written(test, "regions", bundle, *(a for number, bar in cuts for a in ("--split", f"{number}={bar:g}")), out=root / f"cut-{n}")
     data = first_project_data(bundle)
     test.assertEqual(len({r.record_key for r in read_audio_regions(data)}), FILES * 3)

@@ -162,9 +162,8 @@ move with it (every file on hand, 2026-09-29; the classes are each record's own 
 | 2509, 2510 | before 11.2 | 11 | 6 | 2, 3 | 5 | 5, 6 | 2 |
 
 Logic 12.4 (6707) writes 2513 too, with the same classes (`names-non-ascii-logic`, 2026-09-30;
-it holds no `gRuA`). It re-saved each of the 61 public copies the writers made (2026-10-01): each
-has the record list of Logic 12.3.1's re-save, tag for tag, and holds that re-save's goldens
-(in the public corpus as `<key>-12-4`, `tests/goldens/test_logic_12_4.py`).
+it holds no `gRuA`). Its re-saves of the copies the writers made (2026-10-01) had the record list of Logic 12.3.1's, tag for tag;
+the one kept here is `midi-write-resave-logic-12-4` (`tests/goldens/test_logic_12_4.py`).
 Where the two differ outside the per-save ids and stamps, 12.4 kept what was written: an
 un-named instrument track keeps its object name (`Inst 1`) where 12.3.1 wrote the preset's
 (`Untitled`, with `Untitled.aupreset` at the instrument slot's `+14`). An audio file skipped as
@@ -174,7 +173,7 @@ in `regions-c04-crossfade-split-logic`, a Logic 13.0 save); with the file in pla
 byte for byte.
 
 Every offset in this document is measured on 2513, and the writers take nothing else unless a
-command's capability row names another format (`formats`, which no row does yet)
+command's capability row names another format (`formats`: 2514 on the rows that carry it)
 (`project_copy.stale_alternatives`, before a project is copied: an alternative of an earlier format is
 left as it is when a current one sits beside it, as Logic keeps such bundles; a bundle with no
 current alternative is refused). A Logic 11.2 project
@@ -255,7 +254,7 @@ holds one of Logic's plug-ins counting 2, 1, 2 reads stereo (`+78` 215,
 Cabinet after a mono chain, a chain its menu does not make, and reads that channel stereo: Logic
 12.3.1's re-save of a stereo Fuzz-Wah this tool had added after
 a mono chain, the channel left mono, changed two bytes of the channel record: `+78` 211 → 215 and
-`+123` 1 → 2 (`addplugin-fuzzwah-mono-mine` → `addplugin-fuzzwah-mono-logic`, 2026-09-23), and Logic
+`+123` 1 → 2 (2026-09-23, on `addplugin-fuzzwah-mono-mine`, kept as Logic 13.0's re-save of it, `addplugin-fuzzwah-mono-logic-13-0`), and Logic
 13.0 re-saved a stereo Rotor Cabinet in that place as written
 (`monochain-fuzzwah-to-rotor-ours-resave-13-0-logic`, 2026-12-13); a stereo Spectral Gate there is
 read the same way, unmeasured. So
@@ -273,8 +272,8 @@ only where one of Logic's mono effects after that plug-in and ahead of the turn 
 and a channel a third-party plug-in is left on keeps its width through a removal.
 
 `logic width PROJECT` prints every channel's width; `--out DIR --stereo 'Aux 13' --mono 'Aux 1'`
-writes a copy through `widen_channels`, which moves the channel's three width bytes and
-re-stamps each effect slot on it; an instrument channel keeps its input byte and its
+writes a copy through `widen_channels`, which moves the channel's three width bytes, sets
+an aux's input word and re-stamps each effect slot on it; an instrument channel keeps its input byte and its
 instrument, which stay the instrument's own. **Confirmed 2026-09-08:** two drum-MIDI auxes made stereo on both
 templates came back from Logic's re-save with the channels and their slots still stereo.
 
@@ -290,7 +289,7 @@ channels and buses that way, and one as an input. The word names the channel by 
 `sidechain.carry` moves a slot between projects by its source's *name* — the bound track's or
 aux return's, else the mixer label — and clears it, reported, when the destination has no such
 channel. A Noise Gate written with `add-plugin --side-chain 'Bus 2'` opened in Logic with Bus 2 in
-its header and re-saved as written (`sidechain-ours-resave-logic`). The menu showed the two
+its header and re-saved as written (`sidechain-ours-resave-logic-13-0`). The menu showed the two
 buses as "Bus 1 (Drums)" and "Bus 2 (Cymbals)"; the file holds
 no such names (its aux returns are unnamed `Aux 1`/`Aux 2`), so the tools name a bus by the aux
 track it feeds or fall back to `Bus N`.
@@ -308,7 +307,7 @@ scale, so a knee crosses as dB/72 and the report says approximate. A -> B goes t
 vocabulary; what B lacks is reported, never guessed. Logic keeps a Compressor's values on grids
 — threshold, make-up and the gains in 0.5 dB, ratio and knee in 0.1, mix in 0.5 % — and rounds
 a written value to them on load (a 3.06:1 / 2.999 dB / 0.083 knee came back 3.1 / 3.0 / 0.1,
-`translate-ours-resave-logic`), so the map rounds first. Attack and release, and the Noise
+`translate-ours-resave-logic-13-0`), so the map rounds first. Attack and release, and the Noise
 Gate's attack, hold and release, sit on their knobs' own positions rather than a uniform grid
 (10.72 ms came back 10.5 and 40 came back 41; 115 ms came back 110 and 400 back 390; a gate
 release of 350 came back 351), so those are written as read and Logic settles them on load;
@@ -481,8 +480,8 @@ or −1, the 68-byte aux record at −1), the `.cst` reference, an empty key, an
 keyed-archive records at reference +2 and +3 (`slots.archive_index`). In the blank-born
 public saves, which carry no reference, the archives sit two and three keys past the reference's
 place, with one key between it and the last slot the mixer shows (below; an `Inst` channel's
-instrument not counted, `instrument-fx-chromaglow-logic`), or one past the last MIDI effect where
-that is higher (`instrument-fx-three-midi-logic`); Logic's own appends on
+instrument not counted, `instrument-fx-chromaglow-logic-13-0-1`), or one past the last MIDI effect where
+that is higher (`instrument-fx-three-midi-logic-13-0-1`); Logic's own appends on
 Audio 1 (`master-track-*`) moved the archives of every channel up one key per plug-in. The
 headroom depends on the project's origin, and **Logic sets it on every
 save**: its re-save of a fan-out that shortened every chain moved the references from 13 to
@@ -532,7 +531,7 @@ it took the shown slots from 9 to 2 and the archives from 14/15 to 7/8
 (`clear-slots-ours-resave-13-0-logic`). A keyed channel record carries the reference's place + 4
 flag words on each of these saves. `key_range.settle_range` makes the move after
 `remove-plugin` and `clear-slots`, where `docs/commands.md` says: the shown-slot word to what the
-chains left need (`shown.chains_need`; never over 15 — `stockfx-dist-mono-12-4` holds fifteen
+chains left need (`shown.chains_need`; never over 15 — `stockfx-dist-mono-13-0` holds fifteen
 effects on one channel and shows fifteen), every channel's satellites from two keys under the
 reference down by as many keys, and those channels' flag words trimmed to match
 (`keyflags.trim_key_flags`). Logic's save of a replacement, a removal and an insert, ended the
@@ -551,7 +550,7 @@ mappings and the named layout (`tracks-two-audio-13-0-logic`). Payload `+16` is 
 `+20`, then a 16-byte tail. A plug-in moved to another slot without its mappings made Logic
 reset the channel to an unused stub on load (2026-09-21); `smart_controls.shift_mapping_slots`
 moves them with the slots, and Logic re-saved that archive byte for byte
-(`addplugin-mid-logic`). A slot's payload `+76` u16 is a per-plug-in token Logic recomputes
+(kept as Logic 13.0's re-save of it, `addplugin-mid-logic-13-0`). A slot's payload `+76` u16 is a per-plug-in token Logic recomputes
 on load (the same value for the same plug-in on two channels of one save; the owner's
 library donor's stale value came back as 0, the packaged donor's unchanged). The other field
 Logic may rewrite on a new slot is its preset label
@@ -561,8 +560,8 @@ on one re-save (`addplugin-front-logic`) and empty on another (`transplant-fanou
 **Channel record `+30`** is the number of insert slots the mixer shows — the longest chain
 plus one empty slot, highest slot key − base + 2; on an instrument channel the instrument's slot
 does not count, so highest key − base + 1 (2 with one audio effect after the instrument, 3 with two:
-`instrument-fx-two-midi-one-audio-logic`, `instrument-fx-two-midi-two-audio-resave-logic`, whose
-re-save put a written 4 back to 3 and dropped the archive the extra key had moved, 2026-11-04) — one
+2026-11-04, kept as Logic 13.0.1's saves of them, `instrument-fx-two-midi-one-audio-logic-13-0-1` and
+`instrument-fx-two-midi-two-audio-resave-logic-13-0-1`; the second put a written 4 back to 3 and dropped the archive the extra key had moved) — one
 value on every channel record of the
 project, the 201-byte stubs included (5 on a tracked song whose longest chain is 4; 6, 7 and 9
 on the `master-track-*` saves as Audio 1 grew to slot 5, 6 and 8). Logic recomputes it on
@@ -640,8 +639,8 @@ made after a plug-in's window was opened and a parameter moved carries its recor
 second `GAMETSPP` block appended (the compare state), so the `-spots` and `-mono` saves' edited
 records are longer than the `-defaults` save's.
 
-Logic 12.4 saved each of those bundles again without opening a plug-in (`stockfx-*-12-4`,
-2026-10-04): every slot keeps its length and its block type, so the tables' offsets hold. Bit
+Logic 12.4 saved each of those bundles again without opening a plug-in (2026-10-04, saves not kept here): every slot keeps its
+length and its block type, so the tables' offsets hold. Bit
 0x10 of a slot payload's `+151` is set while the plug-in's window has been open and cleared in
 those saves. Past that byte seven plug-ins differ. Five values Logic restated: Pedalboard's
 five macro values (0.001 to 0), ChromaVerb's Freeze (1 to 0) and Damping Low Shelf Ratio (1.01
@@ -742,10 +741,10 @@ evidence that placed them. What the instruments added to the method:
   a display in s or kHz over a ms or Hz word is the word's own unit. The ends
   were read on the plug-ins measured on the instrument base — the instruments, the MIDI effects,
   the nine effects measured again there — on Mastering Assistant on the output strip, and on the
-  2026-09-22 effect groups on copies of their Logic 12.4 defaults twins (`stockfx-<group>-
-  defaults-12-4`, whose `slider_ends` is keyed by plug-in name first; `dynamics2` was saved after
-  the dynamics spots had moved its first three plug-ins a unit off their defaults, so its read
-  covers Adaptive Limiter and Noise Gate alone and the three keep the `dynamics` read; the
+  2026-09-22 effect groups on copies of Logic 12.4's re-saves of their defaults (the reads are
+  `slider_ends` of `stockfx-<group>-defaults-13-0`, Logic 13.0's re-saves, keyed by plug-in name
+  first; `dynamics2` was saved after the dynamics spots had moved its first three plug-ins a unit
+  off their defaults, so its read covers Adaptive Limiter and Noise Gate alone and the three keep the `dynamics` read; the
   default check holds the display at the default to half its last decimal). A range is the read
   instance's: a mono instance keeps 0 on a stereo-only row (MultiMeter's Gonio Decay, Scanner
   Vibrato's Right Rate), outside it. Delay
@@ -804,7 +803,7 @@ evidence that placed them. What the instruments added to the method:
   under `linked` (a macro, or a word Logic derives; Ultrabeat's Osc2 LvlViaAmnt and five more each
   move a second word some 250 words on, `instrument-params-ultrabeat-single*`). `--set` writes such
   a row's own word where the linked word is the next one (ES2's nine MM Amount rows): Logic's load derives it
-  (`instrument-set-es2-resave-logic`: MM2 Amount written alone, word 47 came back as its value);
+  (`instrument-set-es2-resave-logic-13-0-1`: MM2 Amount written alone, word 47 came back as its value);
   a row of another shape (ES2's VecEnv Select Point moves four words, VecEnv Time one far off)
   is refused as unmeasured. Such a save also corrects the two-save
   pass: Sculpture's Env1 and Env2 rows show the same labels, defaults and steps, and the pass
@@ -839,8 +838,8 @@ evidence that placed them. What the instruments added to the method:
   I/O's two words are not told apart; none of the three has a table.
 
 **Under Logic 12.4 the tables read what Logic shows.** Every plug-in of the amp, delay and
-reverb, multi-FX and utility groups was opened again on the `-12-4` twins and its Controls
-view read without a save (2026-10-06): 26 plug-ins, 314 parameters agree with `decode_payload`
+reverb, multi-FX and utility groups was opened again on Logic 12.4's re-saves and its Controls view read without a save
+(2026-10-06): 26 plug-ins, 314 parameters agree with `decode_payload`
 to the display's precision and two differ only in how 0 and 0.25 are shown (Vocal Transformer's
 Grain Size "Auto", Tru-Tape Delay's Time "1/4"). So the values 12.4 restated on re-save — the
 Pedalboard macros, Tuner's Reference, ChromaVerb's Freeze and Damping ratio — are what its
@@ -884,8 +883,8 @@ sliders hold, not a display grid.
 | Mastering Assistant | 320 | 105 | 18 | 13 | 5 / 0 / 0 / 8 / 0 |
 | Limiter | 199 | 13 | 7 | 5 | 3 / 0 / 0 / 0 / 2 |
 
-**Mastering Assistant** (`instrument-fx-mastering-assistant-logic`; its pair
-`instrument-params-mastering-assistant-*`, 2026-10-06) is not in any Audio FX menu: the output
+**Mastering Assistant** (measured 2026-10-06, the pair
+`instrument-params-mastering-assistant-*`; `instrument-fx-mastering-assistant-logic-13-0-1` is Logic 13.0.1's save of one put there) is not in any Audio FX menu: the output
 strip's own Mastering slot puts it on the output channel as an ordinary effect slot, `GAME`
 320 with a 105-float `GAMETSPP` block, after a sheet explaining that it wants a finished mix
 to analyse (OK). Its Controls view shows 18 rows; 13 are named (Bypass, Loudness
@@ -1104,7 +1103,7 @@ lists every byte 13.0 moves and fails on any other). Logic 13.0.1 (7801.111.1) w
   after one edit writes `1, 1` and one `lESU` record per step: u32 the name's length, u32 0, the name as the
   Undo menu shows it ("Split Regions", "Change Channel Strip Setting"), then two copies of the records the
   step touched (`regions-c04-crossfade-split-logic`, `strip-reference-reset-logic`). Nothing here reads them;
-  a writer opened on 2514 would carry them through unchanged, which Logic has not yet been shown;
+  a writer carries them through unchanged;
 - `MroC`, the MIDI inputs at save time (a count at `+2`, 100 bytes each, the name at the entry's `+4`): 13.0
   lists five — Logic Pro Virtual In and Touch Keyboard A–D — where 12.3.1 listed one or two;
 - the selected-row marker (`selection.py`: `karT` row `+43` 0x40) is cleared on every selected row but one;
@@ -1121,8 +1120,8 @@ zeroed, the click object's rows filled. That is the state of a project once save
 
 Every reader — channels, objects, rows, stacks, slot chains, sends, routing, automation lanes, regions,
 groups, tempo, markers, sections, references, metronome — gives its 12.3.1 answer on the twins
-(`test_logic_13_0_readers.py`); every writer takes 2513 alone, so a 13.0 save is refused by the format gate
-until its output is measured under 13.0. 13.0 re-saves this tool's 2513 writes as 12.4 did: the chains
+(`test_logic_13_0_readers.py`); a writer takes 2514 once its capability row names it. 13.0 re-saves this tool's 2513 writes as
+12.4 did: the chains
 copy came back with 12.4's key layout and channel records byte for byte but for `+80`, and the split with
 its entries as written (`strip-reference-chains-resave-13-0-logic`,
 `regions-c05-crossfade-split-ours-resave-13-0-logic`).
@@ -1137,8 +1136,7 @@ Five more 13.0 saves, made on copies of 13.0 saves (2026-11-12, `test_logic_13_0
   step this tool's split carried (`regions-d04-split-ours-resave-13-0-logic`).
 - **A 13.0 add marks the new row as 12.x did**: `karT` `+40` 0x20 and `+43` 0x40, the object's `+80`, the song
   record's object id and 1-based row (`selection.py`), and it leaves the previous row's `+43` mark where an
-  edit set it (`regions-d03-add-track-13-0-logic`: the import had marked Audio 1's row), which `select_rows`
-  clears — the check to make on a 13.0 re-save before `add-track` opens on 2514.
+  edit set it (`regions-d03-add-track-13-0-logic`: the import had marked Audio 1's row), which `select_rows` clears.
 - **A found file reads present under 13.0**: an import of a tone onto the 13.0 twin of the blank writes the
   present byte 1 and `+4` 952 (`regions-d01-import-13-0-logic`), so the skipped-file byte's meaning holds.
 - **This tool's split equals Logic 13.0's on a 13.0-born project**: `regions --split 1=3` on that import, the
@@ -1243,9 +1241,13 @@ three things:
   byte of that UUID — Input 1's `…80 01…` to the pair Input 1-2's `…80 09…`, the word unchanged — and back
   (`width-toggle-stereo-13-0-logic`, `width-toggle-mono-13-0-logic`). `routing.fit_input` binds an audio track the
   same way after `widen_channels`, and leaves it with no input where the project holds no such input channel, as
-  for a pair's second input. Logic 13.0 re-saved a track made stereo that way and an aux fed by a bus, which keeps its
-  bus, with every record as written but the Klopfgeist byte (`width-fresh-ours-resave-13-0-logic`,
-  `width-aux-ours-resave-13-0-logic`, `test_width_toggle.py`).
+  for a pair's second input. Logic 13.0 re-saved a track made stereo that way with every record as written but the
+  Klopfgeist byte (`width-fresh-ours-resave-13-0-logic`, `test_width_toggle.py`). An aux fed by a bus keeps its bus, made
+  mono and made stereo again (Logic 13.0.1, 2026-12-28, `width-aux-mono-ours-resave-13-0-1`,
+  `width-aux-stereo-ours-resave-13-0-1`), and Logic changed one word of the staged writes: `+94` counts a bus after
+  the device's single inputs on a mono aux and after its pairs on a stereo one, so Bus 1 is 2 and 1 on built-in audio.
+  `widen_channels` ends by writing that word (`route_words.with_words`), and in a fresh write of each the aux's channel record is
+  Logic's re-save's (`test_width_toggle.py`). The writer leaves the word of an aux whose record names no input by UUID.
 - **The owner's sessions re-saved by 13.0** (`<key>-13-0`, `test_logic_13_0_owner.py`) read as the
   originals through every reader, with two differences: a group's `qSvE` holds every event the original had
   (12.4's re-save had dropped the members' Volume events; 13.0's keeps them), and an arrange row the original
@@ -1275,6 +1277,17 @@ and, on the lanes copy, a record per lane (7 `vEuA`); writes `MroC` 300 or 400 B
 and a slot's `+151` bit; writes the AutoFilter save's trailing archive 1402 → 1439 B; and fills up to four words at the
 end of the Multipressor's block (payload `+428..+443`, floats no table row names, zero in 12.4's saves) on the 24
 Multipressor slots of the slider saves, the output-strip saves' Multipressors keeping them zero. Nothing else moves.
+
+**The instrument saves under 13.0.1** (2026-12-28, `test_instruments_13_0_1.py`). `instruments-many-NN-13-0-1` is Logic's save
+of a project that holds the instrument channel of up to twenty Logic 12 saves, one on a track, each carried over by
+`transplant` (`sources` names them); the saves with a MIDI effect or with plug-ins on other channels were opened one at a
+time (`<key>-13-0-1`). No plug-in was lost of 577 saves, and every table row of the 475 in the shared projects decodes to the
+source's value (32,430 rows) but where this tool had written a value between two slider positions: ES1's Glide and the
+Vintage Graphic EQ's bands go to the positions Logic 12.4 put them on. In the slots, 13.0.1 clears the `+151` bit of an
+open window, gives an edited slot a new 16-byte id, and changes three bytes in the head of an Audio Unit's (`+116`, `+117`,
+`+146`), and the I/O plug-in's words from `+183` on gain a bit 7. Chord Trigger's Learn, a mode, is saved off. Not explained, all past the rows a table reads: words of Sculpture's state on
+four saves, three of Ultrabeat's on one (each now equal to the word three before it), and one Vintage B3 save's. Alchemy's and
+Sample Alchemy's states are saved shorter on one save each and are not compared past their table rows.
 
 Logic 13.0.1's Controls view on the 13.0 twins of the stock saves, for the seven plug-ins 13.0 restates (2026-12-23,
 `shown_13_0_1` on `stockfx-{amp,dr,mfx,util,eq}-{defaults,spots}-13-0`, `test_controls_13_0_1.py`): the tables decode
@@ -1508,9 +1521,11 @@ Logic reads it from is still open.
 
 A region is an 80-byte entry in the song container's `qSvE` (`regions.py` has the row and
 object fields): `+4` its start tick with bar 1 at 34560 (the automation root folders sit at
-34560; a one-bar region placed at 3 1 1 1 reads 42240), `+12` bit 0 Mute, `+13` bit 1 Loop
-(bit 0 marks the entry Logic last edited and clears when another is edited; bit 2 is set on
-every MIDI entry), `+15` bit 4 flex / bit 7 selected, `+28` the loop length — `0x3fffffff`
+34560; a one-bar region placed at 3 1 1 1 reads 42240), `+12` bit 0 Mute, bit 4 (0x10) on an audio region or a take folder whose
+track is switched off (Logic 13.0's saves of the owner's sessions, `mix-01-13-0` among them, 2026-11-13, where the audio region's record has its Mute bit too; not
+checked on MIDI regions), `+13` bit 1 Loop
+(bit 0 marks the entry Logic last edited and clears when another is edited; bit 2 is a MIDI
+region's Clip Length, not read), `+15` bit 4 flex / bit 7 selected, `+28` the loop length — `0x3fffffff`
 unlooped, the region's length in ticks when looped (an audio entry read 960000 for a one-beat
 region: ticks times 1000, one measurement), `+32` the slot of its own sequence triple. The
 triple's `qeSM` carries the region name at `+16` (u16 byte length, UTF-8, padded to even —
@@ -1633,11 +1648,22 @@ split writes 0. Logic 12.4's re-saves of `strip-silence` and `split-sections` co
 `writers-a03-split-sections-ours-resave-logic`, 2026-10-30) set it on every piece to the record's header owner, the piece number (1, 2, 3),
 and kept every other byte of each entry and record but the time and UUID. A region crossfaded at its start splits as Logic's own did (`regions-c04-crossfade-split-logic`, Logic 13.0): the
 crossfade stays on the parent, the piece gets none and takes the edited and selected bits, the partner is untouched; one crossfaded at its end is refused, unmeasured. **The inspector's parameters** (`region_params.py`, 2026-09-15, the `regions-b*`
-goldens): Gain in dB as a tens byte `+52` i8 and a signed five-bit remainder in `+48` bits 0-4 (-17
-is -1 and -7), Reverse `+48` bit 5, Fine Tune `+50` i8 cents, Transpose `+53` i8 semitones, Delay
+goldens): Gain as whole dB in `+52` i8 and signed tenths in `+48` bits 0-4 (-1.7 dB
+is -1 and -7; the names `gain-plus-3` to `gain-minus-17` count tenths), Reverse `+48` bit 5, Fine Tune `+50` i8 cents, Transpose `+53` i8 semitones, Delay
 `+60` i32 ticks. Transpose on an unflexed region made Logic switch the track to Flex Pitch (two 0xAA
 blocks after the entry, `+48` bit 7, `+15` bit 5 on every audio entry, the channel's flex bytes);
-the Reverse row is disabled on a flexed region. **Colour** is a palette index, the `gRuA` payload
+the Reverse row is disabled on a flexed region. More rows, Logic 13.0.1, one
+change a save (2026-12-28, `regions-c01-gain-plus-3-13-0-1-logic` to `regions-c10-gate-50-13-0-1-logic`,
+`test_region_inspector.py`): the Gain field ends at exactly 30.0 dB, and 2.55 typed into it is
+stored as 2.6 (`regions-c30-gain-2-55-typed-13-0-1-logic`, 2026-12-30); Fade-Out's
+Slow Down is `+64` 1; and on a MIDI region Clip Length is `+13` bit 2 (cleared when off), Velocity Offset `+52` i8 (the byte an
+audio region's whole-dB gain has), Dynamics `+49` (6 at 100%, 2 at 50%) and Gate Time `+54` (6 at 100%, 2 at 50%), the
+other values of the last two unmeasured. The control bar's Solo sets `+12` bit 1 on every region it silences and nothing on the one soloed. Lock
+SMPTE Position adds a 16-byte event of type 0x40 after the region's entry, 0xBE at its `+7`; its bytes `+1` to `+3` are not decoded. A muted
+note has bit 4 of its own event's `+15` set (`midi-c11-note-muted-13-0-1-logic`). `regions` and `midi` list all of these but Clip Length, a
+Dynamics or Gate Time of another value as `?`; none is written. The solo and the lock are read on audio regions alone, where they
+were measured; `live-set-pieces` has a type 0 row with the same 0xBE after its first entry, which is no lock. **Colour** is a
+palette index, the `gRuA` payload
 `+3` for an audio region and the ninth byte past the padded name of a MIDI region's `qeSM`; a region
 born on a track carries the track's index, and the Color window's swatch k writes 24 + k (12 -> 36,
 40 -> 64).
@@ -1691,12 +1717,14 @@ A lane's entry is the song container's type-0x24 entry with two differences: `+4
 start, at 34560, and `+20` is the lane, 1-based. It pairs with its region record by `(+44, +40)` like any
 other, and no two lanes, nor a lane and a region on the tracks, name one record. **The lane that plays** is
 marked twice: its row has bit 0x08000000 of `+0` clear and 0x0c at `+43` (the bit set and 0 on every other
-row), and its entries have 0 at `+12` (0x10 on every other lane's). One lane is marked so in each folder.
+row), and its entries have 0 at `+12` (0x10 on every other lane's). One lane is marked so in each folder. The region
+records of every other lane carry their own Mute bit (`+5` bit 1), in every folder read. The playing lane's do not in any
+save of Logic 13.0.1's; some of the owner's Logic 12 saves have it there too, and 13.0.1's re-save cleared it
+(`takes-tracked-mix-ours-resave-13-0-1`), 13.0's did not (`mix-01-13-0`).
 
 **A comp is a lane.** It plays pieces numbered 1 and up of the files whose pieces 0 are the takes on the
 folder's other lanes, each starting where the one before ends, through tempo changes too; Logic 13.0.1's
-below plays three. A region record's own Mute bit (`+5` bit 1) does not follow the lane that
-plays.
+below plays three.
 
 **Logic 13.0.1's own steps, one save each** (`takes-a01-base-13-0-1-logic` to `takes-a09-merge-13-0-1-logic`,
 2026-12-23). Pack Take Folder on two regions at one position on two tracks makes a folder on the first track,
@@ -1711,15 +1739,57 @@ one track pack into a folder of one lane, which plays, and flatten back to two r
 and the last of them. Logic's window named the folder `Audio 1: 2 - take-a` with the take playing and
 `Audio 1: 2 - Comp A` with the comp.
 
+**Choosing what plays, and unpacking** (Logic 13.0.1, 2026-12-28, one step a save, `test_take_choice.py`). A choice in
+the folder's own menu moves the marks above and nothing else of the folder's: the two lanes' rows, their entries' `+12`
+and their region records' Mute bit, from a comp to a take and back (`takes-b01-comp-to-take-13-0-1-logic`,
+`takes-b02-take-to-comp-13-0-1-logic`) and among four lanes (`takes-b03-three-tracks-packed-13-0-1-logic` to
+`takes-b05-first-lane-13-0-1-logic`). An entry's `+15` holds the selection: 0x81 on a take just chosen, 0x01 on it
+once another is, 0 on a comp either way. Three tracks packed together, one of them with two regions in a row, make a
+lane a track and a comp of the two regions, which plays.
+`takes --play` (`services/regions/take_play.py`) writes those marks and the time at `+42` of the two lanes' region
+records, which Logic sets too, and leaves the selection and the registry as they are; every other record equals Logic's
+(`tests/goldens/test_take_play.py`).
+
+Unpack to Independent Tracks leaves what played on the folder's track, a plain take as well as a comp, and puts each
+other lane on a new track under it, in lane order (`takes-b06-unpack-take-13-0-1-logic`). The form that
+mutes the inactive ones sets the Mute of those regions, not of their tracks (`takes-b07-unpack-take-mute-13-0-1-logic`,
+`takes-b08-unpack-comp-mute-13-0-1-logic`). A new track takes the folder's track's plug-ins with their settings, sends,
+level, pan and stack, and neither its name nor its color: `Audio 4` at the default color beside `Lead`
+(`takes-b09-dressed-unpack-13-0-1-logic`, from `takes-dressed-ours-resave-13-0-1`). It takes the input and the output too,
+a bus included, and does not join the group the folder's track is in (`takes-c28-dressed-routed-unpack-13-0-1-logic`,
+`test_take_unpack_routed.py`). Each region is named for the folder and its take, `Audio 1: take-b`.
+`takes --unpack` (`orchestrators/take_unpack.py`) makes each track as `add-track --duplicate` does, under its channel's name, in color
+16 and in no group, and writes the entries and region records as those saves have them (`services/regions/take_spread.py`);
+its default is the form that mutes. A folder stack's number at `+110` of a new track's strip is 0 in Logic's two saves with one, where every
+other strip in a folder has it; the copy has it on the new one too (`tests/goldens/test_take_unpack.py`), and Logic 13.0.1's save
+of the copy keeps it (`takes-unpack-dressed-ours-resave-13-0-1`). The kind byte `ivnE +154` of a new track is the folder's track's
+here, 0x80 from a take and 0x84 from a comp, and Logic's save keeps it (`takes-unpack-take-ours-resave-13-0-1`,
+`takes-unpack-comp-ours-resave-13-0-1`); Logic's own unpack has 0 (`takes-b06-unpack-take-13-0-1-logic` to
+`takes-b09-dressed-unpack-13-0-1-logic`, `takes-a08-unpack-13-0-1-logic`). A new track is switched off, or hidden, where the
+folder's track is, and Logic 13.0.1's save keeps it so (`takes-unpack-off-ours-resave-13-0-1`, 2026-12-30); Logic's own Unpack
+leaves it on and shown (`takes-b12-off-unpack-13-0-1-logic`, `takes-b13-off-unpack-mute-13-0-1-logic`,
+`test_take_unpack_off.py`). On a track that is off, `--unpack` gives each
+region what Logic's saves have there, 0x10 at its entry's `+12` and the Mute of its record, which Logic adds to a copy written
+without them (`takes-unpack-off-unmarked-ours-resave-13-0-1`). Switching the track on in Logic takes 0x10 away and leaves a muted
+region its Mute (`takes-b14-off-moved-track-on-13-0-1-logic`, `takes-b15-off-sound-moved-track-on-13-0-1-logic`). The folder's own
+entry has 0x10 on a track that is off (`takes-b10-folder-off-13-0-1-logic`). Where the folder's track has a channel strip setting, Logic
+names each new track for the setting (`mix-01-unpack-five-13-0-1-logic`); this names it for its channel.
+On a track that is off `--play` clears the record's Mute on the lane that plays, and Logic's save sets it again.
+
+A take recorded in the folder has the folder's name, and its own number at `+4` of its region record; the pieces of a comp
+have the number of the take they are cut from. A packed region has one too (`takes-a02-packed-13-0-1-logic`: 2, 1), and Logic's unpack
+sets it to 0. Logic's Unpack names a take `Take N` by that number (`mix-01-unpack-five-13-0-1-logic`, 2026-12-30), as
+`services/regions/take_names.py` does. For a flatten it counts from the last take lane up, which no save of Logic's own shows.
+
 The layout was read from sessions recorded with takes in Logic 12 and Logic 12.4's and 13.0's re-saves of
 them (the owner's keys with a `take_folders` fact: `takes-tracked`, `mix-01`, `mix-03`, `meter-song` and
 their re-saves), and the nine saves above read by it. A folder's length is in its `qeSM` where a MIDI region's
 is (`midi_write.LENGTH_AFTER_NAME`), and is the end of its longest lane in every folder read at one tempo; the placing
-entry's `+28` is the 0x3fffffff of a region that does not loop. Unread: its Mute (the placing entry's `+12` is 0x10 on
-some folders and 0 on others, as on MIDI regions), a folder holding several comps, MIDI takes, and which name Logic's
+entry's `+28` is the 0x3fffffff of a region that does not loop. That entry's `+12` is 0x10 where the folder's track is switched
+off. Unread: its Mute, a folder holding several comps, MIDI takes, and which name Logic's
 menu gives a lane.
 
-**What Flatten changes, record by record** is the table at the head of `services/regions/take_flatten.py`, read from the
+**What Flatten changes, record by record** is in the tables at the head of `services/regions/take_flatten.py` and `take_lift.py`, read from the
 `-a04` to `-a05` and `-a06` to `-a07` pairs. The takes that do not play keep their region records, with no entry; the
 folder's own `qeSM`, rows and `qSvE` go and its slot is blanked in the registry. The song's `qeSM` holds the selection
 too: 87 bytes before its end the number of regions selected, 107 before it the slot of the selected region that has a
@@ -1742,6 +1812,50 @@ the length at +12 — 1 on every marker Logic made, shown as ∞ (to the next ma
 RTF, a move the head tick, a delete removes the event and its record; Logic's first marker also
 rewrote 4.6 KB of the registry and added an empty triple after the marker track, which ours does
 not. `arrangement --add` and `markers --add` share the pieces (`arrangement_write.py`).
+
+### The automation mode and a curve's switch (Logic 13.0.1, 2026-12-28)
+
+One press a save, `automation-d01-lane-13-0-1-logic` to `automation-d10-relative-13-0-1-logic` (`test_automation_mode.py`).
+`logic automation` lists a curve that is off (`curve off`) and not the mode; `levels` reads the mode, the switch and the Volume curve's bit.
+
+| Where | What | Values |
+|---|---|---|
+| `ivnE +63` u8, the track's environment object | the mode, and the button's power switch | 1 Read, 2 Touch, 3 Latch, 4 Write; bit 0x80 set while automation is off, the mode kept under it |
+| `ivnE +45` bit 0x80 | Trim | |
+| `ivnE +96` bit 0x04 | Relative | |
+| a point's head `+15` bit 0x10 | the curve's own power button in the track header | set on every point of the curve that is off, on no other curve's |
+
+13.0.1's mode menu has no Off: the switch is the button's own, and choosing a mode turns it on again. The curve measured
+is a `± Volume`.
+
+**A fader under a Volume lane.** Logic 13.0.1 opened a fader this tool wrote at -12 dB under a lane and, with the track in
+Read, saved it at the lane's value (`levels-lane-read-ours-resave-13-0-1`); with the track's automation off it saved the
+-12 dB (`levels-lane-off-ours-resave-13-0-1`). The lane's points are kept in both.
+In Touch and in Latch it goes back to the lane as in Read (`levels-lane-touch-ours-resave-13-0-1`,
+`levels-lane-latch-ours-resave-13-0-1`, `test_writes_kept.py`).
+`levels` marks a channel whose lane sets its fader, `services/mixer/ride.py`: automation on, the mode not Write, the curve on. The
+curve's bit is measured on a `± Volume`; that a `Volume` curve switched off leaves the fader alone is read from it.
+
+**Turning a ride.** A Volume point's value is the u32 at head `+8`, a position in 8.24 as a fader's; `automation` shows its top byte. A
+level is 40·log10(position / 90) dB, so `levels --ride` multiplies every point by 10^(dB/40): the ride moves by the same dB everywhere,
+and an in-between point stays on the straight line it is on. The `± Volume` lane is left as it is, and so is the stored fader;
+Logic's save set the fader from 60 to the lane's 50 (`levels-ride-ours-resave-13-0-1`).
+
+**What Logic draws between two points** clicked in the tracks area (13.0.1, 2026-12-28, bar 1 to bar 3, `test_logics_ramps.py`): points
+that carry bit 0x40 at head +15, evenly spaced, the last gap the shorter one. There are 32 to a position on a Volume or ± Volume lane
+and one on a Pan or plug-in parameter lane (a position is 1/128 of the range), and none closer than 15 ticks on these two: 511 on
+`automation-c23-volume-ramp-13-0-1-logic`, 36 on `automation-c25-parameter-ramp-13-0-1-logic`. The gap is cut to 1/65536 of a tick,
+so where it does not divide the distance a last point falls just before the end. Each value is the line's at the whole tick, a u32 at
+head +8 whose top byte is the whole number the Event List shows. On a switch, none: it holds and jumps
+(`automation-c26-switch-13-0-1-logic`). A Volume fade to or from silence is denser in some saves, which is not copied. A Volume
+lane of two bare points, at bars 1 and 3, held: the fader read 0.0, 0.0 and -7.1 dB at bars 1, 2 and 3 (13.0.1, 2026-12-28, read
+in the inspector's channel strip, not saved). `services/regions/automation_ramp.py` writes these points for `automation --set`, and rebuilds both ramps byte for
+byte from their two ends. Logic 13.0.1's save keeps every point of a written one (`automation-ramp-volume-ours-resave-13-0-1`,
+`automation-ramp-pan-ours-resave-13-0-1`, `automation-ramp-parameter-ours-resave-13-0-1`).
+
+**A parameter's number is a u16** at head +12: Pro-Q 4's Gain Scale is 555, 0x2B 0x02 (`automation-c22-gain-scale-13-0-1-logic`).
+`logic automation` lists and clears it as 555, apart from a lane of parameter 43 beside it. `param_event` refuses to write a
+number past 255.
 
 ### Track automation (`logic automation`, measured 2026-09-16)
 
@@ -1786,10 +1900,10 @@ positions of a linear row goes where the slider's own single-precision arithmeti
 bottom over the step rounded half up, `linear_unit`, and so does a value between a linear row's
 samples — every value Logic writes on such a row sits on a whole unit, and eight raw values between the
 samples of Compressor, Noise Gate, Channel EQ and Multipressor rows came back on the predicted units,
-`slider-linear-resave-logic`, 2026-10-30; on a knob-shaped row a midpoint down, or up where the row's
+2026-10-30, kept as Logic 13.0.1's save of it, `slider-linear-resave-logic-13-0-1`; on a knob-shaped row a midpoint down, or up where the row's
 `tie` says so — six rows Logic laid up at all four midpoints measured on each, `slider-midpoints-resave-logic`
 and `slider-ties1..3-resave-logic`, and the twenty-three sharing their curves at one each,
-`slider-siblings-resave-logic`, 2026-10-31, where four other rows went either way; on Noise Gate Release and
+2026-10-31, kept as Logic 13.0.1's save of it, `slider-siblings-resave-logic-13-0-1`, where four other rows went either way; on Noise Gate Release and
 the Multipressor's band 1 compression ratio the map's samples are display-rounded (53.7 for a stored 53.694,
 1.977 for 1.97778), so a value midway between two of them is not the slider's midpoint — and a value in a gap between
 its samples — Compressor Make Up, Noise Gate High Cutoff, the Multipressor's compression thresholds — the curve's value at the
@@ -1804,7 +1918,7 @@ the positions the snap picks — a Compressor ratio 4.0 as 3.9, attack 20.5 as 2
 the Noise Gate's hold 205 as 210 — and a copy
 written through the snap came back with every float as written. The Noise Gate's release positions
 are not round numbers (351 came back 350.99: the display's tenth hides the rest), so there the snap
-is exact to a hundredth. Logic-confirmed 2026-10-30 (`slider-snap-raw-resave-logic`): ten raw values on
+is exact to a hundredth. Logic-confirmed 2026-10-30 (kept as Logic 13.0.1's save of it, `slider-snap-raw-resave-logic-13-0-1`): ten raw values on
 Linear Phase EQ, Adaptive Limiter and the Limiter came back on the snap's positions, five of them
 midpoints the single-precision rule decides (a gain 1.55 as 1.5, a lookahead 51.5 as 52), and the
 Controls view showed each position before the save. A third-party's value spans its AU parameter's range (`raw` in its map:
@@ -1895,7 +2009,7 @@ Controls archives, the first appearing with the instrument's mappings. In the ch
 0x04 of `+78` with `+123` are the channel's width, its chain's output: an instrument channel
 reads 243/0/1 with a mono instrument and 247/1/2 with a stereo one, and under a stereo ES2 that
 a mono ChromaGlow follows Logic left 243/1/1 and the effect mono
-(`instrument-es2-over-chromaglow-logic`). The same holds off instrument channels: a stereo
+(`instrument-es2-over-chromaglow-logic-13-0-1`). The same holds off instrument channels: a stereo
 audio channel reads `+86` 1, and 0 where a Mono → Stereo plug-in widened a mono input.
 
 `add-plugin` and `replace-plugin --at 1` write the slot and the channel record from a library
@@ -1919,9 +2033,9 @@ Scripter 302, Note Repeater 303, Randomizer 304, Modifier 305, Velocity Processo
 Trigger 308, Modulator 309 — its three channel counts 0, and the channel record's flag word for
 its key set. MIDI effects are keyed after the shown slots with an index of their own: the first
 at slot base + shown slots with index 0 (key 4 on the blank project, the key under the
-reference's place, also with a ChromaGlow at key 3: `instrument-fx-midi-and-audio-logic`), a
+reference's place, also with a ChromaGlow at key 3: `instrument-fx-midi-and-audio-logic-13-0-1`), a
 second at the next key with index 1, which moved the reference's place and the channel's archive
-up a key (`instrument-fx-two-midi-logic`). So the place is slot base + shown slots + 1, plus one
+up a key (`instrument-fx-two-midi-logic-13-0-1`). So the place is slot base + shown slots + 1, plus one
 for each MIDI effect past the first on the channel that has the most (`slots._base_from_words`).
 `plugins` lists a MIDI effect as one; it is no insert to `project` and no slot to the validator,
 and `add-plugin` refuses one as an audio effect. Writing a MIDI effect, and adding audio slots
@@ -1931,16 +2045,16 @@ The same saves name four audio effects: ChromaGlow (`GAME` 321), EVOC 20 TrackOs
 (`GAME` 188, short name `EVOC TO`), Auto Sampler (`MELC` `_AS_`, `MELCTSPP`) and I/O (`MELC`
 `_IO_`).
 
-**Drum Machine Designer is not a plug-in record** (`instrument-drum-machine-designer-logic`,
-Logic 12.4, 2026-10-06). Chosen in Inst 1's instrument menu it builds its Empty Kit track stack
-and writes no slot that names it: the stack's main is an aux (Aux 1 here, made stereo) carrying
-a 192-byte property record of kind 5 at key 7 with the kit's name at `+16` and its category
-(`Electronic Drums`) at `+80`; the kit's send effects go on the next two auxes (ChromaVerb on
-Aux 2, Stereo Delay on Aux 3, both stereo); and Inst 1 is left with no instrument slot at all,
-two sends (keys 0 and 1) and a kind-5 record of its own. The slot base grew from 2 to 3 (Inst
-2's Klopfgeist moved from key 2 to 3), seven `karT` records and three Environment objects were
-added. `plugins` and `project` read such a project and list the two send effects; nothing
-reads the kit.
+**Drum Machine Designer is not a plug-in record** (measured in Logic 12.4, 2026-10-06, and kept as
+Logic 13.0.1's save of it, `instrument-drum-machine-designer-logic-13-0-1`). Chosen in Inst 1's
+instrument menu it builds its Empty Kit track stack and writes no slot that names it: the stack's
+main is an aux (Aux 1 here, made stereo) carrying a 192-byte property record of kind 5 at key 7 with
+the kit's name at `+16` and its category (`Electronic Drums`) at `+80`; the kit's send effects go on
+the next two auxes (ChromaVerb on Aux 2, Stereo Delay on Aux 3, both stereo); and Inst 1 is left
+with no instrument slot at all, two sends (keys 0 and 1) and a kind-5 record of its own. The slot
+base grew from 2 to 3 (Inst 2's Klopfgeist moved from key 2 to 3), seven `karT` records and three
+Environment objects were added. `plugins` and `project` read such a project and list the two send
+effects; nothing reads the kit.
 
 **Pedalboard's stompboxes** (`instrument-fx-stomp-<pedal>-logic`, one pedal each in Inst 1's
 first Audio FX slot from the menu's Amps and Pedals > Stompboxes > Delay | Distortion |
@@ -2056,9 +2170,13 @@ project is private, so the facts are pinned here and in synthetic tests.
   clear; many saves carry RBA Sequences no entry names; many audio entries name a 309-byte empty
   sequence called **MIDI Region**, not RBA Sequence.
 - **Per channel object** (`ivnE`): `+80` = 1 while the track is selected (many at once);
-  `+154` bit 4 = **Q-Reference off** (`0x80` → `0x90`), bit 5 = flex mode other than Slicing;
+  `+154` bit 4 = **Q-Reference off** (`0x80` → `0x90`);
   three bytes at the padded name's end + 402 − 18 hold the **flex mode**: `02 03 02` Slicing,
-  `05 00 05` Monophonic (the Q-locked group takes one member's mode for all).
+  `05 00 05` Monophonic (the Q-locked group takes one member's mode for all), and on 13.0.1 `04 03 04` Rhythmic, `06 01 06`
+  Polyphonic, `09 00 09` Speed, `08 02 08` Tempophone, `0a 03 0a` Flex Pitch; Percussive is `+154` bit 5 (0x20), clear when ticked
+  (`flex-c19-percussive-13-0-1-logic`, `flex-c20-percussive-off-13-0-1-logic`) and left alone when another mode is chosen
+  (`flex-c29-slicing-after-monophonic-13-0-1-logic`; the modes, `flex-c13-slicing-13-0-1-logic` to `flex-c21-pitch-13-0-1-logic`,
+  `test_flex_modes.py`).
 - **Writing it** (`services/regions/quantize_drums.py`, `logic quantize-drums`): `onsets.py` finds the hits
   in the reference mics (peak envelope, a 24 dB rise over the quietest 30 ms before — for a file's
   first hop, the track's quietest hop — at most 21 dB under the track's peak). Tuned against the
@@ -2332,7 +2450,9 @@ matches both channel for channel.
 
 Logic's creation, against the save before it: the lowest free `Aux` stub comes into use —
 in-use flags, stereo width, output word 0 and `Output 1-2`'s UUID, the bus's index in the input
-word and its UUID as the input — with 90 at `+85` and `+119`, which a plain new aux has 0 in;
+word and its UUID as the input — with 90 at `+85` and `+119`, which an aux made by hand, fed from `Input 1-2`, has 0 in, on a new
+strip as on a spare one that held 90 (`stack-new-aux-logic`, `mixer-d01-aux-by-hand-13-0-1-logic`,
+`mixer-d02-aux-by-hand-none-spare-13-0-1-logic`);
 the bus's own UUID is minted in place of the placeholder an unused bus carries
 (`ee0000000000800080…`); each member's output word and destination UUID name the bus; the
 members' rows go one level deeper with the header object as their parent, and their `+110` is
@@ -2381,7 +2501,10 @@ on a bus still on its placeholder Logic sent the new aux to Output 1-2
 `apply-template` for a template bus nothing in the session would hear): the bus's
 own UUID, every output, input and send that named the placeholder moved to it, and the aux
 through `add_track(arrange=False)` — the stub bound stereo, an object (unselected, stamp step
-0x42), a flat row, a sequence triple and its index-table entry, no arrange row. On the
+0x42), a flat row, a sequence triple and its index-table entry, no arrange row. With no stub free
+the strip is new and its fader at 0 dB, as Logic's is for a third send (`send-two-base-3-logic` to
+`send-three-base-4-logic`), and Logic 13.0.1's save keeps it there (`send-third-level-ours-resave-13-0-1`, 2026-12-30); for an output, the strip Logic 13.0.1 made was read in the inspector's channel strip at 0.0 dB and not
+saved (2026-12-29, Audio 2 to Bus 3 on `send-two-eq-ours-13-0`). On the
 placeholder save it gives Logic's own (`route-out-bus-second-logic`): the same records by tag,
 both track lists, the table's objects, and the four changed channel records byte for byte but
 for the ids.
@@ -2503,8 +2626,7 @@ The capabilities over them, one command each: `addtrack.py` (`add-track`), `stac
 `environment.rename_track` (`rename`), `stacks.set_hidden` (`hide`), `routing.py` (`route`),
 `sends_write.py` (`send`), `transplant.py` (`transplant`, `bypass`), `stripsave.py`
 (`strip-save`), `transplant.remove_slots` (`clear-slots`), `levels.py` (`levels`),
-`stacks.move_to_stack` (`stacks --move`). Rename and
-hide are decoded from reads only — no Logic save of either has been measured. The CLI
+`stacks.move_to_stack` (`stacks --move`). The CLI
 side is `_apply.py` (channels) and `_apply_tracks.py` (tracks) over `_edit.edit_copy`, which
 copies the project — the whole folder when the bundle has an `Audio Files` sibling, so the
 recordings come along, and without `Alternatives/*/Autosave`, which Logic would offer on open
@@ -2776,7 +2898,8 @@ Existing files are never overwritten unless you pass `--overwrite`.
 **Limiter** parameters (index == Apple's own `parameterID`, from Logic's `Limiter.plist`):
 `[1]` Gain dB · `[2]` Lookahead ms · `[3]` Softknee · `[4]` Release ms · `[5]` Output Level dB ·
 `[6]` Gain Reduction · `[7]` True Peak Detection · `[8]` Mode (0 Legacy, 1 Precision; confirmed by one
-save of the popup, `master-lim-mode-logic`, Logic 12.4, 2026-10-30; the Controls view has no Softknee row).
+save of the popup in Logic 12.4, 2026-10-30, kept as Logic 13.0.1's save of it, `master-lim-mode-logic-13-0-1`; the
+Controls view has no Softknee row).
 
 ## Usage
 
@@ -2969,7 +3092,7 @@ inserts), `Inst`, `Input`, `Output`, `Master`. The metronome's Klopfgeist is no 
 user's and is left out: it sits on the instrument channel bound to the Environment's own
 `Click` object, the `ivnE` named Click that no track row carries (76, bound to `Inst 2` in Logic's
 new projects; `inserts-native-logic`). A Klopfgeist chosen on a track is listed
-(`instrument-klopfgeist-logic`).
+(`instrument-klopfgeist-logic-13-0-1`).
 
 **Read-only.** The writing commands (`chains`, `levels --to`, `stacks --move`, `retrack`) work
 on a copy under `--out`; every service validates its own result. Capability by layer:
@@ -3129,10 +3252,17 @@ after the display state (`--skip modes` leaves them).
 
 ## `metronome` — the Metronome and Recording project settings
 
+**The project's settings on 13.0.1** (2026-12-28, `test_settings_patterns.py`): sixteen saves of one project, each after a pattern
+of its settings was pressed, a row on in the patterns its number codes, the fourteenth on 2026-12-29. 143 rows read as they were
+left on screen; the rows a save did not follow are in its `not_followed`. The display mode was
+chosen in a save of its own (2026-12-30, `controlbar-display-large-13-0-1-logic`: Beats & Project (Large), mode 4). 13.0.1's Customize list has a Browser row, which moves the
+file's `Library` box, and no Library or Apple Loops row.
+
 The two panes of File > Project Settings that a tracking template carries. In the `gnoS` song record
 (payload offsets): +224 is the click byte — bit 0 Click while playing (the bar's Metronome button,
 which also flips bit 2 of +2468), bit 1 set = Click while recording *off*, bit 3 Simple mode, bit 7
-set = Polyphonic clicks *off*; +223 bit 1 Automatically colorize takes; +227 bit 1 Automatically
+set = Polyphonic clicks *off*; +223 bit 1 Automatically colorize takes (Logic 12; 13.0.1 keeps the
+box in its own settings and leaves this bit as it was, `settings-p05-13-0-1-logic`, so nothing here reads or writes it); +227 bit 1 Automatically
 erase duplicates, bit 5 Allow tempo change recording, bit 6 set = MIDI data reduction *off*; +284
 the Pre-roll/Count-in radio (1 = pre-roll); +122 a u32 pre-roll time in 1/10000 s; the count-in
 length is `modes`' +240. The Audio Click (Klopfgeist) rows are four 32-byte blocks from +516 — Bar,

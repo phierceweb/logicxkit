@@ -4,7 +4,7 @@ float layout: [0] opaque; [1] Threshold dB; [2] Ratio; [3] Attack ms; [4] Releas
 [5] Gain dB; [6] Knee; [7] Peak/RMS (0=peak,1=rms); [8] Auto Gain; [9] Output Dist;
 [10] Circuit Type; [11] unmeasured (Side Chain Detection by Controls order); [12] Limiter
 Threshold; [13] Limiter On; [14] Auto Release — 12..14 measured by value on Logic's own
-save (`stockfx-dynamics-spots`, 2026-09-22; `data/logic/params-154.json`).
+save (2026-09-22, kept as Logic 13.0's re-save of it, `stockfx-dynamics-spots-13-0`; `data/logic/params-154.json`).
 We patch [1..14]; [0] and [15:] are left as the template has them.
 """
 

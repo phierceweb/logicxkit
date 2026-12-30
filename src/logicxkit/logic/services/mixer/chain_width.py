@@ -2,7 +2,7 @@
 output) once one of Logic's plug-ins takes one channel and gives two: a Mono → Stereo build, counting 2, 1, 2 at
 `+84`, `+118` and `+119`, which the slot menu offers for EVOC 20 Filterbank and Rotor Cabinet in the chain's last
 slot (`stockfx-dist-mono`, `monochain-rotor-last-13-0-logic`). Logic also keeps a stereo record of Fuzz-Wah or
-Rotor Cabinet after a mono chain and reads that channel stereo (`addplugin-fuzzwah-mono-logic`,
+Rotor Cabinet after a mono chain and reads that channel stereo (`addplugin-fuzzwah-mono-logic-13-0`,
 `monochain-fuzzwah-to-rotor-ours-resave-13-0-logic`; Spectral Gate's is read the same, unmeasured), a chain its own
 menu does not make: there it inserts Fuzz-Wah and Spectral Gate mono and the channel stays mono
 (`monochain-fuzzwah-last-13-0-logic`, `monochain-fuzzwah-slot4-13-0-logic`, `monochain-spectralgate-last-13-0-logic`).

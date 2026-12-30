@@ -1,7 +1,7 @@
 """`remove_plugin` and `clear_slots` over every combination of chain lengths on the channels of a project, each chain
 built by additions and each effect then removed and each chain cleared. The lengths are the test's own, so what it
 expects is read from them: the shown-slot count is the longest chain left plus the empty slot, never under two (an
-instrument sits in slot 1 and is not counted, `instrument-fx-chromaglow-logic`); the reference moves as far as that
+instrument sits in slot 1 and is not counted, `instrument-fx-chromaglow-logic-13-0-1`); the reference moves as far as that
 count does; the edited chain keeps its other plug-ins in order on unbroken keys; no other chain changes. The
 keys are also the ones the same chains get when built by additions alone, which shows a removal undoes an addition,
 not what Logic lays out: the goldens hold that. A clear of an `Inst` channel takes its instrument too, which additions
@@ -166,7 +166,7 @@ class EveryChainCombinationTest(unittest.TestCase):
             self.assertEqual(case.errors, [])
 
 
-INST, LOGICS = "tracks-instrument-13-0-logic", "instrument-fx-chromaglow-logic"     # Logic's: Inst 1, its instrument, one effect
+INST, LOGICS = "tracks-instrument-13-0-logic", "instrument-fx-chromaglow-logic-13-0-1"     # Logic's: Inst 1, its instrument, one effect
 
 
 @_goldens.needs(DONORS, INST, LOGICS)

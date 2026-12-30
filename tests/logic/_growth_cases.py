@@ -33,10 +33,10 @@ from logicxkit.logic.services.stream.stream import HEADER, NO_KEY, project_recor
 from logicxkit.logic.services.stream.validate import file_format
 from logicxkit.logicx import project_data
 
-MORE_MIDI = ("instrument-fx-two-midi-logic", "instrument-fx-two-midi-one-audio-logic", "instrument-fx-three-midi-logic")
-LOGICS_INSTRUMENT = ("instrument-fx-chromaglow-logic", "instrument-es2-over-chromaglow-logic")   # an instrument + 1
+MORE_MIDI = ("instrument-fx-two-midi-logic-13-0-1", "instrument-fx-two-midi-one-audio-logic-13-0-1", "instrument-fx-three-midi-logic-13-0-1")
+LOGICS_INSTRUMENT = ("instrument-fx-chromaglow-logic-13-0-1", "instrument-es2-over-chromaglow-logic-13-0-1")   # an instrument + 1
 REFERENCE_SAVES = ("strip-reference-library-logic", "strip-reference-library-13-0-logic", "patch-built-loaded-logic",
-                   "sessionplayer-track-logic", "midi-import-resave-logic", "instrument-drum-machine-designer-logic")
+                   "sessionplayer-track-logic", "midi-import-resave-logic", "instrument-drum-machine-designer-logic-13-0-1")
 
 
 @dataclass(frozen=True)

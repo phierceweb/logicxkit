@@ -5,8 +5,10 @@ from __future__ import annotations
 import struct
 
 from ..._binary import find_blocks
+from .binding import channels
 from .chain_width import chain, fed_mono, mono_effect, turn
 from .mixer import CHANNEL_FMT_AT, CHANNEL_TAG, STEREO_INPUT_AT, channel_formats
+from .route_words import with_words
 from .routing import fit_input
 from .slot_width import MONO, STEREO, set_slot_format
 from ..stream.stream import BODY_START, HEADER, NO_KEY, TOTAL_AT, project_records
@@ -43,7 +45,7 @@ def stereo_strips(records) -> set[int]:
 def with_channel_io(data: bytes, owner: int, *, stereo_input: bool, output: int | None = None) -> bytes:
     """The project with ``owner``'s channel record saying its input is stereo or not and, with
     ``output``, its width — its slots as they are. The two are separate: under a stereo
-    instrument a mono chain keeps the channel mono, `+86` set (`instrument-es2-over-chromaglow-logic`)."""
+    instrument a mono chain keeps the channel mono, `+86` set (`instrument-es2-over-chromaglow-logic-13-0-1`)."""
     out = []
     for r in project_records(data):
         raw = r.raw
@@ -76,7 +78,10 @@ def widen_channels(data: bytes, want: dict[int, int]) -> tuple[bytes, list[int]]
 
     Plugins already on the channel are re-stamped to match: a slot carries its own width, so a
     channel widened on its own leaves them at the old one and ``validate_project`` refuses the
-    result. An audio channel's input follows its width (`routing.fit_input`). Running before ``insert_slots`` also hands it the width to give the slots it places.
+    result. An audio channel's input follows its width (`routing.fit_input`), and an aux's input word counts its bus from
+    the new width's base, its output word written from its UUID in the same step (`route_words`). Running before
+    ``insert_slots`` also
+    hands it the width to give the slots it places.
     """
 
     require_full_walk(data)
@@ -115,4 +120,6 @@ def widen_channels(data: bytes, want: dict[int, int]) -> tuple[bytes, list[int]]
     struct.pack_into("<I", head, TOTAL_AT, len(body))
     result = bytes(head) + body
     require_valid(result)
-    return fit_input(result, sorted(changed)), sorted(changed)
+    result, chans = fit_input(result, sorted(changed)), channels(result)
+    auxes = [o for o in sorted(changed) if o in chans and chans[o].label.startswith("Aux ")]
+    return with_words(result, auxes), sorted(changed)

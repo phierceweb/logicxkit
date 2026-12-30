@@ -26,10 +26,10 @@ from .services.song.signature import meter
 from .services.regions.take_folders import read_take_folders, require_no_take_folder
 from .services.arrange.stacks import read_tracks
 from .services.arrange.trackname import objects_named, one_object
-from ._regions_args import _fade, _index, _int, _number, _split, _switch
+from ._regions_args import _fade, _gain, _index, _int, _number, _split, _switch
 from ._takes_cmd import folder_json, summary
 
-PARAMS = {"gain": ("gain", "N=DB"), "delay": ("delay", "N=TICKS"), "transpose": ("transpose", "N=SEMITONES"),
+PARAMS = {"delay": ("delay", "N=TICKS"), "transpose": ("transpose", "N=SEMITONES"),
           "fine-tune": ("fine_tune", "N=CENTS")}
 
 
@@ -81,7 +81,7 @@ def _matched(targets: dict, data, count, alternative: str, listed_alternative: s
         if len(hits) != 1:
             has = f"{len(hits)} regions" if hits else "no region"
             raise CommandError(f"--{flag} {spec}: alternative {alternative} has {has} {name!r} on {track!r} "
-                               f"at bar {meter(data).bar(start):g}")
+                               f"at bar {meter(data).bar(start):.2f}")
         out[(flag, spec)] = hits[0]
     return out
 
@@ -123,10 +123,12 @@ def _edits(args, data, count, tempo: _Tempo, idents: dict) -> bytes:
         elif flag == "colour":
             _n, index = _int(spec, flag, "N=INDEX")
             data = set_colour(data, n, index, count)
-        elif flag in PARAMS or flag == "reverse":
+        elif flag in PARAMS or flag in ("gain", "reverse"):
             if flag == "reverse":
                 _n, on = _switch(spec, flag)
                 change = {"reverse": on}
+            elif flag == "gain":
+                change = {"gain_tenths": _gain(spec, flag)[1]}
             else:
                 _n, value = _int(spec, flag, PARAMS[flag][1])
                 change = {PARAMS[flag][0]: value}
@@ -202,10 +204,11 @@ def _listing(project: Path, args) -> int:
     if args.json:
         midi = [{"number": r.number, "track": r.midi.track, "row": r.midi.row, "name": r.midi.name, "start": r.midi.start,
                  "loop": r.midi.loop, "muted": r.midi.muted, "events": len(r.midi.events), "played": len(r.midi.played),
-                 "colour": r.midi.colour} for r in regions if r.midi]
+                 "colour": r.midi.colour, "params": vars(r.midi.params)} for r in regions if r.midi]
         audio = [{"number": r.number, "track": r.audio.track, "row": r.audio.row, "name": r.audio.name, "start": r.audio.start,
                   "frames": r.audio.frames, "offset": r.audio.offset, "piece": r.audio.piece, "loop": r.audio.loop,
-                  "muted": r.audio.muted, "fade": vars(r.audio.fade), "params": vars(r.audio.params), "colour": r.audio.colour,
+                  "muted": r.audio.muted, "fade": vars(r.audio.fade), "params": r.audio.params.as_dict(), "colour": r.audio.colour,
+                  "solo_silenced": r.audio.solo_silenced, "smpte_locked": r.audio.smpte_locked,
                   "file": vars(r.audio.file) if r.audio.file else None}
                  for r in regions if r.audio]
         print(json.dumps({"midi": midi, "audio": audio, "files": [vars(f) for f in files],
@@ -227,14 +230,16 @@ def _listing(project: Path, args) -> int:
         marks = ("  (loop)" if r.loop else "") + ("  (muted)" if r.muted else "")
         colour = f"  colour {r.colour}" if r.colour != track_colours.get(r.object_id) else ""
         if loc.midi:
-            print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {r.start_bar:6.2f}  MIDI   {events_count(r)}{marks}{colour}")
+            params = f"  {r.params}" if str(r.params) else ""
+            print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {m.bar(r.start):6.2f}  MIDI   {events_count(r)}{marks}{params}{colour}")
         else:
             f = r.file
             src = f"{f.name} {f.rate} Hz {f.channels} ch {f.bits} bit" if f else "(file record missing)"
             fade = f"  fade {r.fade}" if str(r.fade) else ""
             params = f"  {r.params}" if str(r.params) else ""
             offset = f" from {r.offset}" if r.offset else ""
-            print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {r.start_bar:6.2f}  audio  {r.frames} frames{offset}  {src}{marks}{fade}{params}{colour}")
+            marks += ("  (silenced by a solo)" if r.solo_silenced else "") + ("  (SMPTE locked)" if r.smpte_locked else "")
+            print(f"  {loc.number:3d} {r.track or '-':16s} {r.name!r:22s} bar {m.bar(r.start):6.2f}  audio  {r.frames} frames{offset}  {src}{marks}{fade}{params}{colour}")
     show_folders()
     return 0
 
@@ -268,7 +273,7 @@ def register(sub) -> None:
                               ("fade-out", "N=MS[:CURVE[:TYPE]]", "fade out over MS ms, curve -99..99, type out, x, eqp or xs"),
                               ("crossfade", "N=[MS][:CURVE[:TYPE]]", "a crossfade from region N into the region over it: MS (the overlap "
                                                                      "when empty), curve, type x, eqp (default) or xs"),
-                              ("gain", "N=DB", "region N's Gain, -30..30 dB"),
+                              ("gain", "N=DB", "region N's Gain, -30..30 dB in steps of 0.1"),
                               ("delay", "N=TICKS", "region N's Delay in ticks (negative is earlier)"),
                               ("transpose", "N=SEMITONES", "region N's Transpose (Logic flexes the track on its own; the entry's field alone is written)"),
                               ("fine-tune", "N=CENTS", "region N's Fine Tune, -50..50 cents"),

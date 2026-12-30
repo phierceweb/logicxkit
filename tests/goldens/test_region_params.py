@@ -5,12 +5,14 @@ import unittest
 from dataclasses import replace
 
 import _goldens
+from logicxkit.logic.services.project.project import project_metadata
 from logicxkit.logic.services.regions.audio_regions import read_audio_regions
+from logicxkit.logic.services.song.events import BAR_ONE
 from logicxkit.logic.services.stream.integrity import regressions
 from logicxkit.logic.services.midi.midi import read_midi
 from logicxkit.logic.services.regions.region_edit import move_region, set_fade
 from logicxkit.logic.services.regions.region_locate import listed, samples_per_tick_of
-from logicxkit.logic.services.regions.region_params import RegionParams
+from logicxkit.logic.services.regions.region_params import GAIN_RANGE, RegionParams
 from logicxkit.logic.services.regions.region_params_write import overlapped, set_colour, set_crossfade, set_params
 from logicxkit.logic.services.stream.validate import validate_project
 from logicxkit.logicx import project_data
@@ -60,13 +62,25 @@ class ReadTest(unittest.TestCase):
                 fade = audio(load(k), "tone renamed").fade
                 self.assertEqual((fade.out_ms, fade.out_curve, fade.out_type),
                                  (_goldens.fact(B[k], "out_ms"), _goldens.fact(B[k], "out_curve", fade.out_curve), "eqp"))
-        self.assertEqual(audio(load(29), "tone renamed").start_bar, 2.0)
+        self.assertEqual(audio(load(29), "tone renamed").start, BAR_ONE + 3840)
 
     def test_colours(self):
         data = load(31)
         self.assertEqual((audio(data, "v030-tone").colour, audio(data, "tone renamed").colour), (36, 16))
         self.assertEqual([r.colour for r in read_midi(load(32))][0], 64)
         self.assertEqual([r.colour for r in read_midi(load(31))][0], 9)
+
+
+class RangeTest(unittest.TestCase):
+    def test_every_gain_logic_saved_is_inside_the_range_the_flag_takes(self):
+        read = 0
+        for key in (*(k for k in _goldens.manifest() if k.startswith("regions-") and k.endswith("-logic")), *_goldens.session_keys()):
+            for bundle in _goldens.sessions(key):
+                with self.subTest(key):
+                    gains = [r.params.gain for r in read_audio_regions(project_data(bundle), project_metadata(bundle).get("tracks"))]
+                    self.assertEqual([g for g in gains if abs(g) > GAIN_RANGE], [])
+                    read += sum(map(bool, gains))
+        self.assertGreater(read, 0)
 
 
 @_goldens.needs(A18, A20, *B.values())
@@ -82,12 +96,12 @@ class LikeLogicTest(unittest.TestCase):
 
     def test_gain_delay_fine_tune_and_reverse_land_as_logic_wrote_them(self):
         params = lambda **kw: (lambda data, n: set_params(data, n, replace(audio(data, "tone renamed").params, **kw)))  # noqa: E731
-        self.held(0, 1, params(gain=3))
-        self.held(1, 2, params(gain=-6))
+        self.held(0, 1, params(gain_tenths=3))
+        self.held(1, 2, params(gain_tenths=-6))
         self.held(2, 3, params(delay=120))
         self.held(4, 5, params(fine_tune=25))
-        self.held(15, 16, params(gain=-30))
-        self.held(16, 17, params(gain=-17))
+        self.held(15, 16, params(gain_tenths=-30))
+        self.held(16, 17, params(gain_tenths=-17))
         self.held(20, 21, params(fine_tune=-25))
         self.held(21, 22, params(delay=-120))
         data = load(22)
@@ -153,13 +167,13 @@ class LikeLogicTest(unittest.TestCase):
             set_crossfade(data, number(data, "Inst 1"), ms=None, curve=0, kind="eqp", spt=spt, rate=RATE)
 
 
-@_goldens.needs("regions-params-ours", "regions-params-resave-logic")
+@_goldens.needs("regions-params-ours", "regions-params-resave-logic-13-0")
 class LogicResavedTest(unittest.TestCase):
     """The parameters, a fade-out type, a crossfade and two colours on one copy, re-saved by Logic: back as written."""
 
     def test_logic_kept_every_field(self):
         want = _goldens.fact("regions-params-ours", "regions")
-        for key in ("regions-params-ours", "regions-params-resave-logic"):
+        for key in ("regions-params-ours", "regions-params-resave-logic-13-0"):
             data = project_data(_goldens.path(key))
             with self.subTest(key):
                 self.assertEqual(validate_project(data), [])
@@ -177,7 +191,7 @@ class LogicResavedTest(unittest.TestCase):
                             self.assertEqual({k: getattr(r.params, k) for k in field}, field)
                         else:
                             self.assertEqual({k: getattr(r.fade, k) for k in field}, field)
-        ours, logic = (project_data(_goldens.path(k)) for k in ("regions-params-ours", "regions-params-resave-logic"))
+        ours, logic = (project_data(_goldens.path(k)) for k in ("regions-params-ours", "regions-params-resave-logic-13-0"))
         masked = lambda d: [e[:66] + b"\0" + e[67:] for e in entries(d)]  # noqa: E731
         self.assertEqual(masked(ours), masked(logic))
 

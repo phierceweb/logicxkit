@@ -1,6 +1,6 @@
 """The one-write commands on Logic 13.0 inputs (2026-11-12): this tool's write on a public 13.0 twin, the format gate
 opened for the run (`<family>-ours-13-0`), and Logic 13.0's no-change Save As of it (`<family>-ours-resave-13-0-logic`),
-compared record by record and through each command's own reader. Thirteen families come back as written but for the
+compared record by record and through each command's own reader. Twelve families come back as written but for the
 bytes every 13.0 re-save rewrites (a channel's `+80`, the row mark) or in nothing; six have Logic completing words the
 writer leaves (a new object's 12.x type word, meter-derived tick words, a channel's pan from its lane, row flags, one
 row UUID); the four slot families and `width` have Logic re-laying records (`EXPECTED` pins each)."""
@@ -28,14 +28,14 @@ from logicxkit.logicx import project_data
 
 FAMILIES = ("rename", "levels", "route", "send", "bypass", "add-plugin", "remove-plugin", "replace-plugin", "swap-plugin",
             "clear-slots", "add-track", "colour", "hide", "reorder", "group", "markers", "arrangement", "tempo", "signature",
-            "metronome", "width", "stack-create", "stacks-move", "midi", "automation", "beats-place")
+            "metronome", "width", "stack-create", "midi", "automation", "beats-place")
 OURS = {f: (f"{f}-ours-13-0", f"{f}-ours-resave-13-0-logic") for f in FAMILIES}
 READERS = {"rename": ["stacks", "--tracks"], "levels": ["levels"], "route": ["project"], "send": ["project"], "bypass": ["plugins"],
            "add-plugin": ["plugins"], "remove-plugin": ["plugins"], "replace-plugin": ["plugins"], "swap-plugin": ["plugins"],
            "clear-slots": ["plugins"], "add-track": ["stacks", "--tracks"], "colour": ["stacks", "--tracks"], "hide": ["stacks", "--tracks"],
            "reorder": ["stacks", "--tracks"], "group": ["group"], "markers": ["markers"], "arrangement": ["arrangement"],
            "tempo": ["tempo"], "signature": ["signature"], "metronome": ["metronome"], "width": ["width"],
-           "stack-create": ["stacks", "--tracks"], "stacks-move": ["stacks", "--tracks"], "midi": ["midi"],
+           "stack-create": ["stacks", "--tracks"], "midi": ["midi"],
            "automation": ["automation"], "beats-place": ["midi"]}
 CHANNEL_KEYED, SHOWN_WORD, ROW_MARK, ROW_FLAGS, TYPE_WORDS, ROW_UUID = (80,), (30,), (43,), (2,), (0, 1, 114, 115), range(24, 40)
 KEYED_CHANNEL = {(b"OCuA", 9, 65535, 0): CHANNEL_KEYED}          # the Klopfgeist channel on the two-track twin
@@ -90,7 +90,6 @@ EXPECTED = {
     "width": ([], [], {**KEYED_CHANNEL, (b"OCuA", 0, 65535, 1): (94, 95, 185, 191, 193, 194)}),
     "stack-create": ([], [], {**KEYED_CHANNEL, OBJECT_TYPE: TYPE_WORDS, (b"karT", 65535, 0, 1): ROW_FLAGS,
                               (b"karT", 65535, 6, 0): (2,) + tuple(i for i in ROW_UUID if i not in (28, 30, 31))}),
-    "stacks-move": ([], [], {(b"OCuA", 10, 65535, 0): CHANNEL_KEYED}),
     "midi": ([], [], {}),
     "automation": ([], [], {(b"OCuA", 1, 65535, 0): (89,), (b"vEuA", 80, 10, 0): (3, 21)}),
     "beats-place": ([], [], {(b"karT", 65535, 1, 0): (2, 43)}),
@@ -241,7 +240,7 @@ class LogicsReSaveOfEachWriteTest(unittest.TestCase):
             with self.subTest(family=family):
                 self.assertEqual(sequence_differences(ours, logic), SEQUENCES.get(family, []))
 
-    def test_thirteen_families_come_back_as_written(self):
+    def test_twelve_families_come_back_as_written(self):
         """Nothing but a channel's `+80` (8 on the channel with keyed records) and a row's cleared mark, read off the
         staged pairs."""
         clean = set()
@@ -250,7 +249,7 @@ class LogicsReSaveOfEachWriteTest(unittest.TestCase):
             if not a and not b and all(v in (CHANNEL_KEYED, ROW_MARK) for v in changed.values()):
                 clean.add(f)
         self.assertEqual(sorted(clean), ["bypass", "colour", "group", "hide", "levels", "markers", "metronome", "midi",
-                                         "rename", "reorder", "route", "stacks-move", "tempo"])
+                                         "rename", "reorder", "route", "tempo"])
 
 
 if __name__ == "__main__":

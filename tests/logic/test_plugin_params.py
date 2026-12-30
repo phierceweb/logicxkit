@@ -221,7 +221,7 @@ class SharpKeysTest(unittest.TestCase):
 
 class ScaledFloatTest(unittest.TestCase):
     """A float that moves by a multiple of what Logic shows carries ``scale``: the Vintage
-    Graphic EQ's bands move 0.2 per 0.1 dB (`instrument-params-vintage-graphic-eq-spots`)."""
+    Graphic EQ's bands move 0.2 per 0.1 dB (`instrument-params-vintage-graphic-eq-spots-13-0-1`)."""
 
     SCALED = {"type": 997, "name": "Scaled", "floats": 3, "opaque": [0], "evidence": "synthetic",
               "params": [{"index": 1, "name": "8.0K", "unit": "dB", "scale": 0.5, "default": 0.0},
@@ -244,7 +244,7 @@ class ScaledFloatTest(unittest.TestCase):
 class EveryCopyTest(unittest.TestCase):
     """A save made after a parameter moved carries a second copy of the block (the compare state);
     `set_by_name` writes every same-size copy and the offset words of each, so the file does not
-    disagree with itself (`instrument-params-vintage-b3-spots`: the second copy 1660 bytes on)."""
+    disagree with itself (`instrument-params-vintage-b3-spots-13-0-1`: the second copy 1660 bytes on)."""
 
     def _payload(self) -> bytes:
         import struct

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import unittest
 from pathlib import Path
 
@@ -83,6 +84,16 @@ def _relative(key: str, raw: str) -> str:
         raise ValueError(f"golden {key!r} names {raw!r} — a manifest path must be relative to "
                          "its corpus root with no '..'")
     return raw
+
+
+def names() -> list[str]:
+    """Every key, Logic 13's save of an unchanged project under the name of the save it was made from."""
+    return sorted({re.sub(r"-13-0(-1)?$", "", k) for k in manifest()})
+
+
+def staged(name: str) -> str:
+    """The key a save is staged under: ``name``, or Logic 13's save of it where that is the one here."""
+    return next((k for k in (name, f"{name}-13-0-1", f"{name}-13-0") if k in manifest()), name)
 
 
 def session_keys(kind: str | None = None) -> tuple[str, ...]:

@@ -16,15 +16,15 @@ from logicxkit.logicx import project_data
 MAPS = load_maps()
 
 OUT_LABEL = "Output 1-2"
-DONOR_KEYS = ("master-out-lpeq-logic", "master-out-multipressor-logic", "master-out-adaptive-limiter-logic",
-              "master-out-limiter-logic", "master-track-lpeq-logic", "master-track-multipressor-logic",
-              "master-track-adaptive-limiter-logic", "master-track-limiter-logic")
-PARAM_KEYS = ("master-lpeq-peak3-gain-logic", "master-lpeq-peak3-freq-logic", "master-lpeq-peak3-q-logic",
-              "master-lpeq-lowcut-on-logic", "master-mp-band1-threshold-logic", "master-mp-band1-ratio-logic",
-              "master-mp-band1-makeup-logic", "master-mp-xover-1-2-logic", "master-adl-gain-logic",
-              "master-adl-out-ceiling-logic", "master-adl-lookahead-logic", "master-adl-remove-dc-logic",
-              "master-lim-gain-logic", "master-lim-output-level-logic", "master-lim-release-logic",
-              "master-lim-lookahead-logic")
+DONOR_KEYS = ("master-out-lpeq-logic-13-0-1", "master-out-multipressor-logic-13-0-1", "master-out-adaptive-limiter-logic-13-0-1",
+              "master-out-limiter-logic-13-0-1", "master-track-lpeq-logic-13-0-1", "master-track-multipressor-logic-13-0-1",
+              "master-track-adaptive-limiter-logic-13-0-1", "master-track-limiter-logic")
+PARAM_KEYS = ("master-lpeq-peak3-gain-logic-13-0-1", "master-lpeq-peak3-freq-logic-13-0-1", "master-lpeq-peak3-q-logic-13-0-1",
+              "master-lpeq-lowcut-on-logic-13-0-1", "master-mp-band1-threshold-logic-13-0-1", "master-mp-band1-ratio-logic-13-0-1",
+              "master-mp-band1-makeup-logic-13-0-1", "master-mp-xover-1-2-logic-13-0-1", "master-adl-gain-logic-13-0-1",
+              "master-adl-out-ceiling-logic-13-0-1", "master-adl-lookahead-logic-13-0-1", "master-adl-remove-dc-logic-13-0-1",
+              "master-lim-gain-logic-13-0-1", "master-lim-output-level-logic-13-0-1", "master-lim-release-logic-13-0-1",
+              "master-lim-lookahead-logic-13-0-1")
 PARAM_NAMES = {"Peak 3 Gain": "peak3_gain", "Peak 3 Frequency": "peak3_freq", "Peak 3 Q": "peak3_q",
                "Low Cut": "low_cut_enable", "Band 1 Comp. Threshold": "band1_threshold",
                "Band 1 Comp. Ratio": "band1_ratio", "Band 1 Make Up": "band1_makeup",
@@ -74,20 +74,20 @@ class DonorSavesTest(unittest.TestCase):
         self.assertEqual({t for t, _f in out}, set(NAMES))
 
 
-@_goldens.needs("master-out-lpeq-logic")
+@_goldens.needs("master-out-lpeq-logic-13-0-1")
 class LinearPhaseEqLayoutTest(unittest.TestCase):
     """The band stride, pinned by the default frequency ladder Logic wrote at every fourth index,
     and the cut bands' slope orders where a peak band keeps its gain."""
 
     def test_the_default_frequency_ladder_sits_at_every_fourth_index(self):
         from logicxkit.logic.services.mixer.output_params import BAND_ORDER, lpeq_index
-        floats = dict(_inserts(project_data(_goldens.path("master-out-lpeq-logic")), OUT_LABEL))[243]
+        floats = dict(_inserts(project_data(_goldens.path("master-out-lpeq-logic-13-0-1")), OUT_LABEL))[243]
         ladder = [floats[lpeq_index(band, "freq")] for band in BAND_ORDER]
         self.assertEqual([round(f) for f in ladder], [20, 75, 100, 250, 750, 2500, 7500, 20000])
 
     def test_the_cut_bands_third_float_is_a_slope_order(self):
         from logicxkit.logic.services.mixer.output_params import lpeq_index
-        floats = dict(_inserts(project_data(_goldens.path("master-out-lpeq-logic")), OUT_LABEL))[243]
+        floats = dict(_inserts(project_data(_goldens.path("master-out-lpeq-logic-13-0-1")), OUT_LABEL))[243]
         self.assertEqual((floats[lpeq_index("low_cut", "slope")], floats[lpeq_index("high_cut", "slope")]), (2.0, 4.0))
         self.assertAlmostEqual(floats[lpeq_index("low_cut", "q")], 0.71, places=2)
 
@@ -128,7 +128,7 @@ class WriteOnTheBlankTest(unittest.TestCase):
         self.assertAlmostEqual(floats[243][PARAMS[243]["peak3_gain"]], 1.5, places=4)
         self.assertAlmostEqual(floats[193][PARAMS[193]["out_ceiling"]], -0.3, places=4)
         self.assertAlmostEqual(floats[199][PARAMS[199]["output_level"]], -0.1, places=4)
-        logic = _inserts(project_data(_goldens.path("master-out-limiter-logic")), OUT_LABEL) if _goldens.path("master-out-limiter-logic") else None
+        logic = _inserts(project_data(_goldens.path("master-out-limiter-logic-13-0-1")), OUT_LABEL) if _goldens.path("master-out-limiter-logic-13-0-1") else None
         if logic:
             self.assertEqual([t for t, _f in logic], [t for t, _f in inserts])
 
@@ -154,7 +154,7 @@ class WriteOnTheBlankTest(unittest.TestCase):
         self.assertTrue(any("did not take" in line for line in verify_channel_values(broken, cfg, extra)))
 
 
-@_goldens.needs("master-ours-resave-logic", "blank-base")
+@_goldens.needs("master-ours-resave-logic-13-0-1", "blank-base")
 class ResaveTest(unittest.TestCase):
     """Logic's re-save of the example chain written with ratio 2.5 and Q 0.8 (2026-09-16): it keeps
     the chain and the floats, those two on Logic's own slider positions, 2.511 and 0.79, which the
@@ -165,8 +165,8 @@ class ResaveTest(unittest.TestCase):
         cfg = __import__("json").loads((Path(__file__).resolve().parents[2] / "config" / "example-mastering.json").read_text())
         wanted = {e["donor"]: e.get("params", {}) for e in cfg["chains"]["Stereo Out"]["plugins"]}
         by_type = {243: "linear_phase_eq", 194: "multipressor", 193: "adaptive_limiter", 199: "limiter"}
-        inserts = _inserts(project_data(_goldens.path("master-ours-resave-logic")), OUT_LABEL)
-        self.assertEqual([PLUGIN_NAMES[t] for t, _f in inserts], _goldens.fact("master-ours-resave-logic", "inserts"))
+        inserts = _inserts(project_data(_goldens.path("master-ours-resave-logic-13-0-1")), OUT_LABEL)
+        self.assertEqual([PLUGIN_NAMES[t] for t, _f in inserts], _goldens.fact("master-ours-resave-logic-13-0-1", "inserts"))
         for type_id, floats in inserts:
             for name, value in wanted[by_type[type_id]].items():
                 with self.subTest(NAMES[type_id], parameter=name):
@@ -176,19 +176,19 @@ class ResaveTest(unittest.TestCase):
                 self.assertAlmostEqual(floats[PARAMS[194]["band1_ratio"]], 2.511, places=3)     # Logic's position for a written 2.5
             if type_id == 243:
                 self.assertAlmostEqual(floats[PARAMS[243]["peak3_q"]], 0.79, places=4)            # Logic's position for a written 0.8
-                lpeq = next(r for r in project_records(project_data(_goldens.path("master-ours-resave-logic")))
+                lpeq = next(r for r in project_records(project_data(_goldens.path("master-ours-resave-logic-13-0-1")))
                             if r.tag == b"UCuA" and find_blocks(r.raw[HEADER:]) and find_blocks(r.raw[HEADER:])[0][1] == 243)
                 self.assertEqual(grid_value(map_for(lpeq.raw[HEADER:], MAPS), "Peak 3 Q-Factor", 0.8)[0], 0.79)
 
 
-@_goldens.needs("master-track-limiter-logic", "master-lim-mode-logic")
+@_goldens.needs("master-track-limiter-logic", "master-lim-mode-logic-13-0-1")
 class LimiterModeTest(unittest.TestCase):
     """One save of the Limiter Mode popup: word 8 alone moves, 1 Precision to 0 Legacy."""
 
     def test_the_popup_moves_word_8_alone(self):
         from logicxkit.logic.services.mixer.plugin_params import decode, load_tables, table_for
         from logicxkit.logic.services.mixer.slot_width import plugin_variant
-        key = "master-lim-mode-logic"
+        key = "master-lim-mode-logic-13-0-1"
         label = _goldens.fact(key, "channel")
         before = dict(_inserts(project_data(_goldens.path("master-track-limiter-logic")), label))[199]
         after = dict(_inserts(project_data(_goldens.path(key)), label))[199]

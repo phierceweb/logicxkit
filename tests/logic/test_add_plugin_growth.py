@@ -95,7 +95,7 @@ class GrowthTest(unittest.TestCase):
     def _instrument_project(self) -> bytes:
         """`Inst 3`'s instrument on key 4 and three effects on 5..7, the reference's place at 9 (the archives at 11 and
         12 put it there): four slots shown and one key between them and it, as Logic lays an instrument with effects
-        out (`instrument-fx-chromaglow-logic`)."""
+        out (`instrument-fx-chromaglow-logic-13-0-1`)."""
         return proj(mono_chan(OWNER, "Inst 3"), *(native(OWNER, 4 + i, i) for i in range(4)),
                     archive(OWNER, 11, 1), archive(OWNER, 12, 2),
                     mono_chan(5, "Audio 5"), native(5, 4, 50), archive(5, 11, 1), archive(5, 12, 2))
@@ -157,7 +157,7 @@ class GrowthTest(unittest.TestCase):
                     archive(OWNER, top + 2, 1), archive(OWNER, top + 3, 2))
 
     def test_a_fifteenth_effect_shows_fifteen_slots_and_moves_nothing(self):
-        """Logic shows no empty slot past fifteen (`stockfx-dist-mono-12-4`): the reference stays at 20."""
+        """Logic shows no empty slot past fifteen (`stockfx-dist-mono-13-0`): the reference stays at 20."""
         out, report = add_plugin(self._chain_of(14), OWNER, au(9, 4, 7))
         self.assertEqual((report["key"], report["grown"], set(_shown(out).values())), (18, 0, {15}))
 

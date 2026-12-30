@@ -30,25 +30,25 @@ def _eq_ids(key: str) -> dict[str, bytes]:
 
 
 class OtherWidthTest(unittest.TestCase):
-    @_goldens.needs("addplugin-expander-stereo-mine", "addplugin-expander-stereo-logic",
-                    "addplugin-fuzzwah-mono-mine", "addplugin-fuzzwah-mono-logic")
+    @_goldens.needs("addplugin-expander-stereo-mine", "addplugin-expander-stereo-logic-13-0",
+                    "addplugin-fuzzwah-mono-mine", "addplugin-fuzzwah-mono-logic-13-0")
     def test_logic_kept_the_placed_slots(self):
-        for mine, logic in (("addplugin-expander-stereo-mine", "addplugin-expander-stereo-logic"),
-                            ("addplugin-fuzzwah-mono-mine", "addplugin-fuzzwah-mono-logic")):
+        for mine, logic in (("addplugin-expander-stereo-mine", "addplugin-expander-stereo-logic-13-0"),
+                            ("addplugin-fuzzwah-mono-mine", "addplugin-fuzzwah-mono-logic-13-0")):
             with self.subTest(mine):
                 self.assertEqual(slot_format(_slot(mine)), _goldens.fact(mine, "width"))
                 self.assertEqual(_slot(mine), _slot(logic))
 
 
 class OwnIdsTest(unittest.TestCase):
-    @_goldens.needs("addplugin-ids-mine", "addplugin-ids-logic", "addplugin-ids-shared-mine", "addplugin-ids-shared-logic")
+    @_goldens.needs("addplugin-ids-mine", "addplugin-ids-logic-13-0", "addplugin-ids-shared-mine", "addplugin-ids-shared-logic-13-0")
     def test_stamped_ids_are_kept_and_a_shared_one_is_reassigned(self):
-        mine, logic = _eq_ids("addplugin-ids-mine"), _eq_ids("addplugin-ids-logic")
+        mine, logic = _eq_ids("addplugin-ids-mine"), _eq_ids("addplugin-ids-logic-13-0")
         self.assertEqual(len(set(mine.values())), 2)
         self.assertEqual(mine, logic)
-        shared, fixed = _eq_ids("addplugin-ids-shared-mine"), _eq_ids("addplugin-ids-shared-logic")
+        shared, fixed = _eq_ids("addplugin-ids-shared-mine"), _eq_ids("addplugin-ids-shared-logic-13-0")
         self.assertEqual(len(set(shared.values())), 1)
-        reassigned = _goldens.fact("addplugin-ids-shared-logic", "reassigned")
+        reassigned = _goldens.fact("addplugin-ids-shared-logic-13-0", "reassigned")
         self.assertNotEqual(fixed[reassigned], shared[reassigned])
         self.assertEqual({k: v for k, v in fixed.items() if k != reassigned}, {k: v for k, v in shared.items() if k != reassigned})
 

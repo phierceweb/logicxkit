@@ -142,7 +142,7 @@ def validate_project(data: bytes) -> list[str]:
 SIGNATURE = bytes.fromhex("2347c0ab")
 FORMAT_AT = 4
 LOGIC_11_2 = 2511
-MEASURED_FORMAT = 2513                  # Logic 12.3.1's and 12.4's; the format of every golden
+MEASURED_FORMAT = 2513                  # Logic 12.3.1's and 12.4's
 SAVED_BY = {2509: "Logic before 11.2", 2510: "Logic before 11.2", LOGIC_11_2: "Logic 11.2",
             2512: "an earlier Logic 12", 2513: "Logic 12.3.1 and 12.4", 2514: "Logic 13.0"}
 

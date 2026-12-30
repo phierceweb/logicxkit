@@ -176,16 +176,16 @@ class TwoRegionsTest(unittest.TestCase):
         self.assertEqual(out, data)
 
 
-@_goldens.needs("midi-edits-ours", "midi-edits-resave-logic")
+@_goldens.needs("midi-edits-ours", "midi-edits-resave-logic-13-0")
 class LogicResavedEditsTest(unittest.TestCase):
     """Every edit flag and --remap on one copy, re-saved by Logic: the regions come back as written."""
 
     def test_logic_kept_every_region_and_event(self):
-        ours, logic = (read_midi(project_data(_goldens.path(k))) for k in ("midi-edits-ours", "midi-edits-resave-logic"))
+        ours, logic = (read_midi(project_data(_goldens.path(k))) for k in ("midi-edits-ours", "midi-edits-resave-logic-13-0"))
         key = lambda r: [r.name, r.start, [[e.tick, e.channel, e.pitch, e.velocity, e.length] for e in r.events]]  # noqa: E731
         self.assertEqual([key(r) for r in ours], _goldens.fact("midi-edits-ours", "regions"))
         self.assertEqual([key(r) for r in logic], [key(r) for r in ours])
-        self.assertEqual(validate_project(project_data(_goldens.path("midi-edits-resave-logic"))), [])
+        self.assertEqual(validate_project(project_data(_goldens.path("midi-edits-resave-logic-13-0"))), [])
 
 
 def run(*argv) -> tuple[int, str]:

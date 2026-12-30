@@ -32,10 +32,10 @@ SENTENCES = [("docs/commands.md",
               "effects where that MIDI effect does not move with the reference, instead of writing over or dropping "
               "it.")]
 DONORS = "inserts-native-all-logic"
-MIDI_SAVES = ("instrument-fx-two-midi-logic", "instrument-fx-two-midi-one-audio-logic",
-              "instrument-fx-three-midi-logic",
-              "instrument-fx-two-midi-two-audio-resave-logic", "instrument-fx-arpeggiator-logic",
-              "instrument-fx-midi-and-audio-logic")
+MIDI_SAVES = ("instrument-fx-two-midi-logic-13-0-1", "instrument-fx-two-midi-one-audio-logic-13-0-1",
+              "instrument-fx-three-midi-logic-13-0-1",
+              "instrument-fx-two-midi-two-audio-resave-logic-13-0-1", "instrument-fx-arpeggiator-logic-13-0-1",
+              "instrument-fx-midi-and-audio-logic-13-0-1")
 
 
 def flat(text: str) -> str:

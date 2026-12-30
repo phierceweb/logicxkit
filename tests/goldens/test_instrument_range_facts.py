@@ -2,7 +2,7 @@
 `slider_ends` fact holds what the Controls view showed with the slider at each end, and the
 table's `min` and `max` are those displays' numbers in the parameter's unit, a word at one end
 (Mute, off, Linked) leaving that bound open. A save holding one
-plug-in keys the fact by parameter name; a group save (`stockfx-<group>-defaults-12-4`) by plug-in
+plug-in keys the fact by parameter name; a group save (`stockfx-<group>-defaults-13-0`) by plug-in
 name first, and every plug-in named must have a table. The save itself holds each ranged row's
 default in the row's word, so a range on another row's word or in another unit fails."""
 
@@ -15,7 +15,7 @@ from logicxkit.logic.services.mixer.plugins import slot_payloads
 from logicxkit.logicx import project_data
 
 KEYS = tuple(k for k in sorted(_goldens.manifest())
-             if re.search(r"-defaults(-12-4)?$", k) and _goldens.fact(k, "slider_ends"))
+             if re.search(r"-defaults(-13-0(-1)?)?$", k) and _goldens.fact(k, "slider_ends"))
 
 
 def _number(text: str, unit: str) -> float | None:

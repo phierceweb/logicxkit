@@ -68,7 +68,7 @@ class HeaderNamedChainTest(unittest.TestCase):
 
     def test_the_clicks_klopfgeist_is_hidden_but_a_chosen_one_is_listed(self):
         """The metronome channel's instrument is no insert of the user's; Klopfgeist chosen on
-        an instrument track is (`instrument-klopfgeist-logic`)."""
+        an instrument track is (`instrument-klopfgeist-logic-13-0-1`)."""
         click = self._slot(0, b"Klopfgeist", b"GAME", 0, struct.pack("<I", 158), flags=8, type_id=158)
         eq = self._slot(1, b"Channel EQ", b"GAME", 0, struct.pack("<I", 236), type_id=236)
         self.assertEqual(channel_chain(self._channel(click, eq), metronome=True), [("Channel EQ", None)])

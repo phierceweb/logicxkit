@@ -52,7 +52,7 @@ class PropertyBaseTest(unittest.TestCase):
         self.assertEqual(property_key_base(_with_words(_project(), {OWNER: (7, 2), 5: (7, 2)})), 10)
 
     def test_a_third_midi_effect_on_a_channel_is_refused_as_unmeasured(self):
-        """Two MIDI effects are measured (`instrument-fx-two-midi-logic`); where a third's key sits is not."""
+        """Two MIDI effects are measured (`instrument-fx-two-midi-logic-13-0-1`); where a third's key sits is not."""
         from _records import rec
         def midi(key: int) -> bytes:
             payload = bytearray(192)

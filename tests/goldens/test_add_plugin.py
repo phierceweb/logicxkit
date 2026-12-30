@@ -18,9 +18,9 @@ from logicxkit.utils.data import PACKAGED
 LABEL = "Audio 1"
 # the library's Multipressor and Adaptive Limiter are these saves' own instances; its Limiter
 # comes from an earlier save, so only its instance id differs
-STEPS = (("master-track-lpeq-logic", "master-track-multipressor-logic", "Multipressor", True),
-         ("master-track-multipressor-logic", "master-track-adaptive-limiter-logic", "Adaptive Limiter", True),
-         ("master-track-adaptive-limiter-logic", "master-track-limiter-logic", "Limiter", False))
+STEPS = (("master-track-lpeq-logic-13-0-1", "master-track-multipressor-logic-13-0-1", "Multipressor", True),
+         ("master-track-multipressor-logic-13-0-1", "master-track-adaptive-limiter-logic-13-0-1", "Adaptive Limiter", True),
+         ("master-track-adaptive-limiter-logic-13-0-1", "master-track-limiter-logic", "Limiter", False))
 KEYS = tuple(sorted({k for step in STEPS for k in step[:2]}))
 ID_WINDOW, ID_TAIL = 20, 4
 

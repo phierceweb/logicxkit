@@ -6,6 +6,7 @@ import io
 import re
 import unittest
 from argparse import Namespace
+from dataclasses import replace
 
 import _paths  # noqa: F401
 from logicxkit.logic import _capabilities as caps
@@ -14,6 +15,7 @@ from logicxkit.logic._midi_cmd import _describe
 from logicxkit.logic._midi_edit_cmd import Edit, _apply, parse
 from logicxkit.logic.cli import main
 from logicxkit.logic.services.song.events import BAR_ONE
+from logicxkit.logic.services.midi.midi import MidiEvent
 from logicxkit.logic.services.midi.midi_write import note_lines
 
 
@@ -51,10 +53,11 @@ class RemapSpecTest(unittest.TestCase):
 
 class ListingTest(unittest.TestCase):
     def test_a_note_names_its_stroke_and_an_empty_note_a_dash(self):
-        e = Namespace(kind="note", pitch=36, velocity=100, length=240)
+        e = MidiEvent("note", 38400, 1, 36, 100, 240)
         self.assertTrue(_describe(e, "addictive-drums-2").endswith("  Kick"))
-        self.assertTrue(_describe(Namespace(**{**vars(e), "pitch": 127}), "gm").endswith("  -"))
+        self.assertTrue(_describe(replace(e, data1=127), "gm").endswith("  -"))
         self.assertEqual(_describe(e), "note  36 vel 100 len   240")
+        self.assertRegex(_describe(replace(e, muted=True), "addictive-drums-2"), r"^note  36 vel 100 len   240  \(muted\) +Kick$")
 
 
 class NoticeTest(unittest.TestCase):

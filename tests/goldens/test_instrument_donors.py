@@ -19,10 +19,16 @@ from logicxkit.logic.services.mixer.transplant import channel_slots
 from logicxkit.logic.services.stream.stream import HEADER, NO_KEY, project_records
 from logicxkit.logicx import project_data
 
-CONTROL = "instrument-control-logic"
+CONTROL, CONTROL_13 = "instrument-control-logic", "instrument-control-logic-13-0-1"      # each donor onto the control of its own Logic
 KEYS = tuple(k for k in sorted(_goldens.manifest())
              if k.startswith("instrument-") and _goldens.fact(k, "plugin") and _goldens.fact(k, "header"))
 WIDTH_AT = (78, 86, 123)
+
+
+def _controls() -> dict[bool, tuple[bytes, int]]:
+    """Whether Logic 13 saved it -> (the control, the owner of its instrument channel)."""
+    saves = {key == CONTROL_13: project_data(_goldens.path(key)) for key in (CONTROL, CONTROL_13)}
+    return {later: (data, owner_by_label(data, _goldens.fact(CONTROL, "channel"))) for later, data in saves.items()}
 
 
 def _width(data: bytes, owner: int) -> tuple[int, ...]:
@@ -30,7 +36,7 @@ def _width(data: bytes, owner: int) -> tuple[int, ...]:
     return tuple(record.raw[HEADER + at] for at in WIDTH_AT)
 
 
-@_goldens.needs(CONTROL, *KEYS)
+@_goldens.needs(CONTROL, CONTROL_13, *KEYS)
 class InstrumentDonorsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -53,30 +59,29 @@ class InstrumentDonorsTest(unittest.TestCase):
         self.assertEqual(len(set(keys)), len(KEYS), sorted(k for k in keys if keys.count(k) > 1))
 
     def test_written_into_the_empty_slot_it_is_logics_own_slot_and_width(self):
-        control = project_data(_goldens.path(CONTROL))
-        owner = owner_by_label(control, _goldens.fact(CONTROL, "channel"))
-        emptied, _report = remove_plugin(control, owner, 1)
+        emptied = {later: (remove_plugin(data, owner, 1)[0], owner) for later, (data, owner) in _controls().items()}
         for key in KEYS:
             with self.subTest(key):
+                control, owner = emptied[key.endswith("-13-0-1")]
                 donor = find_donor(self.libraries[key], _goldens.fact(key, "plugin"), width=None, version=5)
-                written, report = add_plugin(emptied, owner, donor.raw, at=1, type_id=donor.type_id)
+                written, report = add_plugin(control, owner, donor.raw, at=1, type_id=donor.type_id)
                 theirs = self.saves[key]
                 self.assertEqual(report["position"], 1)
                 self.assertEqual([r.raw for r in channel_slots(written, owner)], [r.raw for r in channel_slots(theirs, owner)])
                 self.assertEqual(_width(written, owner), _width(theirs, owner))
 
 
-@_goldens.needs(CONTROL, *KEYS)
+@_goldens.needs(CONTROL, CONTROL_13, *KEYS)
 class InstrumentTransplantTest(unittest.TestCase):
     """`transplant` of an instrument channel onto a new instrument track: the instrument comes
     over as Logic wrote it and the channel takes its width."""
 
     def test_the_channel_takes_the_instruments_slot_and_width(self):
         from logicxkit.logic.services.mixer.transplant import transplant
-        control = project_data(_goldens.path(CONTROL))
-        owner = owner_by_label(control, _goldens.fact(CONTROL, "channel"))
+        controls = _controls()
         for key in KEYS:
             with self.subTest(key):
+                control, owner = controls[key.endswith("-13-0-1")]
                 theirs = project_data(_goldens.path(key))
                 source = owner_by_label(theirs, _goldens.fact(key, "channel"))
                 written, report = transplant(theirs, control, src_owner=source, dst_owner=owner)

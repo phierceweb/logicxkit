@@ -5,6 +5,7 @@ change, then the region looped."""
 import unittest
 import _goldens
 from logicxkit.logic.services.midi.midi import read_midi
+from logicxkit.logic.services.song.events import BAR_ONE
 from logicxkit.logicx import project_data
 
 
@@ -18,13 +19,13 @@ class RegionTest(unittest.TestCase):
     def test_an_empty_region_on_the_instrument_track(self):
         r = _region("midi-empty-region-logic")
         self.assertEqual((r.track, r.events), (_goldens.fact("midi-empty-region-logic", "track"), []))
-        self.assertEqual(r.start_bar, _goldens.fact("midi-empty-region-logic", "start_bar"))
+        self.assertEqual(r.start, BAR_ONE + (_goldens.fact("midi-empty-region-logic", "start_bar") - 1) * 3840)
 
     def test_the_first_note(self):
         r = _region("midi-one-note-logic")
         (n,) = r.events
         self.assertEqual((n.kind, n.pitch, n.channel, n.length), ("note", _goldens.fact("midi-one-note-logic", "pitch"), 1, 240))
-        self.assertEqual(n.bar, 3.0)
+        self.assertEqual(n.tick, BAR_ONE + 2 * 3840)
 
 
 class NoteEditsTest(unittest.TestCase):
@@ -47,7 +48,7 @@ class NoteEditsTest(unittest.TestCase):
     @_goldens.needs("midi-note-beat-2-logic")
     def test_position(self):
         n = self._note("midi-note-beat-2-logic")
-        self.assertEqual((n.tick, n.bar), (_goldens.fact("midi-note-beat-2-logic", "tick"), 3.25))
+        self.assertEqual(n.tick, _goldens.fact("midi-note-beat-2-logic", "tick"))
 
     @_goldens.needs("midi-note-channel-2-logic")
     def test_channel(self):

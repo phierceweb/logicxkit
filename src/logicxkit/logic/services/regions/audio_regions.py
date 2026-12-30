@@ -21,7 +21,8 @@ number) once Logic re-saves the project (`regions-c03`, `writers-a01-strip-silen
 `PIECE_AFTER_NAME` bytes past the padded name's end (`+136` with a 12-byte name, `+134` with 10, `+142` with 17) takes
 that piece number once a 13.0 save has touched the record (`regions-d05`..`d07-…-13-0-logic`: 0, 1, 2;
 `regions-d04-split-ours-resave-13-0-logic`, `strip-silence-ours-resave-13-0-logic`, `split-sections-ours-resave-13-0-logic`). A 13.0 length change keeps the cut-off tail as a region record no
-entry points at and counts it in the file record's region count (`regions-d06-halve-13-0-logic`). The entry: `+12` bit 0 Mute, `+13` bit 1 Loop, `+28` the loop
+entry points at and counts it in the file record's region count (`regions-d06-halve-13-0-logic`). The entry: `+12` bit 0 Mute and bit 1 silenced
+by another region's Solo (`regions-c05-solo-13-0-1-logic`, nothing on the soloed one), `+13` bit 1 Loop, `+28` the loop
 length, `+64`..`+79` the fades (`fades.py`).
 """
 
@@ -31,13 +32,13 @@ import re
 import struct
 from dataclasses import dataclass
 
-from ..song.events import BAR_ONE, PPQ
+from ..song.events import BAR_ONE
 from .fades import Fade, crossfaded, read_fade
 from .region_params import REGION_COLOUR_AT, RegionParams, read_params
 from ..stream.stream import HEADER, OWNER_OFF, project_records
-from ..midi.midi import ENTRY_TICK_AT, LOOP_BIT, MUTE_BIT, REGION_BAR_ONE, entry_flags
+from ..midi.midi import ENTRY_MUTE_AT, ENTRY_TICK_AT, LOOP_BIT, MUTE_BIT, REGION_BAR_ONE, entry_flags
 from ..stream.recbuild import slot_of
-from .regions import ENTRY, TAIL, TRACK_OBJECT_AT, TRACK_ROW_AT, entry_offsets, song_container
+from .regions import ENTRY, TAIL, TRACK_OBJECT_AT, TRACK_ROW_AT, entry_offsets, smpte_locked, song_container
 from ..stream.sequence import sequences
 from ..song.arrangement import marker_sequence, section_sequence
 from ..arrange.stacks import read_tracks
@@ -47,6 +48,7 @@ FILE_TAG, REGION_TAG = b"lFuA", b"gRuA"
 AUDIO_ENTRY = 0x24
 PIECE_LIMIT = 0xFFFF                         # an entry's piece number is a u16 (`entry_pair`)
 ENTRY_PIECE_AT, ENTRY_ORDINAL_AT = 40, 44
+SOLO_SILENCED = 0x02                         # of the byte Mute is in
 NAME_COUNT_AT, NAME_AT = 8, 10
 PATH_AT, SIZE_AT, FORMAT_AT, OFFSET_AT, FRAMES_AT, RATE_AT, CHANNELS_AT, BITS_AT = 138, 406, 456, 464, 468, 476, 480, 482
 MADE_AT, SET_DOWNMIX = 395, 1                # u8 from the magic: how Logic made the file, 2 on one it rendered itself
@@ -97,6 +99,8 @@ class AudioRegion:
     params: RegionParams = RegionParams()
     colour: int = 0            # a palette index; a region born on a track carries the track's
     crossfaded: bool = False   # its entry carries either side's crossfade bit (`fades.crossfaded`)
+    solo_silenced: bool = False
+    smpte_locked: bool = False
 
     @property
     def stem(self) -> str:
@@ -104,10 +108,6 @@ class AudioRegion:
         own split takes from a counter that runs ahead of the piece number (`take.7` can be piece 2)."""
         stem = PIECE_SUFFIX.sub("", self.name) if self.piece else self.name
         return stem or self.name
-
-    @property
-    def start_bar(self) -> float:
-        return (self.start - BAR_ONE) / (PPQ * 4) + 1
 
     @property
     def record_key(self) -> tuple[int, int]:
@@ -247,7 +247,7 @@ def audio_region(events: bytes, off: int, records, by_key: dict[tuple[int, int],
                        struct.unpack_from("<I", rec, REGION_FRAMES_AT)[0], files.get(slot),
                        struct.unpack_from("<I", rec, REGION_OFFSET_AT)[0], oid,
                        bool(flags & MUTE_BIT), bool(flags & LOOP_BIT), piece, read_fade(e), off, k, slot,
-                       read_params(e), rec[REGION_COLOUR_AT], crossfaded(e))
+                       read_params(e), rec[REGION_COLOUR_AT], crossfaded(e), bool(e[ENTRY_MUTE_AT] & SOLO_SILENCED), smpte_locked(events, off))
 
 
 def read_audio_regions(data: bytes, track_count: int | None = None) -> list[AudioRegion]:

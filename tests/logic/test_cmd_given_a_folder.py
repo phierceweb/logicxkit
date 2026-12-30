@@ -77,8 +77,12 @@ def files(folder: Path) -> dict[str, bytes]:
     return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
 
-@_goldens.needs(DRUMS, *sorted({key for keys, _argv in COMMANDS.values() for key in keys} - {*WITH_AUDIO, "leftover"} | {UNPLAYED}))
-class GivenAFolderTest(unittest.TestCase):
+SAVES = (DRUMS, *sorted({key for keys, _argv in COMMANDS.values() for key in keys} - {*WITH_AUDIO, "leftover"} | {UNPLAYED}))
+
+
+class Made:
+    """What the command lines name besides a save: made once for a test class."""
+
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory()
@@ -108,6 +112,9 @@ class GivenAFolderTest(unittest.TestCase):
     def source(self, key: str) -> Path:
         return self.made.get(key) or _goldens.path(key)
 
+
+@_goldens.needs(*SAVES)
+class GivenAFolderTest(Made, unittest.TestCase):
     def test_every_command_that_writes_a_copy_is_here(self):
         writers = {name for name, action in _cliwalk.arguments(cli.main) if action.dest == "out"}
         self.assertEqual(sorted({name.split(" --")[0] for name in COMMANDS}), sorted(writers - NO_COPY))

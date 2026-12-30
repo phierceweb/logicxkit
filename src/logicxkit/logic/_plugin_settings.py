@@ -179,7 +179,7 @@ def restore_lanes(data, owner: int, at: int, lanes) -> bytes:
     from .services.mixer.insert_lanes import channel_object
     obj = channel_object(data, owner)
     for lane in lanes:
-        data = set_param_lane(data, obj, lane.param_index, [(p.tick, p.value, p.fraction) for p in lane.points], slot=at)
+        data = set_param_lane(data, obj, lane.param_index, [(p.tick, p.value, p.fraction, p.flags) for p in lane.points], slot=at)
     return data
 
 

@@ -12,6 +12,7 @@ from ._args import JSON_HELP, PROJECT_HELP
 from ..au.services.tables import load_table
 from ._automation_list import list_lanes
 from ._edit import CommandError, edit_copy, object_by_name
+from .services.regions.automation_ramp import fader_ramp, param_ramp
 from .services.regions.automation_write import clear_lane, copy_lane, set_lane, set_param_lane
 from .services.arrange.groups import FADER_IDS
 from .services.arrange.project_copy import find_project
@@ -39,6 +40,8 @@ def _lane(text: str) -> tuple[int, bool]:
     return lane
 
 
+RAMPED = (FADER_IDS["Volume"], FADER_IDS["Pan"])       # Logic draws no slope on Mute or Solo
+HELD_UNITS = ("bool", "indexed")                       # an AU table's switches and lists
 PARAM_LANE = re.compile(r"slot\s+(\d+)\s+(.+)", re.I)     # "slot 1 Threshold": a plug-in parameter lane
 
 
@@ -68,8 +71,8 @@ def _param_points(text: str, bars) -> list[tuple[int, float | bool]]:
 def _param_target(data: bytes, obj: int, track: str, slot: int, name: str):
     """The lane index of parameter ``name`` on insert ``slot`` of the channel track object
     ``obj`` is bound to, and a converter from its own value to a 0..1 point -> (plug-in, index,
-    convert(value) -> (point, note)). The slot is the mixer's, empty slots counted — the insert
-    number the lane carries."""
+    convert(value) -> (point, note), whether it holds a value to the next point). The slot is the
+    mixer's, empty slots counted — the insert number the lane carries."""
     from .services.mixer.binding import bound_channels
     from .services.stream.stream import HEADER
     from .services.mixer.plugin_params import load_tables, table_of
@@ -100,13 +103,15 @@ def _param_target(data: bytes, obj: int, track: str, slot: int, name: str):
         def native(value):
             if isinstance(value, bool) and not switch:
                 raise CommandError(f"{name} takes a number, not on/off; {table.name}'s {param.name} is not a switch")
+            if switch and not isinstance(value, bool):
+                raise CommandError(f"{name} takes on or off, not {value:g}; {table.name}'s {param.name} is a switch")
             point, units, landed, sampled = point_for(m, param.name, value)
             held = ""
             if not isinstance(value, bool):
                 if ends := past_ends(slider_by_name(m, param.name)[2], value):
                     held = f"; the slider runs {ends[0]:g}..{ends[1]:g}"
             return point, f"{landed:g} (unit {units:g}{'' if sampled else ', between sampled positions'}{held})"
-        return table.name, param.index - 1, native
+        return table.name, param.index - 1, native, switch or bool(param.choices)
     if identity and identity[0] == "au":
         from .services.translate.automation_remap import item_raw
         _t, subtype, manu = identity[1:]
@@ -129,21 +134,32 @@ def _param_target(data: bytes, obj: int, track: str, slot: int, name: str):
             if not lo <= stored <= hi:
                 raise CommandError(f"{name}: {float(value):g} is outside {lo:g}..{hi:g}")
             return ((stored - lo) / (hi - lo) if hi != lo else 0.0), f"{float(value):g}"
-        return f"{manu}/{subtype}", index, third
+        holds = item is not None and item.switch or any(e.get("unit") in HELD_UNITS for e in entries if e["id"] == index)
+        return f"{manu}/{subtype}", index, third, holds
     raise CommandError(f"{track} slot {slot}: not a plug-in this can address")
 
 
 def _apply_param(data: bytes, count, kind: str, track: str, slot: int, name: str, points: str, bars) -> tuple[bytes, str]:
     obj = object_by_name(data, track, count)
-    plugin, index, convert = _param_target(data, obj, track, slot, name)
+    plugin, index, convert, holds = _param_target(data, obj, track, slot, name)
     if kind == "clear":
         return set_param_lane(data, obj, index, [], slot=slot), f"{track}: slot {slot} {plugin} {name} cleared"
-    landed = [(tick, *convert(value)) for tick, value in _param_points(points, bars)]
+    asked = _param_points(points, bars)
+    landed = [(tick, *convert(value)) for tick, value in asked]
+    holds = holds or all(isinstance(value, bool) for _tick, value in asked)      # typed on / off: a switch, whatever its table says
     try:
-        data = set_param_lane(data, obj, index, [(t, p) for t, p, _n in landed], slot=slot)
+        lane = [(t, p) for t, p, _n in landed]
+        lane = lane if holds else param_ramp(lane)
+        data = set_param_lane(data, obj, index, lane, slot=slot)
     except ValueError as e:
         raise CommandError(str(e)) from None
-    return data, f"{track}: slot {slot} {plugin} {name} = {points.strip()} -> " + ", ".join(n for _t, _p, n in landed)
+    return data, f"{track}: slot {slot} {plugin} {name} = {points.strip()} -> " + ", ".join(n for _t, _p, n in landed) + _between(lane)
+
+
+def _between(lane) -> str:
+    """How many points of a lane Logic's slopes added."""
+    made = sum(len(p) > 2 and bool(p[3]) for p in lane)
+    return f", {made} point(s) between" if made else ""
 
 
 def _points(text: str, bars) -> list[tuple[int, int]]:
@@ -173,8 +189,10 @@ def _apply(data: bytes, count, kind: str, spec: str, bars) -> tuple[bytes, str]:
         target, _, points = spec.partition("=")
         track, _, lane = target.partition(":")
         fader, relative = _lane(lane)
-        data = set_lane(data, object_by_name(data, track.strip(), count), fader, _points(points, bars), relative=relative)
-        return data, f"{track.strip()}: {lane.strip()} = {points.strip()}"
+        made = _points(points, bars)
+        made = fader_ramp(made, fader) if fader in RAMPED else made
+        data = set_lane(data, object_by_name(data, track.strip(), count), fader, made, relative=relative)
+        return data, f"{track.strip()}: {lane.strip()} = {points.strip()}{_between(made)}"
     if kind == "copy":
         src, _, dst = spec.partition("->")
         track, _, lane = src.partition(":")
@@ -226,7 +244,7 @@ def register(sub) -> None:
     ap.add_argument("--all", action="store_true", help="list tracks whose folder holds no lane too")
     ap.add_argument("--json", action="store_true", help=JSON_HELP)
     ap.add_argument("--set", action=_Edit, metavar="TRACK:LANE=V@BAR,...",
-                    help="replace a lane's points: values 0-127 (Volume 90 and Pan 64 are unity), bars as the display shows them; "
+                    help="replace a lane's points, Volume, Pan and a plug-in parameter sloping from one to the next (one that takes on and off switches when typed so): values 0-127 (Volume 90 and Pan 64 are unity), bars as the display shows them; "
                          "lanes Volume, Pan, Mute, Solo, ±Volume — or `slot N NAME` for a plug-in parameter lane, its values in the "
                          "parameter's own unit (a table name for one of Logic's own, an AU parameter name or id for a third-party)")
     ap.add_argument("--copy", action=_Edit, metavar="TRACK:LANE->TRACK", help="the lane onto another track, replacing the target's")

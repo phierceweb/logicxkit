@@ -129,10 +129,10 @@ class NamesTest(Like, LikeLogic):
         self.assertEqual([f.name for f in read_audio_files(load(30))][-3:], ["v040-é.wav", "v040-\U0001f941.wav", "v040-日本.wav"])
 
 
-@_goldens.needs("regions-audio-edits-ours", "regions-audio-edits-resave-logic")
+@_goldens.needs("regions-audio-edits-ours", "regions-audio-edits-resave-logic-13-0")
 class LogicResavedAudioEditsTest(unittest.TestCase):
     def test_logic_kept_the_move_trim_split_mute_rename_loop_and_fades(self):
-        ours, logic = (project_data(_goldens.path(k)) for k in ("regions-audio-edits-ours", "regions-audio-edits-resave-logic"))
+        ours, logic = (project_data(_goldens.path(k)) for k in ("regions-audio-edits-ours", "regions-audio-edits-resave-logic-13-0"))
         self.assertEqual((validate_project(ours), validate_project(logic)), ([], []))
         self.assertEqual(facts(ours), facts(logic))
         self.assertEqual(entries(ours), entries(logic))

@@ -24,6 +24,7 @@ class RegionsCommandTest(unittest.TestCase):
         self.assertEqual(code, 0, text)
         line = next(ln for ln in text.splitlines() if ln.strip().startswith("2 "))
         self.assertIn("fade", line)
+        self.assertIn("gain +3.0 dB", line)
 
     def test_a_fade_on_a_midi_region_is_refused(self):
         code, text = run("regions", _goldens.path(BASE), "--fade-in", "1=500", "--out", self.out / "no")

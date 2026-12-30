@@ -56,10 +56,10 @@ class ChannelWordsTest(unittest.TestCase):
         self.assertEqual((_archives(data), _words(data)), ({}, {(2, 2)}))
         self.assertEqual(property_key_base(data), 5)
 
-    @_goldens.needs("instrument-fx-arpeggiator-logic", "instrument-fx-two-midi-logic")
+    @_goldens.needs("instrument-fx-arpeggiator-logic-13-0-1", "instrument-fx-two-midi-logic-13-0-1")
     def test_a_second_midi_effect_moves_the_place_up_a_key_with_or_without_an_archive(self):
         from logicxkit.logic.services.stream.stream import reassemble
-        for key, place in (("instrument-fx-arpeggiator-logic", 5), ("instrument-fx-two-midi-logic", 6)):
+        for key, place in (("instrument-fx-arpeggiator-logic-13-0-1", 5), ("instrument-fx-two-midi-logic-13-0-1", 6)):
             with self.subTest(key):
                 data = project_data(_goldens.path(key))
                 self.assertEqual((_words(data), property_key_base(data)), ({(2, 2)}, place))

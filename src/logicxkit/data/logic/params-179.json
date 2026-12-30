@@ -115,5 +115,5 @@
   "Characteristics",
   "Mode"
  ],
- "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved; 11 indices matched by value between stockfx-dr2-defaults and stockfx-dr2-spots, 0 by order. Popup rows unmapped."
+ "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved; 11 indices matched by value between stockfx-dr2-defaults and stockfx-dr2-spots-13-0, Logic 13.0's re-save of that save, 0 by order. Popup rows unmapped."
 }

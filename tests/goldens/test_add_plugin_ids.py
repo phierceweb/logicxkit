@@ -17,7 +17,7 @@ from logicxkit.logic.services.mixer.transplant import ID_TAIL, ID_WINDOW, channe
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
-KEY = "autoset-resave-logic"
+KEY = "autoset-resave-logic-13-0"
 
 
 def _eq_ids(data: bytes) -> list[bytes]:
@@ -41,7 +41,7 @@ class FreshIdTest(unittest.TestCase):
         self.assertNotIn(eq.raw[HEADER:][-ID_WINDOW:-ID_TAIL], ids)
 
 
-@_goldens.needs("addplugin-ids-shared-mine", "addplugin-ids-shared-logic")
+@_goldens.needs("addplugin-ids-shared-mine", "addplugin-ids-shared-logic-13-0")
 class LogicsOwnIdTest(unittest.TestCase):
     """Two Channel EQs written with one id came back from Logic with a fresh id on one of them:
     the bytes Logic rewrote hold every offset the packaged donor stamps (it rewrote one more, 419)."""
@@ -56,7 +56,7 @@ class LogicsOwnIdTest(unittest.TestCase):
             return {i for i in range(len(a) - ID_WINDOW, len(a) - ID_TAIL) if a[i] != b[i]}
 
         self.assertEqual(differing("addplugin-ids-shared-mine"), set())
-        self.assertLessEqual(set(eq.id_offsets), differing("addplugin-ids-shared-logic"))
+        self.assertLessEqual(set(eq.id_offsets), differing("addplugin-ids-shared-logic-13-0"))
 
 
 if __name__ == "__main__":

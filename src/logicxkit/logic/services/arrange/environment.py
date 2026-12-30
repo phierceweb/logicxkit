@@ -10,10 +10,14 @@
                  `typed_for_format` writes the format's own
     +16    u32   object id — what a `karT` row's +8 points at
     +38    u32   parent: the object id of the stack this track was dragged into (0 = never)
+    +45    u8    bit 0: the name is the user's; bit 7: automation Trim
+    +63    u8    the automation mode: 1 Read, 2 Touch, 3 Latch, 4 Write, bit 7 set while automation is off
+                 (`automation-d01-lane-13-0-1-logic` to `automation-d10-relative-13-0-1-logic`)
     +80    u8    1 on the selected object only (`selection.py`)
     +82    u32   per-object stamp: a fresh object gets its pattern's plus the pattern's +86;
                  on a channel insert every object above the pattern's moves up by 66
     +86    u16   0x42 on a fresh object
+    +96    u8    bit 2: automation Relative
     +154   u8    kind; 0 marks a grouping object (stack folders, Logic's Preview/Click/Master)
     +155   u8    track colour, a palette index (drums 96, guitars 81; a recolour moved 96 -> 64)
     +158   u16   name length in bytes, the UTF-8 name follows (padded to an even length)

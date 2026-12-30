@@ -1,6 +1,6 @@
 """`add-plugin` appending to an instrument channel Logic laid out itself: on Logic's own save
 of an instrument with one effect the effect sits two keys under the reference, where the
-headroom grow must leave it; the append lands after it, once (`instrument-es2-over-chromaglow-logic`)."""
+headroom grow must leave it; the append lands after it, once (`instrument-es2-over-chromaglow-logic-13-0-1`)."""
 
 import unittest
 
@@ -14,7 +14,7 @@ from logicxkit.logic.services.stream.validate import validate_project
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
-KEY = "instrument-es2-over-chromaglow-logic"
+KEY = "instrument-es2-over-chromaglow-logic-13-0-1"
 LABEL = "Inst 1"
 
 

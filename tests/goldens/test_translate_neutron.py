@@ -49,8 +49,8 @@ class NeutronReadTest(unittest.TestCase):
         self.assertEqual([b.label() for b in read_settings(payload, by_family["eq"]).bands], facts["bands"])
 
 
-@_goldens.needs("neutron-dialled", "neutron-comp", "neutron-comp-resave-logic", "neutron-gate", "neutron-gate-resave-logic",
-                "neutron-eq", "neutron-eq-resave-logic")
+@_goldens.needs("neutron-dialled", "neutron-comp", "neutron-comp-resave-logic-13-0", "neutron-gate", "neutron-gate-resave-logic-13-0",
+                "neutron-eq", "neutron-eq-resave-logic-13-0")
 class NeutronCarryTest(unittest.TestCase):
     def _carried(self, family: str, ours: str, resave: str):
         source = _payload("neutron-dialled")
@@ -62,7 +62,7 @@ class NeutronCarryTest(unittest.TestCase):
         return planned, written, shown
 
     def test_the_compressor(self):
-        planned, written, shown = self._carried("compressor", "neutron-comp", "neutron-comp-resave-logic")
+        planned, written, shown = self._carried("compressor", "neutron-comp", "neutron-comp-resave-logic-13-0")
         self.assertEqual((planned["Threshold"], planned["Ratio"], planned["Attack"], planned["Release"]), (-20.0, 2.9, 26.0, 120.0))
         self.assertAlmostEqual(written.values["ratio"], 2.9, places=5)
         for name, vocab in (("Threshold", "threshold"), ("Ratio", "ratio"), ("Attack", "attack"), ("Release", "release"), ("Make Up", "make_up"), ("Mix", "mix")):
@@ -70,14 +70,14 @@ class NeutronCarryTest(unittest.TestCase):
                 self.assertAlmostEqual(_number(shown[name]), written.values[vocab], places=1)
 
     def test_the_gate(self):
-        planned, written, shown = self._carried("gate", "neutron-gate", "neutron-gate-resave-logic")
+        planned, written, shown = self._carried("gate", "neutron-gate", "neutron-gate-resave-logic-13-0")
         self.assertEqual((planned["Threshold"], planned["Hold"], planned["Hysteresis"]), (-100.0, 250.0, -0.5))
         for name, vocab in (("Threshold", "threshold"), ("Hysteresis", "hysteresis"), ("Attack", "attack"), ("Hold", "hold"), ("Release", "release")):
             with self.subTest(name):
                 self.assertAlmostEqual(_number(shown[name]), written.values[vocab], places=1)
 
     def test_the_eq(self):
-        planned, written, shown = self._carried("eq", "neutron-eq", "neutron-eq-resave-logic")
+        planned, written, shown = self._carried("eq", "neutron-eq", "neutron-eq-resave-logic-13-0")
         self.assertEqual((planned["Peak 1 Frequency"], planned["High Shelf Gain"], planned["Peak 2 Q-Factor"]), (150.0, 3.0, 4.0))
         on = {b.shape: b for b in written.bands if b.on}
         self.assertEqual(sorted(on), ["bell", "high_shelf"])

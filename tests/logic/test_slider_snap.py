@@ -29,7 +29,7 @@ class LinearRowSnapTest(unittest.TestCase):
     def test_a_value_between_samples_lands_on_the_lines_unit_half_up(self):
         """Compressor Threshold is sampled every few units: -46.75 sits at unit 6.5 of its -50..0
         line and goes to unit 7, -46.5, by the half-up single-precision rule; Logic's re-save of these
-        very values kept them so (`slider-linear-resave-logic`, `tests/goldens/test_slider_maps.py`)."""
+        very values kept them so (`slider-linear-resave-logic-13-0-1`, `tests/goldens/test_slider_maps.py`)."""
         comp = MAPS["Compressor"]
         self.assertEqual(linear_unit(slider_curve(comp, "Threshold"), -46.75), 7.0)
         self.assertEqual(snap(comp, "Threshold", -46.75), -46.5)
@@ -148,7 +148,7 @@ class ChoiceWordTest(unittest.TestCase):
 class SetPathTest(unittest.TestCase):
     """`grid_value`, the `--set` and chains path, lands where `snap` does, the vocabulary item's step
     aside on a measured row (Logic kept a knee 0.85 as 0.9, a threshold -46.75 as -46.5,
-    `slider-linear-resave-logic`)."""
+    `slider-linear-resave-logic-13-0-1`)."""
 
     def test_set_lands_on_the_sliders_unit_not_the_vocabularys_step(self):
         comp = MAPS["Compressor"]

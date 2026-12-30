@@ -54,7 +54,7 @@ class TranslationGridTest(unittest.TestCase):
 
     def test_the_band_planners_take_the_sliders_unit_too(self):
         """An EQ gain 1.55 lands on 1.5 in Channel EQ and Linear Phase EQ (Logic kept Channel EQ's
-        1.55 as 1.5, `slider-linear-resave-logic`); a Multipressor threshold lands where `--set` does."""
+        1.55 as 1.5, `slider-linear-resave-logic-13-0-1`); a Multipressor threshold lands where `--set` does."""
         from logicxkit.logic.services.mixer.slider import grid_value
         from logicxkit.logic.services.translate.translate_eq import Band, plan_bands
         from logicxkit.logic.services.translate.translate_mb import _gridded

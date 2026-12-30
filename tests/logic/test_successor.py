@@ -224,6 +224,14 @@ class LaneTest(unittest.TestCase):
                                  (new, f"insert 2 parameter {new}", 2, False, []))
                 self.assertEqual(got.points, lane(old, 0.0, 0.3125, 1.0).points)
 
+    def test_a_ramp_point_and_a_curve_that_is_off_stay_so(self):
+        points = (Point(0, 0.0), Point(960, 0.3125, 77, ramp=True), Point(1920, 1.0, curve_off=True))
+        for old in (1, 17, 29):
+            got = carry_lane(Lane("", None, old, points, False, slot=2), {**pro_c_2_state(random.Random(4)), **EXPERT_ON}, successor(), [])
+            with self.subTest(old=old):
+                self.assertEqual([(p.tick, p.fraction, p.ramp, p.curve_off) for p in got.points],
+                                 [(p.tick, p.fraction, p.ramp, p.curve_off) for p in points])
+
     def test_an_indexed_lane_lands_on_the_index_of_the_same_name(self):
         cases = {0: (0, 7, STYLES, 13), 16: (21, 1, {0: 0, 1: 1}, 3), 22: (38, 8, {i: i for i in range(9)}, 9),
                  28: (46, 5, SHAPES, 9), 31: (56, 8, {i: i for i in range(9)}, 9), 40: (94, 2, {0: 0, 1: 1, 2: 2}, 5),

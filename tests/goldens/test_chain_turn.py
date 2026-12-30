@@ -27,9 +27,9 @@ from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
 MONO_CHAIN = "stockfx-dynamics2-mono"                 # Audio 1, mono: seven of Logic's effects
-ADDED = "addplugin-fuzzwah-mono-logic"                # Logic's re-save of a Fuzz-Wah added after them
-TURNED = (ADDED, ADDED + "-12-4", ADDED + "-13-0", "stockfx-dist-mono", "stockfx-dist-mono-12-4",
-          "stockfx-dist-mono-13-0", "proc3-other-track-ours-resave-13-0-logic", "monochain-rotor-last-13-0-logic",
+ADDED = "addplugin-fuzzwah-mono-logic-13-0"           # Logic's re-save of a Fuzz-Wah added after them
+TURNED = (ADDED, "stockfx-dist-mono", "stockfx-dist-mono-13-0", "proc3-other-track-ours-resave-13-0-logic",
+          "monochain-rotor-last-13-0-logic",
           "monochain-fuzzwah-added-ours-resave-13-0-logic", "monochain-fuzzwah-to-rotor-ours-resave-13-0-logic",
           "monochain-limiter-ahead-ours-resave-13-0-logic")
 MENU_BASE = "stockfx-dynamics2-mono-13-0"             # the chain Logic 13.0's slot menu was driven on
@@ -39,7 +39,7 @@ MENU_LAST = {"Fuzz-Wah": "monochain-fuzzwah-last-13-0-logic", "Spectral Gate": "
 MENU_AHEAD = "monochain-fuzzwah-slot4-13-0-logic"     # a Fuzz-Wah chosen in an empty slot, mono effects after it
 STAYED_MONO = (MENU_LAST["Fuzz-Wah"], MENU_LAST["Spectral Gate"], MENU_AHEAD, "monochain-fuzzwah-removed-13-0-logic",
                "monochain-fuzzwah-to-limiter-13-0-logic")
-KEPT = ADDED + "-13-0"                                # this tool's stereo Fuzz-Wah kept by Logic after a mono chain
+KEPT = ADDED                                          # this tool's stereo Fuzz-Wah kept by Logic after a mono chain
 # this tool's edit of KEPT -> (Logic 13.0's Save As of it with no change, Logic's own edit of KEPT)
 RE_SAVED = {"monochain-fuzzwah-removed-ours-13-0": ("monochain-fuzzwah-removed-ours-resave-13-0-logic",
                                                     "monochain-fuzzwah-removed-13-0-logic"),

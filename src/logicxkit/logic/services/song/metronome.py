@@ -8,8 +8,9 @@ there that Logic leaves alone, and so does the writer):
 
     +224  bit 0 Click while playing (the bar's Metronome button, `modes.py`), bit 1 set =
           Click while recording OFF, bit 3 Simple mode, bit 7 set = Polyphonic clicks OFF
-    +223  bit 1 Automatically colorize takes          +227  bit 1 Automatically erase
-          duplicates, bit 5 Allow tempo change recording, bit 6 set = MIDI data reduction OFF
+    +223  bit 1 Automatically colorize takes under Logic 12; Logic 13.0.1 keeps that box among its
+          own settings and leaves the bit as it was (`settings-p05-13-0-1-logic`), so it is not read
+    +227  bit 1 Automatically erase duplicates, bit 5 Allow tempo change recording, bit 6 set = MIDI data reduction OFF
     +284  1 = Pre-roll, 0 = Count-in (the Recording pane's radio)     +122  u32 pre-roll
           time, 10000 per second
     +516  four 32-byte Audio Click (Klopfgeist) rows — Bar, Beat, Group, Division — with the
@@ -31,7 +32,7 @@ import struct
 from ..stream.stream import HEADER, project_records, reassemble
 from .settings import MIRROR, edit_song
 
-FLAGS_AT, TAKES_AT, RECORDING_AT, PREROLL_AT, PREROLL_TIME_AT = 224, 223, 227, 284, 122
+FLAGS_AT, RECORDING_AT, PREROLL_AT, PREROLL_TIME_AT = 224, 227, 284, 122
 KLOPFGEIST_AT, KLOPFGEIST_ROW, KLOPFGEIST_ROWS = 516, 32, ("Bar", "Beat", "Group", "Division")
 CLICK_TYPES, CLICK_SIZE, CLICK_ROWS_AT, CLICK_ROW = {1000, 512}, 414, 180, 48      # the type word: Logic 12's, Logic 13.0's
 CLICK_ROWS = ("Bar", "Beat", "Division", "Group")
@@ -40,7 +41,6 @@ BITS: dict[str, tuple[int, int, bool]] = {          # name -> (payload offset, m
     "Click while recording": (FLAGS_AT, 0x02, True),
     "Simple mode": (FLAGS_AT, 0x08, False),
     "Polyphonic clicks": (FLAGS_AT, 0x80, True),
-    "Automatically colorize takes": (TAKES_AT, 0x02, False),
     "Automatically erase duplicates": (RECORDING_AT, 0x02, False),
     "Allow tempo change recording": (RECORDING_AT, 0x20, False),
     "MIDI data reduction": (RECORDING_AT, 0x40, True),
@@ -48,6 +48,7 @@ BITS: dict[str, tuple[int, int, bool]] = {          # name -> (payload offset, m
 }
 MIRRORED = {FLAGS_AT}
 PREROLL = "Pre-roll seconds"
+LOGICS_OWN = "Automatically colorize takes"         # a box of the pane that Logic 13 keeps in no project
 
 
 def _song(data: bytes) -> bytes:

@@ -117,13 +117,13 @@ class PlanAsWrittenTest(unittest.TestCase):
         self.assertIn("automation point(s) with it", plan)
 
 
-@_goldens.needs("trk-neutron-ours", "trk-neutron-resave-logic", "trk-sonible-ours", "trk-sonible-resave-logic")
+@_goldens.needs("trk-neutron-ours", "trk-neutron-resave-logic-13-0", "trk-sonible-ours", "trk-sonible-resave-logic-13-0")
 class LogicShowedTest(unittest.TestCase):
     def test_the_derived_eq_and_compressor_read_as_written_and_the_bypasses_were_kept(self):
         import re
         data = project_data(_goldens.path("trk-neutron-ours"))
         self.assertEqual([n for n, _b in _chain(data, "Audio 2")], _goldens.entry("trk-neutron-ours")["facts"]["chain"])
-        shown = _goldens.entry("trk-neutron-resave-logic")["facts"]["shown"]
+        shown = _goldens.entry("trk-neutron-resave-logic-13-0")["facts"]["shown"]
         slots = channel_slots(data, owner_by_label(data, "Audio 2"))
         eq, comp = slots[3].raw[HEADER:], slots[4].raw[HEADER:]
         bands = {b.shape: b for b in read_settings(eq, map_for(eq, MAPS)).bands if b.on}
@@ -133,7 +133,7 @@ class LogicShowedTest(unittest.TestCase):
         for name, vocab in (("Threshold", "threshold"), ("Ratio", "ratio"), ("Attack", "attack"), ("Release", "release"), ("Make Up", "make_up"), ("Mix", "mix")):
             with self.subTest(name):
                 self.assertAlmostEqual(float(re.match(r"[-+]?\d+(?:\.\d+)?", shown["Compressor@3"][name]).group()), values[vocab], places=3)
-        for key in ("trk-sonible-ours", "trk-sonible-resave-logic"):
+        for key in ("trk-sonible-ours", "trk-sonible-resave-logic-13-0"):
             data = project_data(_goldens.path(key))
             for label, chain in _goldens.entry(key)["facts"]["chains"].items():
                 with self.subTest(key=key, label=label):

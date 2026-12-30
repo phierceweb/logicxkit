@@ -5,7 +5,7 @@ A new region is Logic's own (packaged `midi-region-12.3.1.json`): its sequence t
 the last table-slotted triple with a fresh id and the next free slot, its name re-stamped at
 `+16`, its length at `+60` and its track object at `+204` past the name's padded end (the words
 after the name move with it, as the longer names in the `sessionplayer-*` and
-`midi-import-resave` goldens show); the song container gets the 80-byte entry in tick order
+`midi-import-resave-logic` goldens show); the song container gets the 80-byte entry in tick order
 (`+4` the start with bar 1 at 34560, `+16` the object, `+20` the row, `+32` the slot); the
 registry gets the slot pair; the track's arrange row gains the content flags (`tracklist.with_content`), which
 Logic's re-save of a region write lacking them sets. A note is two 16-byte lines spliced into the region's sequence in

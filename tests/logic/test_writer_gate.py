@@ -50,7 +50,7 @@ class LevelsToTest(unittest.TestCase):
                             side_effect=lambda s, d, by: (d + b"JUNK", {"matched": 0, "changed": [], "unchanged": 0, "unmatched": []})), \
                  mock.patch("builtins.print"):
                 rc = cmd_levels(Namespace(project=str(src), to=str(dst), out=str(root / "out"),
-                                          by="owner", json=False, fader=None, pan=None))
+                                          by="owner", json=False, fader=None, pan=None, ride=None))
             self.assertEqual(rc, 1)
             self.assertFalse((root / "out").exists() and any((root / "out").iterdir()))
 
@@ -60,7 +60,7 @@ class LevelsToTest(unittest.TestCase):
             src, dst = bundle(root, "Src", session()), bundle(root, "Dst", quiet_fader())
             with mock.patch("builtins.print"):
                 rc = cmd_levels(Namespace(project=str(src), to=str(dst), out=str(root / "out"),
-                                          by="owner", json=False, fader=None, pan=None))
+                                          by="owner", json=False, fader=None, pan=None, ride=None))
             self.assertEqual(rc, 0)
             out = (root / "out/Dst.logicx/Alternatives/000/ProjectData").read_bytes()
             self.assertEqual(read_levels(out)[0]["fader"], 90)
@@ -230,7 +230,7 @@ class LevelsSourceTest(unittest.TestCase):
             with mock.patch("builtins.print") as printed:
                 rc = cmd_levels(Namespace(project=str(root / "nope.logicx"), to=str(dst),
                                           out=str(root / "out"),
-                                          by="owner", json=False, fader=None, pan=None))
+                                          by="owner", json=False, fader=None, pan=None, ride=None))
             self.assertEqual(rc, 2)
             self.assertTrue(any("nope.logicx" in str(c) for c in printed.call_args_list), printed.call_args_list)
 

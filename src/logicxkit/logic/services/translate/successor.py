@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ....au.services.aupreset import parse_au_state
@@ -25,7 +25,7 @@ from ....au.services.austate_write import patch_ffbs, replace_data
 from ....au.services.embed import find_au_plists
 from ....au.services.ffp import parse_ffp
 from ....utils.data import data_dirs
-from ..regions.automation import Lane, Point
+from ..regions.automation import Lane
 from .automation_remap import rewrite_lanes
 
 Component = tuple[str, str, str]
@@ -207,7 +207,7 @@ def carry_lane(lane: Lane, pairs: dict[int, float], s: Successor, notes: list[st
     if (why := s.held(p, *s.gates(pairs))) is not None:
         notes.append(f"lane {lane.parameter} ({p.name}): {why}; dropped")
         return None
-    points = tuple(Point(pt.tick, p.point(pt.value), pt.fraction) for pt in lane.points)
+    points = tuple(replace(pt, value=p.point(pt.value)) for pt in lane.points)
     return Lane(f"insert {lane.slot or 1} parameter {p.to}", None, p.to, points, lane.region, slot=lane.slot)
 
 

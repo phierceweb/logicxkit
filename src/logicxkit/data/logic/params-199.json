@@ -70,5 +70,5 @@
  "unmapped": [
   "Gain Reduction"
  ],
- "evidence": "Logic 12.4 Controls view over instrument-params-limiter-*: 6 parameters named \u2014 3 matched by the number shown, 2 by one save per row, Limiter Mode by one save of its popup. 1 row unmapped: Gain Reduction, a meter. Limiter Mode placed at word 8 by one save of its popup, Precision (1) -> Legacy (0) (master-lim-mode-logic, Logic 12.4, 2026-10-30)."
+ "evidence": "Logic 12.4 Controls view over instrument-params-limiter-*: 6 parameters named \u2014 3 matched by the number shown, 2 by one save per row, Limiter Mode by one save of its popup. 1 row unmapped: Gain Reduction, a meter. Limiter Mode placed at word 8 by one save of its popup, Precision (1) -> Legacy (0) (Logic 12.4, 2026-10-30, kept as Logic 13.0.1's save of it, master-lim-mode-logic-13-0-1)."
 }

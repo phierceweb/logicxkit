@@ -3,7 +3,7 @@
  "plugin": "Noise Gate",
  "type": 179,
  "variant": 728,
- "evidence": "Logic's Noise Gate by its measured table (params-179.json), 2026-09-22. Steps from the one-unit moves in stockfx-dr2-spots (threshold and reduction 1 dB, hysteresis 0.5 dB); attack, hold, release and the cutoffs move on the knobs' own positions (a written 350 ms release came back 351, translate-sonible-resave-logic) and are written as read. `automation`: each parameter's slider units per 1.0 of automation and its slider's values by position, read in Logic's Controls view (2026-09-23).",
+ "evidence": "Logic's Noise Gate by its measured table (params-179.json), 2026-09-22. Steps from the one-unit moves in stockfx-dr2-spots-13-0 (threshold and reduction 1 dB, hysteresis 0.5 dB); attack, hold, release and the cutoffs move on the knobs' own positions (a written 350 ms release came back 351, translate-sonible-resave-logic-13-0) and are written as read. `automation`: each parameter's slider units per 1.0 of automation and its slider's values by position, read in Logic's Controls view (2026-09-23).",
  "items": {
   "threshold": {
    "param": "Threshold",

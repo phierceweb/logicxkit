@@ -11,7 +11,8 @@ WRITER_ROWS = (
                "A channel's width and the build of every plug-in on it, measured across real sessions "
                "and a Logic-written stereo bus; two auxes made stereo on two templates came back "
                "stereo from Logic's re-save, slots included (2026-09-08)"
-               ". Measured on a Logic 13.0 save (2026-11-12, `width-ours-resave-13-0-logic`): `--stereo` reads as written after Logic 13.0's re-save, but 13.0 rewrote the channel record's `+94`/`+95` (→ 0xFFFF) and cleared four bytes at `+185`..`+194`: the channel's input, a single one left on a stereo track, which Logic dropped. Logic's own channel-mode button moves the three width bytes and the byte of the input's UUID that makes Input 1 the pair Input 1-2, and back (`width-toggle-stereo-13-0-logic`, `width-toggle-mono-13-0-logic`, 2026-11-23); the writer makes an audio track's input follow its width the same way — the pair that starts at its input, or the pair's first input — and leaves the track with no input where the project holds no such input channel, as for a pair's second input: no button press on `Input 2` is measured. Logic 13.0 re-saved a track made stereo that way, and an aux fed by a bus, with every record as written but the Klopfgeist byte (`width-fresh-ours-resave-13-0-logic`, `width-aux-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Measured on a Logic 13.0 save (2026-11-12, `width-ours-resave-13-0-logic`): `--stereo` reads as written after Logic 13.0's re-save, but 13.0 rewrote the channel record's `+94`/`+95` (→ 0xFFFF) and cleared four bytes at `+185`..`+194`: the channel's input, a single one left on a stereo track, which Logic dropped. Logic's own channel-mode button moves the three width bytes and the byte of the input's UUID that makes Input 1 the pair Input 1-2, and back (`width-toggle-stereo-13-0-logic`, `width-toggle-mono-13-0-logic`, 2026-11-23); the writer makes an audio track's input follow its width the same way — the pair that starts at its input, or the pair's first input — and leaves the track with no input where the project holds no such input channel, as for a pair's second input: no button press on `Input 2` is measured. Logic 13.0 re-saved a track made stereo that way with every record as written but the Klopfgeist byte (`width-fresh-ours-resave-13-0-logic`); Logic 13.0.1 re-saved an aux fed by a bus, made mono and then stereo again, at the width written and on its bus, with one word changed, the bus's number, which counts from another base on a mono aux (2026-12-28, `width-aux-mono-ours-resave-13-0-1`, `width-aux-stereo-ours-resave-13-0-1`); the writer sets that number, and in a fresh write of each the aux's "
+               "channel record is Logic's re-save's", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("tempo",), "CONFIRMED", "yes, on a copy",
                "Reads matched every project's LCD, ramps and steps included; `--set 180` showed 180 on "
                "Logic's LCD and survived its re-save (2026-09-06); "
@@ -54,7 +55,7 @@ WRITER_ROWS = (
                "and its chain matched, 2026-12-19). `--set` writes the same names into one slot: one of Logic's "
                "own through its table, each value held to its measured slider's ends and put where the slider keeps "
                "it — a linear row's unit by Logic's single-precision arithmetic, a knob row's nearer sampled "
-               "position (`snap-*`, `slider-linear-resave-logic`, `slider-midpoints-resave-logic`; Logic 13.0.1's "
+               "position (`snap-*`, `slider-midpoints-resave-logic`; Logic 13.0.1's "
                "saves of the slider copies hold the same positions, 2026-12-23, `slider-linear-resave-logic-13-0-1`, "
                "`slider-midpoints-resave-logic-13-0-1`), "
                "FabFilter's pairs or binary state patched in place inside the record's plist at the same "
@@ -105,7 +106,7 @@ WRITER_ROWS = (
                "One of Logic's own instruments from the library goes into an empty slot 1 as it was saved, "
                "the channel's input byte following it and the channel's width too when no effect comes "
                "after: that is Logic's own slot and the channel record's width bytes (+78, +86, +123) for "
-               "all 27 (`instrument-*-logic`) and over an effect (`instrument-es2-over-chromaglow-logic`); "
+               "all 27 (`instrument-*-logic`) and over an effect (`instrument-es2-over-chromaglow-logic-13-0-1`); "
                "the load-state bytes Logic's own load sets (+160, and +109 on the Studio Horns and "
                "Strings) are left. The track's Smart Controls are left as they were, where Logic's own "
                "load maps them: Logic 12.4 opened six such copies with the instrument in its slot and "
@@ -128,7 +129,7 @@ WRITER_ROWS = (
                "The donor is stamped as `transplant` "
                "stamps one (owner, key, index, width for Logic's own, id, bypass, the side chain "
                "`--side-chain NAME` asks for by name, none otherwise — Logic showed a written one "
-               "in the plug-in header and re-saved it as written, `sidechain-ours-resave-logic`), "
+               "in the plug-in header and re-saved it as written, `sidechain-ours-resave-logic-13-0`), "
                "the slots from "
                "that position on move down a key, header key and +6 index both, and the "
                "channel's Smart Control mappings move with them (without that Logic reset the "
@@ -146,9 +147,9 @@ WRITER_ROWS = (
                "re-saved such a write where an `Inst` channel's chain is the highest. On a "
                "project with no strip or patch at the reference's key an effect after an `Inst` channel's "
                "instrument lands where Logic's own insert puts it, the reference included "
-               "(`instrument-fx-chromaglow-logic`), and a slot past the fifteenth audio effect slot "
+               "(`instrument-fx-chromaglow-logic-13-0-1`), and a slot past the fifteenth audio effect slot "
                "is refused, as is one that would reach one of the channel's MIDI effects more than two keys "
-               "under the reference (`instrument-fx-three-midi-logic`). On a mono audio channel holding only mono "
+               "under the reference (`instrument-fx-three-midi-logic-13-0-1`). On a mono audio channel holding only mono "
                "effects of Logic's own a Rotor Cabinet or EVOC 20 Filterbank after them is written as Logic's slot "
                "menu inserts it, Mono → Stereo with the channel record reading stereo (Logic 13.0, 2026-12-13, "
                "`monochain-rotor-last-13-0-logic`; 2026-09-22, `stockfx-dist-mono`), and a Fuzz-Wah or Spectral Gate "
@@ -223,7 +224,7 @@ WRITER_ROWS = (
                "110 ms, +3 dB, knee 0.1, 80 % and kept so on re-save (`translate-*`, 2026-09-22) — its "
                "own grids, which the map rounds to; attack and release sit on their knobs' positions and "
                "are written as read (a smart:comp 2 into a Compressor and a smart:gate into a Noise Gate "
-               "came back the same way, `translate-sonible-resave-logic`). "
+               "came back the same way, kept as Logic 13.0's re-save of it, `translate-sonible-resave-logic-13-0`). "
                "Knee is approximate (dB/72); Pro-C 2's look-ahead, range, hold and style have no "
                "analogue and are reported, not guessed, as is the Compressor's circuit the other way; its auto "
                "gain is reported too, the Compressor's own Auto Gain (Off, 0 dB, -12 dB) not being matched to it; "
@@ -280,7 +281,9 @@ WRITER_ROWS = (
                "Every id measured on fifty single-toggle saves (2026-09-04); a bar copied whole "
                "onto another project came up in Logic with that set. Both display-state files written"
                ". On a Logic 13.0 save (format 2514) `--show Library --hide Pause` was re-saved by Logic 13.0 with every record and the display state as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-13, `controlbar-ours-resave-13-0-logic`)"
-               ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte (`controlbar-from-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte "
+               "(`controlbar-from-ours-resave-13-0-logic`). Beats & Project (Large), chosen on Logic 13.0.1's control "
+               "bar, is stored as the display mode read here by that name (2026-12-30, `controlbar-display-large-13-0-1-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("group",), "CONFIRMED", "yes",
                "Every box and the member events measured on twenty-eight single-change saves "
                "(2026-09-05); the writer reproduces six of Logic's saves byte for byte, and a "

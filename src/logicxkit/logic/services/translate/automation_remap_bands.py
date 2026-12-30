@@ -4,8 +4,9 @@ lane names a band and a field, carried onto the band the plan assigned it."""
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
-from ..regions.automation import Lane, Point
+from ..regions.automation import Lane
 from ..mixer.plugin_params import Table
 from ..mixer.slider import SWITCH_PER, along, interp, point_at, slider_by_name, units_at
 from .translate import Map
@@ -153,7 +154,7 @@ def carry_band_lane(lane: Lane, src: Map, dst: Map, src_table: Table | None, dst
     src_param = None if src.component else _slots(src)[number - 1].get(field)
     dst_param = None if dst.component else placement.get(target_field)
     try:
-        points = tuple(Point(p.tick, band_to_point(dst, target_field, band_to_vocab(src, field, p.value, src_param), dst_param), p.fraction)
+        points = tuple(replace(p, value=band_to_point(dst, target_field, band_to_vocab(src, field, p.value, src_param), dst_param))
                        for p in lane.points)
     except ValueError as e:
         notes.append(f"lane {lane.parameter} (band {number} {field}): {e}; dropped")

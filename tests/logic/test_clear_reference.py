@@ -21,7 +21,7 @@ from logicxkit.logic.services.stream.stream import HEADER, project_records
 
 SAVES = ("strip-reference-library-logic", "strip-reference-chains-resave-logic", "strip-reference-library-13-0-logic",
          "retrack-map-ours-resave-13-0-logic")
-TEMPLATE, SONG = "stockfx-dist-defaults-12-4", "strip-reference-library-logic"
+TEMPLATE, SONG = "stockfx-dist-defaults-13-0", "strip-reference-library-logic"
 STAYS = "it stays: the run does not replace this channel's chain"
 
 

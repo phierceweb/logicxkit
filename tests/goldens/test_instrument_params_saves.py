@@ -6,6 +6,7 @@ import json
 import unittest
 
 import _goldens
+from _goldens import staged
 from _instparams import CODED, ROWS, _block, _payload, _series, _series_of, _slug_and_prefix, _unit_scaled, _word
 from logicxkit.logic.services.mixer.plugin_names import PLUGIN_NAMES
 from logicxkit.logic.services.mixer.plugin_params import int_word, load_tables, table_for
@@ -35,7 +36,7 @@ class CodedSavesTest(unittest.TestCase):
         for key in CODED:
             with self.subTest(key):
                 slug, prefix = _slug_and_prefix(key)
-                defaults = f"{prefix}{slug}-defaults"
+                defaults = staged(f"{prefix}{slug}-defaults")
                 before = _block(project_data(_goldens.path(defaults)), _channel(defaults), defaults)
                 table = table_for(self.tables, before[0], before[1])
                 coded = [p for p in table.params if p.evidence == "code"]
@@ -54,13 +55,13 @@ class CodedSavesTest(unittest.TestCase):
         record (ES2's MM9 Source moved Env2 Decay's word, 99 to 160): its row is placed by no code."""
         for key in CODED:
             slug, prefix = _slug_and_prefix(key)
-            defaults = f"{prefix}{slug}-defaults"
+            defaults = staged(f"{prefix}{slug}-defaults")
             head = _block(project_data(_goldens.path(defaults)), _channel(defaults), defaults)
             table = table_for(self.tables, head[0], head[1])
             if table is None or table.state == "text":
                 continue
             bits, codes = _goldens.fact(key, "bits"), _goldens.fact(key, "codes")
-            saves = [key] + [f"{prefix}{slug}-{_series_of(key)}{b}" for b in range(bits)]
+            saves = [key] + [staged(f"{prefix}{slug}-{_series_of(key)}{b}") for b in range(bits)]
             series = [_block(project_data(_goldens.path(k)), _channel(defaults), defaults)[2] for k in saves]
             n = min(map(len, series))
             carried: dict[int, list[int]] = {}
@@ -89,9 +90,9 @@ class CodedSavesTest(unittest.TestCase):
         superseded: set[tuple[str, str]] = set()
         for key in CODED:
             slug, prefix = _slug_and_prefix(key)
-            defaults = f"{prefix}{slug}-defaults"
+            defaults = staged(f"{prefix}{slug}-defaults")
             bits, codes = _goldens.fact(key, "bits"), _goldens.fact(key, "codes")
-            saves = [key] + [f"{prefix}{slug}-{_series_of(key)}{b}" for b in range(bits)]
+            saves = [key] + [staged(f"{prefix}{slug}-{_series_of(key)}{b}") for b in range(bits)]
             payloads = [_payload(project_data(_goldens.path(k)), _channel(defaults), defaults) for k in saves]
             head = _block(project_data(_goldens.path(key)), _channel(defaults), defaults)
             table = table_for(self.tables, head[0], head[1])
@@ -109,7 +110,7 @@ class CodedSavesTest(unittest.TestCase):
         self.assertEqual(sorted(superseded - held), [], "a superseded row no other series moves on its code")
 
 
-SPOTS = tuple(k for k, e in _goldens._read(_goldens.PUBLIC).items() if k.endswith("-spots") and isinstance(e, dict))
+SPOTS = tuple(staged(k) for k in _goldens.names() if k.endswith("-spots"))
 
 
 @_goldens.needs(*SPOTS)
@@ -171,7 +172,7 @@ class OneRowSavesTest(unittest.TestCase):
         for key in ROWS:
             with self.subTest(key):
                 slug, _name = _series(key)
-                defaults = f"instrument-params-{slug}-defaults"
+                defaults = staged(f"instrument-params-{slug}-defaults")
                 head = _block(project_data(_goldens.path(defaults)), _channel(defaults), defaults)
                 table = table_for(self.tables, head[0], head[1])
                 stem = f"params-{head[0]}" if table.variant is None or table.name == PLUGIN_NAMES.get(head[0]) else f"params-{head[0]}v{head[1]}"
@@ -188,9 +189,9 @@ class OneRowSavesTest(unittest.TestCase):
         another row's — whatever evidence placed the other row there."""
         for key in ROWS:
             slug, series = _series(key)
-            defaults = f"instrument-params-{slug}-defaults"
+            defaults = staged(f"instrument-params-{slug}-defaults")
             rows = _goldens.fact(key, "rows")
-            saves = [key] + [f"instrument-params-{slug}-{series}{i:02d}" for i in range(1, len(rows) + 1)]
+            saves = [key] + [staged(f"instrument-params-{slug}-{series}{i:02d}") for i in range(1, len(rows) + 1)]
             floats = [_block(project_data(_goldens.path(k)), _channel(defaults), defaults)[2] for k in saves]
             head = _block(project_data(_goldens.path(key)), _channel(defaults), defaults)
             by_index = {p.index: p for p in table_for(self.tables, head[0], head[1]).params if p.offset is None}
@@ -204,9 +205,9 @@ class OneRowSavesTest(unittest.TestCase):
     def test_a_row_parameter_changes_at_its_own_save(self):
         for key in ROWS:
             slug, series = _series(key)
-            defaults = f"instrument-params-{slug}-defaults"
+            defaults = staged(f"instrument-params-{slug}-defaults")
             rows = _goldens.fact(key, "rows")
-            saves = [key] + [f"instrument-params-{slug}-{series}{i:02d}" for i in range(1, len(rows) + 1)]
+            saves = [key] + [staged(f"instrument-params-{slug}-{series}{i:02d}") for i in range(1, len(rows) + 1)]
             payloads = [_payload(project_data(_goldens.path(k)), _channel(defaults), defaults) for k in saves]
             head = _block(project_data(_goldens.path(key)), _channel(defaults), defaults)
             table = table_for(self.tables, head[0], head[1])

@@ -374,5 +374,5 @@
   "EQ dB Scale Mode",
   "Analyzer Range"
  ],
- "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved; 37 indices matched by value between stockfx-eq-defaults and stockfx-eq-spots, 0 by order (2026-09-22). Popup rows unmapped."
+ "evidence": "Logic 12.3.1 Controls view, every slider row moved one unit and saved (2026-09-22); 37 indices matched by value between stockfx-eq-defaults and stockfx-eq-spots-13-0, Logic 13.0's re-save of that save, 0 by order. Popup rows unmapped."
 }

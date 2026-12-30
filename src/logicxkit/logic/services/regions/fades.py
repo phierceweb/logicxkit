@@ -5,6 +5,7 @@ measured on Logic's Region inspector edits of one region (2026-09-15, the `regio
     +67   u8    Fade-Out type: 0 or 3 Out, 4 X,       +76   u16   Fade-In, ms
                 5 EqP, 6 X S (`regions-b*` goldens)   +79   u8    Fade-In curve
     +72   u16   Fade-Out, ms
+    +64   u8    1: the Fade-Out slows down (`regions-c04-slow-down-13-0-1-logic`); read, never written
 
 A crossfade is the underneath region's fade-out with +66 = 0x20 on it and 0x80 on the region
 over it (`region_params.py`); +68 changes when Logic edits the length and is kept as found.
@@ -16,6 +17,7 @@ import struct
 from dataclasses import dataclass, replace
 
 IN_TYPE_AT, OUT_TYPE_AT, OUT_MS_AT, OUT_CURVE_AT, IN_MS_AT, IN_CURVE_AT = 65, 67, 72, 75, 76, 79
+SLOW_DOWN_AT = 64
 CROSSFADE_AT = slice(66, 69)
 CROSS_OUT, CROSS_IN = (66, 0x20), (66, 0x80)         # (offset, bit): the fade-out side, the fade-in side
 IN_TYPES = {0: "in", 1: "speed-up"}
@@ -34,6 +36,7 @@ class Fade:
     out_ms: int = 0
     out_curve: int = 0
     out_type: str = "out"
+    out_slow_down: bool = False
 
     @classmethod
     def for_piece(cls, parent: "Fade", *, first: bool, last: bool) -> "Fade":
@@ -65,7 +68,8 @@ class Fade:
                          + (f" {IN_TYPES.get(self.in_type, self.in_type)}" if self.in_type else ""))
         kind = f" {self.out_type}" if self.out_type in OUT_CODES and self.out_type != "out" else ""
         if self.out_ms or kind:
-            parts.append(f"out {self.out_ms} ms" + (f" curve {self.out_curve}" if self.out_curve else "") + kind)
+            parts.append(f"out {self.out_ms} ms" + (f" curve {self.out_curve}" if self.out_curve else "") + kind
+                         + (" slow-down" if self.out_ms and self.out_slow_down else ""))
         return ", ".join(parts)
 
 
@@ -76,7 +80,7 @@ def _curve(b: int) -> int:
 def read_fade(entry: bytes) -> Fade:
     return Fade(struct.unpack_from("<H", entry, IN_MS_AT)[0], _curve(entry[IN_CURVE_AT]), entry[IN_TYPE_AT],
                 struct.unpack_from("<H", entry, OUT_MS_AT)[0], _curve(entry[OUT_CURVE_AT]),
-                OUT_TYPES.get(entry[OUT_TYPE_AT], str(entry[OUT_TYPE_AT])))
+                OUT_TYPES.get(entry[OUT_TYPE_AT], str(entry[OUT_TYPE_AT])), entry[SLOW_DOWN_AT] == 1)
 
 
 def crossfaded(entry: bytes) -> bool:

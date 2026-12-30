@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from .addtrack import add_track
 from .environment import (
-    ENV_TAG, NAMED_BIT, OBJECT_ID_AT, PARENT_AT, SELECTED_AT, STATE_AT, UUID_LEN, _with_name, channel_objects,
+    COLOUR_AT, ENV_TAG, NAMED_BIT, OBJECT_ID_AT, PARENT_AT, SELECTED_AT, STATE_AT, UUID_LEN, _with_name, channel_objects,
     name_end, object_id_of, object_record,
 )
 from .groups import GROUP_AT, group_of, read_groups
@@ -52,6 +52,7 @@ ID_LEN, ID_TAIL, REFERENCE_LEN = 16, 4, 192
 VERSION_AT, ID_VERSION = 6, 1         # a uuid's version, its seventh byte's high half; the variant bits after it vary
 SLOT_STATE_LEN_AT, SLOT_STATE_AT = 152, 172     # a plug-in's state: the word that measures it, and where it starts
 RECORDING_NAME = b"Audio Recording"
+NEW_COLOUR = 16
 
 
 def _kind(label: str) -> str | None:
@@ -115,13 +116,15 @@ def _own_channel(original: bytes, fresh: bytes, kind: str) -> bytes:
     return stamp_uuids(rec(fresh[:4], fresh, bytes(payload)), own=uuids_of(fresh)[0])
 
 
-def _own_object(original: bytes, fresh: bytes, name: str, named: bool) -> bytes:
+def _own_object(original: bytes, fresh: bytes, name: str, named: bool, colour: int | None) -> bytes:
     """The original's object with the id, stamp, channel and uuid of the object ``fresh``, in no group yet."""
     own = fresh[HEADER:]
     payload = _with_name(original[HEADER:], name)
     for at, size in ((OBJECT_ID_AT, 4), (PARENT_AT, 4), (SELECTED_AT, 8)):
         payload[at:at + size] = own[at:at + size]
     payload[STATE_AT] = NAMED_BIT if named else 0
+    if colour is not None:
+        payload[COLOUR_AT] = colour
     payload[GROUP_AT:GROUP_AT + 4] = bytes(4)
     end, own_end = name_end(payload), name_end(own)
     payload[end:end + 2] = own[own_end:own_end + 2]
@@ -129,14 +132,15 @@ def _own_object(original: bytes, fresh: bytes, name: str, named: bool) -> bytes:
     return rec(ENV_TAG, fresh, bytes(payload))
 
 
-def duplicate_track(data: bytes, object_id: int, *, name: str | None = None,
+def duplicate_track(data: bytes, object_id: int, *, name: str | None = None, as_new: bool = False,
                     track_count: int | None = None) -> tuple[bytes, dict]:
     """``data`` with a double of the track ``object_id`` right under it, in its stack and group, and a report of it: what
     `add_track` reports, the plug-ins and sends that came along, the group's name and the original's automation lanes,
-    which did not. ``name`` defaults to Logic's own choice (the module's first lines)."""
+    which did not. ``name`` defaults to Logic's own choice (the module's first lines). ``as_new`` leaves it named by its channel,
+    in an audio track's first colour and in no group, as Logic's unpack of a take folder does (`takes-c28-dressed-routed-unpack-13-0-1-logic`)."""
     track, kind = _checked(data, object_id, track_count)
     original = object_record(project_records(data), object_id)
-    named = name is not None or bool(original[HEADER + STATE_AT] & NAMED_BIT)
+    named = name is not None or not as_new and bool(original[HEADER + STATE_AT] & NAMED_BIT)
     given = name or channel_objects(data)[object_id].name
     result, report = add_track(data, name=given, after=object_id, kind=kind, track_count=track_count,
                                member=True if track["depth"] else None)
@@ -157,14 +161,14 @@ def duplicate_track(data: bytes, object_id: int, *, name: str | None = None,
         elif r.tag == b"UCuA" and r.owner == new:
             continue
         elif object_id_of(r) == new_id:
-            out.append(_own_object(original, r.raw, given if named else report["label"], named))
+            out.append(_own_object(original, r.raw, given if named else report["label"], named, NEW_COLOUR if as_new else None))
         else:
             out.append(r.raw)
     result = sync_key_flags(reassemble(result, out))
     if len(channels(result)) > len(channels(data)):               # not a freed strip bound again
         strip, number = report["label"].split()
         result = strips_moved_up(result, strip, int(number))
-    groups = [g for g in read_groups(data) if g.number in group_of(data).get(object_id, ())]
+    groups = [] if as_new else [g for g in read_groups(data) if g.number in group_of(data).get(object_id, ())]
     for g in groups:
         result = assign(result, new_id, g.number)
     require_valid(result)

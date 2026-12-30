@@ -1,5 +1,5 @@
-"""An entry's parameter fields at the offsets Logic's inspector edits wrote — the gain's two-part
-encoding above all — the fade-out type codes, and the ranges held."""
+"""An entry's parameter fields at the offsets Logic's inspector edits wrote — the gain's two parts
+above all — the fade-out type codes, and the ranges held."""
 
 import unittest
 
@@ -10,28 +10,28 @@ from logicxkit.logic.services.regions.regions import ENTRY
 
 
 class ParamsTest(unittest.TestCase):
-    def test_gain_is_tens_and_a_signed_five_bit_remainder_as_logic_wrote_it(self):
-        for gain, low, tens in ((3, 0x03, 0x00), (-6, 0x1a, 0x00), (30, 0x00, 0x03), (-30, 0x00, 0xfd), (-17, 0x19, 0xff), (0, 0, 0), (17, 0x07, 0x01)):
-            with self.subTest(gain):
-                e = with_params(bytes(ENTRY), RegionParams(gain=gain))
-                self.assertEqual((e[48] & 0x1F, e[52]), (low, tens))
-                self.assertEqual(read_params(e).gain, gain)
+    def test_gain_is_whole_db_and_signed_tenths_as_logic_wrote_it(self):
+        for tenths, low, whole in ((3, 0x03, 0x00), (-6, 0x1a, 0x00), (30, 0x00, 0x03), (-30, 0x00, 0xfd), (-17, 0x19, 0xff), (0, 0, 0), (17, 0x07, 0x01)):
+            with self.subTest(tenths):
+                e = with_params(bytes(ENTRY), RegionParams(tenths))
+                self.assertEqual((e[48] & 0x1F, e[52]), (low, whole))
+                self.assertEqual((read_params(e).gain_tenths, read_params(e).gain), (tenths, tenths / 10))
 
     def test_every_field_round_trips_and_the_rest_of_the_entry_is_kept(self):
         base = bytearray(ENTRY)
         base[48] = 0x80                                          # the flex bit stays
-        p = RegionParams(gain=-17, delay=-120, transpose=-3, fine_tune=-25, reverse=True)
+        p = RegionParams(gain_tenths=-17, delay=-120, transpose=-3, fine_tune=-25, reverse=True)
         e = with_params(bytes(base), p)
         self.assertEqual(read_params(e), p)
         self.assertEqual((e[48], e[50], e[52], e[53], e[60:64]), (0x80 | 0x20 | 0x19, 0xe7, 0xff, 0xfd, b"\x88\xff\xff\xff"))
         self.assertEqual({k for k in range(ENTRY) if e[k]}, {48, 50, 52, 53, 60, 61, 62, 63})
         self.assertEqual(read_params(with_params(e, RegionParams())), RegionParams())
         self.assertEqual(with_params(e, RegionParams())[48], 0x80)
-        self.assertEqual(str(p), "gain -17 dB, delay -120, transpose -3, fine -25, reverse")
+        self.assertEqual(str(p), "gain -1.7 dB, delay -120, transpose -3, fine -25, reverse")
         self.assertEqual(str(RegionParams()), "")
 
     def test_the_ranges_are_held(self):
-        for bad, message in ((RegionParams(gain=31), "gain of 31"), (RegionParams(transpose=-25), "transpose of -25"),
+        for bad, message in ((RegionParams(301), "gain of 30.1"), (RegionParams(transpose=-25), "transpose of -25"),
                              (RegionParams(fine_tune=51), "fine tune of 51"), (RegionParams(delay=10**6), "delay of 1000000")):
             with self.subTest(message), self.assertRaisesRegex(ValueError, message):
                 check_params(bad)

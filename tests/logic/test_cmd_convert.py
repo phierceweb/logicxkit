@@ -65,9 +65,10 @@ class ConvertRefusesTest(unittest.TestCase):
     def test_a_volume_lane_moves_onto_the_summing_header(self):
         ridden = written(self, "automation", FOLDER, "--set", "Sub 1:Volume=90@1,60@3", out=self.out / "lane")
         dest = written(self, "stacks", ridden, "--convert", "Sub 1", out=self.out / "converted")
-        lanes = [(a.track, ln.parameter, [(p.tick, p.value) for p in ln.points])
-                 for a in read_automation(data(dest), count(dest)) for ln in a.lanes]
-        self.assertEqual(lanes, [("Sum 1", "Volume", [(38400, 90.0), (46080, 60.0)])])
+        ((track, lane),) = [(a.track, ln) for a in read_automation(data(dest), count(dest)) for ln in a.lanes]
+        self.assertEqual((track, lane.parameter, [(p.tick, p.value) for p in lane.points if not p.ramp]),
+                         ("Sum 1", "Volume", [(38400, 90.0), (46080, 60.0)]))
+        self.assertEqual([lane.points], [ln.points for a in read_automation(data(ridden), count(ridden)) for ln in a.lanes])
 
     def test_a_folders_insert_stays_on_its_strip_out_of_use(self):
         """As Logic's convert left one (`stack-convert-folder-insert-after-logic`)."""

@@ -23,7 +23,7 @@ KEYS = tuple(k for k in sorted(_goldens.manifest()) if k.startswith("instrument-
 MIDI = tuple(k for k in KEYS if _goldens.fact(k, "slot") == "midi")
 PEDALS = tuple(k for k in KEYS if _goldens.fact(k, "pedal_category"))
 AUDIO = tuple(k for k in KEYS if _goldens.fact(k, "slot") == "audio" and k not in PEDALS)
-MASTERING = "instrument-fx-mastering-assistant-logic"
+MASTERING = "instrument-fx-mastering-assistant-logic-13-0-1"
 
 
 def _added(key: str):

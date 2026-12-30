@@ -11,7 +11,7 @@ from _cli import data, run, source, written
 from logicxkit.logic.services.mixer.plugins import slot_payloads
 
 INSTRUMENT = "tracks-instrument-logic"          # Inst 1 holds an Apple AU generator in slot 1
-IO = "instrument-fx-io-logic"                   # Inst 1 with Logic's I/O in slot 2: a coded slot, no float block
+IO = "instrument-fx-io-logic-13-0-1"                   # Inst 1 with Logic's I/O in slot 2: a coded slot, no float block
 
 
 def inst_slots(bundle_data: bytes) -> list[str]:

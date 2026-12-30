@@ -100,7 +100,7 @@ def carries_reference(data: bytes) -> bool:
 def _base_from_words(data: bytes) -> int | None:
     """Slot base + shown slots + 1, when every channel record carries the same two words —
     and one key more for each MIDI effect past the first on the channel with the most: they
-    sit under the reference's place, which holds one (`instrument-fx-two-midi-logic`)."""
+    sit under the reference's place, which holds one (`instrument-fx-two-midi-logic-13-0-1`)."""
     records = project_records(data)
     words = {struct.unpack_from("<HH", r.raw, HEADER + CHANNEL_BASE_AT) for r in records
              if r.tag == CHANNEL_TAG and len(r.raw) - HEADER >= SHOWN_AT + 2}

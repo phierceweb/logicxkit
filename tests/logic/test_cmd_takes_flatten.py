@@ -69,7 +69,7 @@ class FlattenCommandTest(unittest.TestCase):
 
     def test_the_flags_that_go_together(self):
         for argv, said in ((("--flatten",), "or ask for --plan"), (("--flatten", "--json", "--plan"), "--json goes with the listing"),
-                           (("--out", self.out), "go with --flatten"), (("--plan",), "go with --flatten")):
+                           (("--out", self.out), "go with --flatten, --unpack or --play"), (("--plan",), "go with --flatten, --unpack or --play")):
             with self.subTest(argv):
                 code, text = run("takes", source(COMP), *argv)
                 self.assertEqual((code, said in text, self.out.exists()), (2, True, False), text)

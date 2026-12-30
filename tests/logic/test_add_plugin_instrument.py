@@ -62,7 +62,7 @@ class InstrumentDonorTest(unittest.TestCase):
     def test_with_an_effect_after_it_only_the_input_byte_follows_the_instrument(self):
         """The channel's width is its output's, the end of the chain: Logic left a mono channel
         and its mono effect as they were under a stereo instrument and set `+86`
-        (`instrument-es2-over-chromaglow-logic`)."""
+        (`instrument-es2-over-chromaglow-logic-13-0-1`)."""
         effect = native(OWNER, 5, 60, fmt=MONO)
         out, _ = add_plugin(_inst_project(MONO, effect), OWNER, _instrument(7, STEREO), at=1)
         slots = channel_slots(out, OWNER)

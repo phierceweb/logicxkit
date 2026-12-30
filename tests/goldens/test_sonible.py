@@ -56,7 +56,7 @@ class SonibleTest(unittest.TestCase):
         p = plan(read_settings(self.spots["smart:comp 2"], map_for(self.spots["smart:comp 2"], self.maps)),
                  next(m for m in self.maps if m.plugin == "Compressor"))
         self.assertEqual(p.values["Threshold"], -10.0)                        # -10.2 dB on the 0.5 dB grid
-        # 1.45 is a ratio midpoint, laid on the lower position; Logic laid this one up (`slider-ties1-resave-logic`)
+        # 1.45 is a ratio midpoint, laid on the lower position; Logic laid this one up (`slider-ties1-resave-logic-13-0-1`)
         self.assertEqual((p.values["Ratio"], p.values["Attack"], p.values["Release"]), (1.4, 41.0, 390.0))
         self.assertEqual((p.values["Make Up"], p.values["Mix"], p.values["Input Gain"]), (2.5, 95.0, 2.5))
         self.assertEqual(p.values["Knee"], 0.0)                               # 0.3 dB / 72 on the 0.1 grid
@@ -72,7 +72,7 @@ class SonibleTest(unittest.TestCase):
         self.assertNotIn("Threshold", p.values)
         self.assertIn("smart:gate Threshold: smart:gate's threshold is a percentage", "\n".join(p.notes))
 
-    @_goldens.needs("translate-sonible-ours", "translate-sonible-resave-logic")
+    @_goldens.needs("translate-sonible-ours", "translate-sonible-resave-logic-13-0")
     def test_logic_kept_the_translations_on_its_knobs(self):
         """Our Compressor and Noise Gate hold the values written then (the ratio 1.5 of the
         vocabulary's step at the time); Logic's re-save keeps every value on a grid and settles the
@@ -82,17 +82,17 @@ class SonibleTest(unittest.TestCase):
         from logicxkit.logic.services.stream.stream import HEADER
         from logicxkit.logic.services.mixer.transplant import channel_slots
         rows = {}
-        for key in ("translate-sonible-ours", "translate-sonible-resave-logic"):
+        for key in ("translate-sonible-ours", "translate-sonible-resave-logic-13-0"):
             data = project_data(_goldens.path(key))
             slots = channel_slots(data, owner_by_label(data, "Audio 2"))
             rows[key] = [read_block_floats(r.raw[HEADER:], *find_blocks(r.raw[HEADER:])[0][::2]) for r in slots[:2]]
-        ours, theirs = rows["translate-sonible-ours"], rows["translate-sonible-resave-logic"]
+        ours, theirs = rows["translate-sonible-ours"], rows["translate-sonible-resave-logic-13-0"]
         comp = [round(v, 3) for v in ours[0][1:7]]
         self.assertEqual(comp, [-10.0, 1.5, 40.0, 400.0, 2.5, 0.0])
         self.assertEqual([round(v, 3) for v in theirs[0][1:7]], [-10.0, 1.5, 41.0, 390.0, 2.5, 0.0])
         self.assertEqual([round(v, 3) for v in ours[1][4:7]], [16.0, 10.0, 350.0])       # gate attack, hold, release
         self.assertEqual([round(v, 1) for v in theirs[1][4:7]], [16.0, 10.0, 351.0])   # 350.99 stored, shown 351.0
-        shown = _goldens.entry("translate-sonible-resave-logic")["facts"]["shown"]
+        shown = _goldens.entry("translate-sonible-resave-logic-13-0")["facts"]["shown"]
         self.assertEqual((shown["Compressor"]["Attack"], shown["Noise Gate"]["Release"]), ("41.0 ms", "351.0 ms"))
 
     @_goldens.needs("translate-sonible-today", "translate-sonible-today-resave-logic")

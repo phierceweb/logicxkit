@@ -15,6 +15,7 @@ from logicxkit.logic.services.mixer.binding import channels, output_routing
 from logicxkit.logic.services.mixer.mixer import channel_formats
 from logicxkit.logic.services.mixer.patch import read_patch
 from logicxkit.logic.services.mixer.slots import slot_bypassed
+from logicxkit.logic.services.regions.automation import read_automation
 from logicxkit.logic.services.project.project import read_project, strip_chain
 from logicxkit.logic.services.mixer.sends import read_sends
 from logicxkit.logic.services.mixer.transplant import channel_slots
@@ -229,6 +230,21 @@ class ChannelCommandsTest(unittest.TestCase):
         self.assertIn("slot 3 Threshold (Compressor, parameter 0): 3 point(s)", text)
         self.assertIn("= -30 dB", text)
 
+    def test_replace_plugin_keeps_a_ramp_a_ramp(self):
+        ramped = written(self, "automation", LANES, "--set", "Audio 2:slot 3 Threshold=-30@1,-12@5", out=self.out)
+        asked = [(p.tick, p.fraction, p.ramp) for p in self.points(ramped, 1)]
+        self.assertEqual(sum(ramp for _t, _f, ramp in asked), len(asked) - 2)
+        self.assertGreater(len(asked), 30)
+        for flag, index in (("--translate", 0), ("--keep-automation", 1)):
+            with self.subTest(flag):
+                dest = written(self, "replace-plugin", ramped, "--at", "3", "--plugin", "Compressor", "--channel", "Audio 2", flag,
+                               out=self.out / flag)
+                self.assertEqual([(p.tick, p.fraction, p.ramp) for p in self.points(dest, index)], asked)
+
+    def points(self, bundle, index: int):
+        (found,) = [ln.points for a in read_automation(data(bundle)) for ln in a.lanes if (ln.slot, ln.param_index) == (3, index)]
+        return found
+
     def test_automation_lists_a_parameter_lane_by_the_name_set_takes(self):
         code, text = run("automation", _goldens.path(LANES))
         self.assertEqual(code, 0, text)
@@ -237,7 +253,7 @@ class ChannelCommandsTest(unittest.TestCase):
         code, text = run("automation", dest, "--json")
         lane = next(ln for a in json.loads(text) for ln in a["lanes"] if ln["name"].lower() == "threshold")
         self.assertEqual((lane["plugin"], lane["slot"], lane["param_index"]), ("Pro-C 2", 3, 1))
-        self.assertEqual([round(p["in_unit"], 2) for p in lane["points"]], [-18.0, -6.0])
+        self.assertEqual([round(p["in_unit"], 2) for p in lane["points"] if not p["ramp"]], [-18.0, -6.0])
 
     def test_a_channel_that_is_not_there_is_refused_and_nothing_is_written(self):
         code, text = run("bypass", _goldens.path(INSERTS), "--out", self.out, "--channel", "Audio 9")

@@ -12,7 +12,7 @@ from logicxkit.logic.services.mixer.binding import bound_channels
 from logicxkit.logic.services.song.events import BAR_ONE, PPQ
 from logicxkit.logicx import project_data
 
-RESAVES = ("auto-lanes-resave-logic", "auto-eqlanes-resave-logic", "auto-mblanes-resave-logic")
+RESAVES = ("auto-lanes-resave-logic-13-0", "auto-eqlanes-resave-logic-13-0", "auto-mblanes-resave-logic-13-0")
 
 
 def number(text: str) -> float:

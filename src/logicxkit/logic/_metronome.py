@@ -7,14 +7,16 @@ from pathlib import Path
 
 from ._args import PROJECT_HELP
 from ._edit import CommandError, edit_copy, first_project_data
-from .services.song.metronome import BITS, PREROLL, copy_metronome, read_metronome, set_metronome
+from .services.song.metronome import BITS, LOGICS_OWN, PREROLL, copy_metronome, read_metronome, set_metronome
 from .services.arrange.project_copy import find_project
 
 
 def _match(name: str) -> str:
     wanted = name.strip().lower()
     names = list(BITS) + [PREROLL]
-    hits = [m for m in names if m.lower() == wanted] or [m for m in names if wanted in m.lower()]
+    hits = [m for m in (*names, LOGICS_OWN) if m.lower() == wanted] or [m for m in (*names, LOGICS_OWN) if wanted in m.lower()]
+    if hits == [LOGICS_OWN]:
+        raise ValueError(f"Logic 13 keeps {LOGICS_OWN} in its own settings, not in the project")
     if len(hits) != 1:
         raise ValueError(f"{name!r}: {'no' if not hits else 'more than one'} setting matches; choose from {', '.join(names)}")
     return hits[0]
@@ -86,5 +88,5 @@ def register(sub) -> None:
     mt.add_argument("project", help=PROJECT_HELP)
     mt.add_argument("--out", help="output directory (needed to write)")
     mt.add_argument("--set", action="append", metavar="NAME=VALUE", help="e.g. 'Simple mode=on', 'Click while recording=off', 'Pre-roll seconds=2'")
-    mt.add_argument("--from", dest="src", metavar="PROJECT", help="copy every metronome and recording setting from this project or template")
+    mt.add_argument("--from", dest="src", metavar="PROJECT", help="copy the metronome and recording settings this command lists from this project or template")
     mt.set_defaults(func=cmd_metronome)

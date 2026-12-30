@@ -47,6 +47,7 @@ def song_events(records: list[ProjRecord], track_count: int | None = None) -> by
 
 
 ROW, EXTENDS = 16, 0x80          # an event's 16-byte rows past its first carry bit 7 at their byte 7
+LOCK_ROW = (0x40, 0xBE)          # its type and its byte 7; `+1` to `+3` are not decoded
 
 
 def entry_layout(events: bytes) -> list[tuple[int, list[int]]]:
@@ -66,6 +67,17 @@ def entry_layout(events: bytes) -> list[tuple[int, list[int]]]:
                 off += ROW
         out.append((start, blocks))
     return out
+
+
+def smpte_locked(events: bytes, at: int) -> bool:
+    """Whether the entry at ``at`` has Lock SMPTE Position on: a row of type 0x40 among those that follow
+    it (`regions-c06-smpte-lock-13-0-1-logic`)."""
+    off, end = at + ENTRY, len(events) - TAIL
+    while off + ROW <= end and events[off + MARKER_KIND_AT] & EXTENDS:
+        if (events[off], events[off + MARKER_KIND_AT]) == LOCK_ROW:
+            return True
+        off += ROW
+    return False
 
 
 def entry_blocks(events: bytes) -> list[tuple[int, int]]:

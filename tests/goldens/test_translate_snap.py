@@ -23,11 +23,11 @@ def _slot(key: str, plugin: str):
     return m, read_settings(payload, m).values
 
 
-@_goldens.needs("snap-raw", "snap-raw-resave-logic", "snap-ours", "snap-ours-resave-logic")
+@_goldens.needs("snap-raw", "snap-raw-resave-logic-13-0", "snap-ours", "snap-ours-resave-logic-13-0")
 class SnapTest(unittest.TestCase):
     def test_logic_lays_raw_compressor_floats_where_the_snap_does(self):
         comp, raw = _slot("snap-raw", "Compressor")
-        _m, kept = _slot("snap-raw-resave-logic", "Compressor")
+        _m, kept = _slot("snap-raw-resave-logic-13-0", "Compressor")
         self.assertEqual((raw["ratio"], raw["attack"], raw["release"]), (4.0, 20.5, 115.0))
         for name, param in (("ratio", "Ratio"), ("attack", "Attack"), ("release", "Release")):
             with self.subTest(name):
@@ -36,7 +36,7 @@ class SnapTest(unittest.TestCase):
 
     def test_the_gate_hold_midpoint_went_up_and_its_release_to_the_positions_own_value(self):
         _m, raw = _slot("snap-raw", "Noise Gate")
-        _m, kept = _slot("snap-raw-resave-logic", "Noise Gate")
+        _m, kept = _slot("snap-raw-resave-logic-13-0", "Noise Gate")
         self.assertEqual((raw["hold"], raw["release"]), (205.0, 351.0))
         self.assertEqual(kept["hold"], 210.0)                                 # a tie on a linear row goes up
         self.assertEqual(snap(_m, "Hold", 205.0), 210.0)
@@ -45,7 +45,7 @@ class SnapTest(unittest.TestCase):
     def test_a_snapped_write_comes_back_as_written(self):
         for plugin in ("Compressor", "Noise Gate"):
             _m, ours = _slot("snap-ours", plugin)
-            _m, kept = _slot("snap-ours-resave-logic", plugin)
+            _m, kept = _slot("snap-ours-resave-logic-13-0", plugin)
             for name, value in ours.items():
                 with self.subTest(plugin=plugin, name=name):
                     if (plugin, name) == ("Noise Gate", "release"):

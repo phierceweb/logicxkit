@@ -132,12 +132,12 @@ class GenerateTest(Case):
             place_phrase(project_data(_goldens.path(WALTZ)), ph, track=TRACK, bar=1, track_count=None)
 
 
-@_goldens.needs("beats-place-generate-ours", "beats-place-generate-resave-logic", "beats-compose-ours", "beats-compose-resave-logic")
+@_goldens.needs("beats-place-generate-ours", "beats-place-generate-resave-logic-13-0", "beats-compose-ours", "beats-compose-resave-logic-13-0")
 class LogicResavedTest(unittest.TestCase):
     def test_logic_kept_every_placed_composed_and_generated_region(self):
         for ours_key in ("beats-place-generate-ours", "beats-compose-ours"):
             with self.subTest(ours_key):
-                ours, logic = (project_data(_goldens.path(k)) for k in (ours_key, ours_key.replace("-ours", "-resave-logic")))
+                ours, logic = (project_data(_goldens.path(k)) for k in (ours_key, ours_key.replace("-ours", "-resave-logic-13-0")))
                 self.assertEqual((validate_project(ours), validate_project(logic)), ([], []))
                 want = _goldens.fact(ours_key, "regions")
                 for data in (ours, logic):

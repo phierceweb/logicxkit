@@ -11,8 +11,8 @@ from _instparams import _block, _payload
 from logicxkit.logic.services.mixer.plugin_params import decode_payload, load_tables, table_for
 from logicxkit.logicx import project_data
 
-BASE = "instrument-params-vintage-graphic-eq-curve-base"
-DEFAULTS = "instrument-params-vintage-graphic-eq-defaults"
+BASE = "instrument-params-vintage-graphic-eq-curve-base-13-0-1"
+DEFAULTS = "instrument-params-vintage-graphic-eq-defaults-13-0-1"
 SAVES = tuple(f"instrument-params-vintage-graphic-eq-curve{k}" for k in range(4)) + tuple(f"instrument-params-vintage-graphic-eq-curveb{k}" for k in range(8))
 
 

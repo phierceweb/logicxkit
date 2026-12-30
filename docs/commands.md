@@ -50,7 +50,8 @@ so on stderr, naming the alternative, since a command may miss track names in it
 `diff` compares two projects, or one project against your strip library, which is how you find
 a channel that has drifted from the `.cst` it claims to reference. `stacks`, `levels`,
 `arrangement`, `tempo`, `signature`, `modes`, `metronome`, `group` and `header` each read their
-own part of a session and print it. `takes` lists the take folders: where each one sits, its lanes in
+own part of a session and print it. `metronome` leaves out Automatically colorize takes, which Logic 13 keeps in its own
+settings and not in the project. `takes` lists the take folders: where each one sits, its lanes in
 order with the audio on each, and the lane that plays; a comp's pieces say which lane their take is on.
 `--track NAME` keeps it to one track, and `--json` prints the list as data. MIDI takes are counted, not listed. `regions` shows a take folder as
 one line, without a number, and its takes are not in the region list.
@@ -63,6 +64,28 @@ uses as `unplayed`. `regions --audio` refuses a project with such a file, so imp
 `Take N`, counted from the last take up. A folder is refused, and no copy written, when no single lane is marked as
 playing or that lane is empty, when a take is not audio or carries flex markers or automation of its own, and when
 the folder is muted or looped.
+
+`takes --unpack` writes a copy where each lane of a take folder is on a track of its own and the folder is gone, or `--plan`
+says what it would do. The lane that plays stays on the folder's track; each other lane, a take or a comp, goes to a new
+track under it, in the order of the lanes, with its regions muted. `--all-sound` leaves the regions unmuted. Each region keeps its
+place, length and fades, and is named for the folder and its take or comp; a take recorded in the folder is named `Take N`
+by its own number, or counted from the last take up when the folder's takes do not each have one. A new track has the
+plug-ins with their settings, the sends, fader, pan, mute, solo, input, output and icon of the folder's track
+and is in the same stack. When the folder's track is switched off or hidden, so is a new track, and the run says so.
+Logic's own Unpack leaves it on and shown. Switch it on in Logic; `hide --show` shows it. A new track is named for its own
+channel, has a new track's color, and is in no group; the automation stays with the folder's
+track, and the run names it. `--track NAME` unpacks that track's folders alone, in every alternative. A folder is refused, and no copy
+written, when `--flatten` refuses it, when any of its lanes is empty, or when it has a lane to move and `add-track --duplicate` refuses its
+track. A new track's strip can move later strips up by a number, as a double's can, and the run names each track whose strip moved.
+
+`takes --play TRACK=LANE` writes a copy where that lane of the track's take folder is the one that plays, or `--plan` says
+what it would do. LANE is the number `takes` lists, a take's or a comp's; every other lane is silent, and
+nothing outside the folder changes. The listing shows the first alternative. Give the option once for
+each track. Every alternative that has the track and the lane is edited; one that
+does not, or where the lane plays already, is left as it is, and the run says so. When no alternative needs a change, no copy
+is written and the exit code is 0. A track or a lane that no alternative has is refused, and the lanes there are listed. So is
+an empty lane, a folder with a take that is not audio or carries flex markers of its own, and a track with more than one take
+folder. A folder that `--flatten` refuses because no single lane plays, or an empty one does, can be given a lane this way.
 
 `files` lists every audio file the project names and what uses it, over all of its alternatives: `played`
 by a region on a track, or on the lane of a take folder that plays; `take`, held only by a folder's other
@@ -113,8 +136,8 @@ beside it, as `.<name>.previous`.
 
 With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`,
 `clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create`,
-`takes --flatten`, `files --clean` and `migrate` run the same edit in memory over every alternative the write would edit and write nothing;
-`--out` is not needed with it. Each line the write prints about a change is printed, a refusal of the
+`takes --flatten`, `takes --unpack`, `takes --play`, `files --clean` and `migrate` run the same edit in memory over every alternative the write
+would edit and write nothing; `--out` is not needed with it. Each line the write prints about a change is printed, a refusal of the
 change is made in the same words, and a plan that was not refused ends `Planned only: nothing was
 written.` `strip-save --plan` builds the strip in memory and says what it would write and how large.
 `migrate --plan` takes neither `--save-map` nor `--verify`. With neither `--out` nor `--plan` these
@@ -478,7 +501,7 @@ name holds. The mixer commands take a channel by its mixer label (`Audio 5`, `Bu
   input, one made mono the pair's first input, and where the project has no such input the track is
   left with none and the output says so: a mono track on `Input 2` made stereo, since no pair starts there.
   Logic's own button is measured on `Input 1` and `Input 1-2` alone. An output sent to a bus nothing uses puts that bus in use as Logic
-  does: the bus takes a UUID of its own and the lowest free `Aux` (a fresh strip when none is
+  does: the bus takes a UUID of its own and the lowest free `Aux` (a fresh strip at 0 dB when none is
   free) comes into use fed from it, output Output 1-2, with no track; the output says so.
   `NumberOfTracks` does not change. A second output to the same bus adds nothing.
 - `send --add CHANNEL=BUS` adds a send in the lowest free of a channel's three slots (`--key`
@@ -498,8 +521,17 @@ name holds. The mixer commands take a channel by its mixer label (`Audio 5`, `Bu
   labelled and a level between two of them up to 0.1 dB low (an exact -6.0 shows -6.1). Without
   either flag `levels` lists every fader in dB to the hundredth, as written, marking a muted
   and a soloed channel, and `--to OTHER` copies a project's faders and pans onto another.
+  While a track's automation is on, its Volume automation sets the fader, and Logic puts a fader written under it back:
+  the listing marks such a channel `volume automation` with the lowest and highest level the automation holds, and a run that
+  changes its fader names it. A track in Write mode is not marked.
+- `levels --ride CHANNEL=DB` turns a channel's Volume automation up or down as a whole: every point moves by that many dB, a
+  point at silence stays there, and the run says the lowest and highest level before and after. The ± Volume automation, the
+  track's other automation and the stored fader are kept as they were. A raise that takes the highest point past the top of the
+  fader is refused, saying the most that fits; so is a channel that has no Volume automation in any alternative, and one named
+  twice. Automation inside a region is not turned. `--ride` goes with `--fader` and `--pan` in one run, not with `--to`.
 - `width --stereo LABEL` (or `--mono`) changes a channel's width and the build of every plug-in
-  on it. With neither flag it lists the widths and writes nothing.
+  on it. With neither flag it lists the widths and writes nothing. `width`, `chains`, `apply-template` and
+  `migrate` number the bus that feeds an aux as Logic does for the width they give the aux.
 
 ## Building strips and presets
 
@@ -560,7 +592,8 @@ MIDI regions and `--export` writes
 what each region plays as a Standard MIDI File with the song's tempo map and time signatures, bar 1
 at tick 0 (a split leaves both pieces holding the parent's events; the piece plays its own span, and
 the `midi` and `regions` listings say `2 event(s), 1 played` when they differ, `--json` carrying
-`played` beside `events`); a song with events before bar 1 is refused. A region whose sequence holds a key
+`played` beside `events`); a song with events before bar 1 is refused. A muted note is listed `(muted)`
+(`muted` in `--json`). A region whose sequence holds a key
 signature event, as each Drummer region Logic 13 generates does, is listed and exported like any other, and
 `logic midi` and `logic regions` refuse every edit of it. `--region` and `--note` write
 a region and notes on a copy through the integrity gate; a note goes into the region on its track
@@ -617,8 +650,17 @@ N[=on|off]`, `--mute N[=on|off]`, `--rename N=NAME`, `--fade-in N=MS[:CURVE[:spe
 N=[MS][:CURVE[:TYPE]]` (from region N into the one that starts inside it on its track — exactly one
 must; MS is the overlap when empty, the type `eqp` by default), the inspector's `--gain N=DB`,
 `--delay N=TICKS`, `--transpose N=SEMITONES`, `--fine-tune N=CENTS` and `--reverse N[=on|off]`, and
-`--colour N=INDEX` (a palette index; the Color window's swatch k is 24 + k); the listing shows the
-parameters that are set and a colour that differs from the track's. A split leaves the fade-in on the
+`--colour N=INDEX` (a palette index; the Color window's swatch k is 24 + k). `--gain` takes a gain
+from -30 to 30 dB in steps of 0.1, or the one the region already has, and refuses any other with no
+copy written; the listing and `--json` give that gain back, and an edit of another parameter leaves
+it as it is. The listing shows the parameters that are set and a colour that differs from the
+track's. On an audio region it also says that the fade-out slows down (`slow-down`), that the save has it silenced by
+another region's Solo (`(silenced by a solo)`) and that its SMPTE position is locked (`(SMPTE locked)`); on a MIDI region it
+gives the Velocity Offset, Dynamics and Gate Time that are set (`velocity +10, dynamics 50%, gate ?`), a `?` standing for a
+Dynamics or Gate Time other than 50% and 100%, which are the two measured. No option writes any of these, and a lock or a
+solo is not told on a MIDI region. `regions`, `midi` and `takes` count a bar in the song's own time
+signatures: a listed bar from bar 1 on, typed back into `regions --move` or `--split`, is the listed place, to
+the two decimals the listing prints. A split leaves the fade-in on the
 region and gives its fade-out to the new piece, which takes the region's selection, as Logic's own split
 does; a region crossfaded at its start keeps the crossfade on the parent and the piece carries none, as
 Logic's does, and one crossfaded at its end is not split (unmeasured). A looping region is not split, a
@@ -779,8 +821,8 @@ anything is copied. A destination's regions count until a run moves them, so swa
 pieces takes two runs. When no region changes, the plan says `nothing to cut; no copy written`,
 `--out` writes nothing and the exit is 0.
 
-`logic automation` lists each track's automation lanes and points. A plug-in lane is listed as
-`--set` takes it, `slot N NAME`, with its plug-in, its parameter index and each point in the
+`logic automation` lists each track's automation lanes and points. A plug-in lane is listed
+`slot N NAME`, which is how `--set` and `--clear` take it, with its plug-in, its parameter index and each point in the
 parameter's own unit; one no table names stays `insert N parameter M` (`--json` for the raw ticks
 and values; `--all` includes tracks with an empty folder). `--set "TRACK:LANE=V@BAR,..."` replaces a
 lane's points on a copy (`--out`), `--copy "TRACK:LANE->TRACK"` copies a lane onto another track and
@@ -795,7 +837,17 @@ report gives the slider's range); the other natives are refused, their sliders u
 third-party, NAME is a parameter name or id from its AU table (the value within the table's range)
 or a vocabulary name from its translation map (`threshold`, in the vocabulary's unit); a bare id
 with neither takes 0..1. A value or bar that is not a finite number is refused. `--clear` takes the
-same form. A parameter point whose type word carries bit 14 is listed with a `?`: read, not decoded.
+same form. A parameter numbered past 255 is listed and cleared like any other. `--set` refuses it, and `--keep-automation`
+does not carry its lane: `replace-plugin` writes no copy, and `swap-plugin` leaves that slot as it is and exits 1.
+Between two points of different values `--set` writes points like those Logic draws a slope with, on Volume,
+±Volume, Pan and plug-in parameters, and the report says how many (`N point(s) between`). Mute, Solo and the
+plug-in parameters whose table calls them a switch or a list of choices hold a value until the next point, and so
+does one that takes `on` and `off`, with every value typed so. To hold one on a lane that slopes, give it
+again just before the change: `90@1,90@4.99,60@5`. The listing marks each point in between `(ramp point)` and counts them
+(`"ramp": true` in `--json`). A parameter point whose type word carries bit 14 is listed with a `?`: read, not decoded.
+A curve switched off in Logic has `curve off` after its count, or `N of them switched off` where only some of
+its points are marked so (`"curve_off": true` on each such point in `--json`), read from a save
+with a ±Volume curve off; `--set` writes a curve that is on.
 
 `logic sessionplayer` reads a Session Player region's settings and generated notes. `logic patch`
 reads a Library patch bundle; `--build` writes one from a `.cst`, refuses a file that does not read

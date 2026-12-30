@@ -31,7 +31,7 @@ PLANNED = "Planned only: nothing was written."
 SENTENCES = [("docs/commands.md",
               "With `--plan`, `retrack`, `add-plugin`, `remove-plugin`, `replace-plugin`, `transplant`, `bypass`, "
               "`clear-slots`, `route`, `send`, `reorder`, `colour`, `rename`, `hide`, `add-track`, `stack-create`, "
-              "`takes --flatten`, `files --clean` and `migrate` run the same edit in memory over every alternative the write would edit and write nothing; "
+              "`takes --flatten`, `takes --unpack`, `takes --play`, `files --clean` and `migrate` run the same edit in memory over every alternative the write would edit and write nothing; "
               "`--out` is not needed with it."),
              ("docs/commands.md",
               "Each line the write prints about a change is printed, a refusal of the change is made in the same "
@@ -62,6 +62,8 @@ CASES = {
     "add-track": ((THREE,), ("{0}", "--name", "Room", "--after", "Audio 1")),
     "stack-create": ((THREE,), ("{0}", "--name", "Drums", "--track", "Audio 1", "--track", "Audio 2", "--summing")),
     "takes": ((COMP,), ("{0}", "--flatten")),
+    "takes --unpack": ((COMP,), ("{0}", "--unpack")),
+    "takes --play": ((COMP,), ("{0}", "--play", "Audio 1=1")),
     "migrate": ((SESSION, TEMPLATE), ("{0}", "--template", "{1}")),
 }
 WITH_A_COUNT = {"add-plugin": "Would add 1 slot(s).", "remove-plugin": "Would remove 1 slot(s).",
@@ -106,6 +108,7 @@ class PlanTest(unittest.TestCase):
         at ``out``, the closing line; then the write, whose lines the plan's are."""
         before = tree(self.inputs)
         out = out or self.out / command
+        command = command.split(" --")[0]
         code, text = run(command, *argv, "--plan")
         self.assertEqual(code, 0, text)
         beside = run(command, *argv, "--plan", flag, out)
@@ -223,7 +226,7 @@ class PlanTest(unittest.TestCase):
                                "files": ((UNPLAYED,), ("{0}", "--clean"))}
         self.assertEqual(sorted(cases), COMMANDS)
         for command, (keys, rest) in cases.items():
-            code, text = run(command, *[a.format(*(bundles[k] for k in keys)) for a in rest])
+            code, text = run(command.split(" --")[0], *[a.format(*(bundles[k] for k in keys)) for a in rest])
             with self.subTest(command):
                 self.assertEqual((code, "or ask for --plan" in text), (2, True), text)
 

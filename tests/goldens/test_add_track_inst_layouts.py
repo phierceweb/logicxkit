@@ -15,8 +15,8 @@ from logicxkit.logic.services.mixer.transplant import channel_slots, owner_of
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 
 ADDS = {"addtrack-inst-shown-3-logic": "inserts-native-logic",
-        "addtrack-inst-shown-4-logic": "master-out-adaptive-limiter-logic",
-        "addtrack-inst-shown-5-logic": "master-out-limiter-logic",
+        "addtrack-inst-shown-4-logic": "master-out-adaptive-limiter-logic-13-0-1",
+        "addtrack-inst-shown-5-logic": "master-out-limiter-logic-13-0-1",
         "addtrack-inst-base-3-logic": "send-two-base-3-logic"}
 
 

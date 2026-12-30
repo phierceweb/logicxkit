@@ -51,10 +51,10 @@ def growth(data: bytes, ends: dict[int, int], index_base: int, base: int) -> int
     (`strip-reference-chains-resave-logic`, `midi-import-resave-logic`), and the block keeps the place the input
     gives it; with a MIDI effect as well, one save (`drummer-20-acoustic-13-0-logic`), the distance from the highest
     slot key is kept, an instrument counted. Without a strip or patch Logic keeps one key between the last slot shown
-    and the reference (every such public save at the count with no MIDI effect: `instrument-fx-chromaglow-logic`,
-    fifteen shown for fifteen effects in `stockfx-dist-mono-12-4`), or one past the last MIDI effect where that is
-    higher (`instrument-fx-three-midi-logic`), held by a MIDI effect at the key under it
-    (`instrument-fx-two-midi-one-audio-logic`)."""
+    and the reference (every such public save at the count with no MIDI effect: `instrument-fx-chromaglow-logic-13-0-1`,
+    fifteen shown for fifteen effects in `stockfx-dist-mono-13-0`), or one past the last MIDI effect where that is
+    higher (`instrument-fx-three-midi-logic-13-0-1`), held by a MIDI effect at the key under it
+    (`instrument-fx-two-midi-one-audio-logic-13-0-1`)."""
     records = project_records(data)
     referenced = carries_reference(data)
     if referenced and any(_is_midi(r, index_base, base) for r in records):
@@ -106,7 +106,7 @@ def grow_range(data: bytes, base: int, by: int, index_base: int) -> bytes:
     """Every channel satellite from two keys under the reference at ``base`` moved up ``by``
     keys, on every channel: the records under the reference, the reference, the archives. A
     plug-in slot there stays: Logic's own save of an instrument with one effect puts the effect
-    two keys under the reference (`instrument-es2-over-chromaglow-logic`)."""
+    two keys under the reference (`instrument-es2-over-chromaglow-logic-13-0-1`)."""
     owners = set(channels(data))
     out = [with_key(r.raw, r.key + by) if r.tag == b"UCuA" and r.owner in owners and r.key >= base - 2
            and not is_plugin_slot(r, base, index_base) else r.raw for r in project_records(data)]

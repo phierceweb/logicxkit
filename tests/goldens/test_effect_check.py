@@ -5,7 +5,7 @@ import unittest
 
 import _goldens
 
-KEYS = tuple(k for k in sorted(_goldens.manifest()) if k.startswith("effectcheck-") and k.endswith("-code-base"))
+KEYS = tuple(_goldens.staged(k) for k in _goldens.names() if k.startswith("effectcheck-") and k.endswith("-code-base"))
 
 
 @_goldens.needs(*KEYS)

@@ -28,8 +28,9 @@ Channel payload fields written here:
                     project's (every record of 467 corpus saves agrees; Logic's re-save rewrote a
                     record that disagreed, `addtrack-fresh-*`)
     +60             label, 16 bytes (its digit at +66 is the only other copy of the number)
-    +85 +94 +119    0 on Logic's own new aux (`stack-new-aux-logic`); the packaged template, a
-                    summing stack's aux, carries 90/1/90
+    +85 +94 +119    0 on an aux Logic makes by hand, fed from `Input 1-2` (`stack-new-aux-logic`); the
+                    packaged template, a summing stack's aux, carries 90/1/90, and Logic makes one
+                    for a send at 90 too (`send-three-base-4-logic`; `bus_return` writes that)
     +128            the number again on Inst strips, 0 elsewhere
     +78/+86/+123    width: mono 211/0/1, stereo 215/1/2; a fresh instrument 243/0/1, stereo
                     247/1/2 with +81 = 8

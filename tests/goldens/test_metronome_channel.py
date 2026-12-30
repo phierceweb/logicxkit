@@ -9,7 +9,7 @@ from logicxkit.logic.services.project.project import analyze, metronome_channel
 from logicxkit.logicx import project_data
 
 BLANK = "inserts-native-logic"              # Logic's blank project: Klopfgeist on Inst 2, the metronome's
-CHOSEN = "instrument-klopfgeist-logic"      # Klopfgeist chosen on the Inst 1 track as well
+CHOSEN = "instrument-klopfgeist-logic-13-0-1"      # Klopfgeist chosen on the Inst 1 track as well
 FLAT = "stack-convert-holding-folder-after-logic"   # the flat list is the guess without a track count
 
 

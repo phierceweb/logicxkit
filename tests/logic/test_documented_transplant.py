@@ -28,8 +28,8 @@ SENTENCES = [("docs/commands.md",
               "`transplant` onto an `Inst` channel keeps its instrument: a chain with no instrument goes in from "
               "slot 2.")]
 DONORS = "inserts-native-all-logic"
-PROJECTS = ("tracks-instrument-logic", "tracks-instrument-13-0-logic", "instrument-fx-chromaglow-logic",
-            "instrument-es2-over-chromaglow-logic")
+PROJECTS = ("tracks-instrument-logic", "tracks-instrument-13-0-logic", "instrument-fx-chromaglow-logic-13-0-1",
+            "instrument-es2-over-chromaglow-logic-13-0-1")
 
 
 def flat(text: str) -> str:

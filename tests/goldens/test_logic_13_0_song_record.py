@@ -1,5 +1,5 @@
 """The song record (`gnoS`) of each staged write on a Logic 13.0 save, set against Logic 13.0's re-save of it — the
-record every other comparison of these pairs leaves out. 108 pairs, `<family>-ours-13-0` and
+record every other comparison of these pairs leaves out. 106 pairs, `<family>-ours-13-0` and
 `<family>-ours-resave-13-0-logic`. Six re-saves change the record's length. In the other 102 every difference
 is one of three things: the value of a registry entry (a UUID, or its time fields) that 13.0 mints again on a save, the
 entry's type and id unchanged; the display byte at `+922`; or a word `WORDS` pins for the family. Each staged write
@@ -86,7 +86,7 @@ def differing(ours: bytes, logic: bytes) -> tuple[set[int], dict[int, tuple[int,
 @_goldens.needs(*(f + side for f in FAMILIES for side in (OURS, LOGIC)))
 class SongRecordTest(unittest.TestCase):
     def test_six_re_saves_change_the_records_length_and_no_other(self):
-        self.assertEqual(len(FAMILIES), 108)
+        self.assertEqual(len(FAMILIES), 106)
         grown = {f: len(song(f + LOGIC)) - len(song(f + OURS)) for f in FAMILIES}
         self.assertEqual({f: n for f, n in grown.items() if n}, LENGTHS)
 

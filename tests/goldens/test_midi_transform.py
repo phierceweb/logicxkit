@@ -32,7 +32,7 @@ _midi_edit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_midi_edit)
 aliased = _midi_edit.aliased
 
-TWO, LOOPED, EDITS, SPLIT = "midi-two-notes-logic", "midi-region-looped-logic", "midi-edits-resave-logic", "regions-a10-midi-split-logic"
+TWO, LOOPED, EDITS, SPLIT = "midi-two-notes-logic", "midi-region-looped-logic", "midi-edits-resave-logic-13-0", "regions-a10-midi-split-logic"
 BEAT = 960
 
 
@@ -249,17 +249,17 @@ class ScopeTest(unittest.TestCase):
         self.assertIn("note(s) selected; random-velocity 3", text)
 
 
-@_goldens.needs("midi-transform-ours", "midi-transform-resave-logic")
+@_goldens.needs("midi-transform-ours", "midi-transform-resave-logic-13-0")
 class LogicResavedTransformsTest(unittest.TestCase):
     """One of every operation and preset on separate regions of one copy, re-saved by Logic: back as written."""
 
     def test_logic_kept_every_region_and_event(self):
-        ours, logic = (read_midi(project_data(_goldens.path(k))) for k in ("midi-transform-ours", "midi-transform-resave-logic"))
+        ours, logic = (read_midi(project_data(_goldens.path(k))) for k in ("midi-transform-ours", "midi-transform-resave-logic-13-0"))
         key = lambda r: [r.name, r.start, [[e.tick, e.channel, e.pitch, e.velocity, e.length] for e in r.events]]  # noqa: E731
         self.assertEqual(len(ours), 31)
         self.assertEqual([key(r) for r in ours], _goldens.fact("midi-transform-ours", "regions"))
         self.assertEqual([key(r) for r in logic], [key(r) for r in ours])
-        self.assertEqual(validate_project(project_data(_goldens.path("midi-transform-resave-logic"))), [])
+        self.assertEqual(validate_project(project_data(_goldens.path("midi-transform-resave-logic-13-0"))), [])
         swung = next(r for r in ours if r.name == "T swing")
         self.assertEqual([e.tick - swung.start for e in swung.events], [0, 288, 960, 1920])
 

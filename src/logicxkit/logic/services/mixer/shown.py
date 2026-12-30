@@ -27,7 +27,7 @@ def needed_shown(data: bytes, highest_key: dict[int, int], index_base: int) -> i
     """The shown-slot count a project needs for the chains ending at ``highest_key`` per owner: the
     longest chain plus one empty slot. An instrument channel's slot 1 is its instrument and does not
     count: Logic kept 2 with one audio effect after it and wrote 3 with two
-    (`instrument-fx-two-midi-one-audio-logic`, `instrument-fx-two-midi-two-audio-resave-logic`).
+    (`instrument-fx-two-midi-one-audio-logic-13-0-1`, `instrument-fx-two-midi-two-audio-resave-logic-13-0-1`).
     An instrument channel is one labelled `Inst N`, the mixer's own label."""
     labels = {o: c.label for o, c in channels(data).items()}
     return max((key - index_base + (1 if labels.get(owner, "").startswith("Inst ") else 2)
@@ -37,7 +37,7 @@ def needed_shown(data: bytes, highest_key: dict[int, int], index_base: int) -> i
 def chains_need(data: bytes, index_base: int, base: int) -> int:
     """The shown-slot count the project's chains need as they stand (`needed_shown` over every
     channel), held between `LEAST_SHOWN` and `MOST_SHOWN`: the word Logic's saves carry
-    (`stockfx-dist-mono-12-4` holds fifteen effects on one channel and shows fifteen)."""
+    (`stockfx-dist-mono-13-0` holds fifteen effects on one channel and shows fifteen)."""
     highest: dict[int, int] = {}
     for r in project_records(data):
         if is_plugin_slot(r, base, index_base):

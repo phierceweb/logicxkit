@@ -46,7 +46,7 @@ class NewTrackLanesTest(unittest.TestCase):
         ridden = written(self, "automation", folder, "--set", "D:Volume=90@1,60@3", out=self.out / "ridden")
         dest = written(self, "stack-create", ridden, "--name", "E", "--track", "Audio 2", out=self.out / "second")
         self.assertNotIn("E", lanes(dest))
-        self.assertEqual(lanes(dest)["D"], [("Volume", 2)])
+        self.assertEqual(lanes(dest)["D"], [("Volume", 2 + 511)])                 # the slope's own points between
 
     def test_a_summing_header_reads_no_lanes(self):
         folder = written(self, "stack-create", self.automated, "--name", "D", "--track", "Audio 1",

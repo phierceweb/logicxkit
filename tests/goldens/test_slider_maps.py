@@ -20,10 +20,10 @@ from logicxkit.logicx import project_data
 OUT_LABEL = "Output 1-2"            # what the file calls the Stereo Out
 TABLES = load_tables()
 MAPS = load_maps()
-ONE_ROW_KEYS = ("master-lpeq-peak3-q-logic", "master-lpeq-peak3-freq-logic", "master-lpeq-peak3-gain-logic",
-                "master-adl-gain-logic", "master-adl-out-ceiling-logic", "master-adl-lookahead-logic",
-                "master-lim-gain-logic", "master-lim-output-level-logic", "master-lim-release-logic",
-                "master-lim-lookahead-logic")
+ONE_ROW_KEYS = ("master-lpeq-peak3-q-logic-13-0-1", "master-lpeq-peak3-freq-logic-13-0-1", "master-lpeq-peak3-gain-logic-13-0-1",
+                "master-adl-gain-logic-13-0-1", "master-adl-out-ceiling-logic-13-0-1", "master-adl-lookahead-logic-13-0-1",
+                "master-lim-gain-logic-13-0-1", "master-lim-output-level-logic-13-0-1", "master-lim-release-logic-13-0-1",
+                "master-lim-lookahead-logic-13-0-1")
 # Where Logic went up and the snap goes down: a row Logic lays either way (Low Shelf Q), or one whose
 # display-rounded samples put the slider's midpoint off the map's (Noise Gate Release).
 MIDPOINTS_APART = {("Noise Gate", "Release"), ("Linear Phase EQ", "Low Shelf Q-Factor")}
@@ -97,15 +97,15 @@ class OneUnitTest(unittest.TestCase):
                 self.assertAlmostEqual(_goldens.fact(key, "value"), after, places=4)
 
 
-@_goldens.needs("slider-snap-raw", "slider-snap-raw-resave-logic")
+@_goldens.needs("slider-snap-raw", "slider-snap-raw-resave-logic-13-0-1")
 class SnapResaveTest(unittest.TestCase):
     """Logic's re-save of the raw copy lays every value on the position the snap picks, and the
     Controls view showed that position before the save."""
 
     def test_logic_keeps_what_the_snap_picks(self):
         written = _goldens.fact("slider-snap-raw", "written")
-        kept, shown = _goldens.fact("slider-snap-raw-resave-logic", "kept"), _goldens.fact("slider-snap-raw-resave-logic", "shown")
-        slots = _slots("slider-snap-raw-resave-logic")
+        kept, shown = _goldens.fact("slider-snap-raw-resave-logic-13-0-1", "kept"), _goldens.fact("slider-snap-raw-resave-logic-13-0-1", "shown")
+        slots = _slots("slider-snap-raw-resave-logic-13-0-1")
         self.assertEqual(list(slots), list(written))
         for plugin, rows in written.items():
             payload, values = slots[plugin]
@@ -170,7 +170,7 @@ class MidpointsTest(unittest.TestCase):
         self.assertEqual(apart, MIDPOINTS_APART)
 
 
-TIE_KEYS = [(f"slider-ties{k}-raw", f"slider-ties{k}-resave-logic") for k in (1, 2, 3)] + [("slider-siblings-raw", "slider-siblings-resave-logic")]
+TIE_KEYS = [(f"slider-ties{k}-raw", _goldens.staged(f"slider-ties{k}-resave-logic")) for k in (1, 2, 3)] + [("slider-siblings-raw", "slider-siblings-resave-logic-13-0-1")]
 # Where Logic went up and the snap goes down: rows Logic lays either way, and the Multipressor's band 1
 # ratio, whose one true midpoint here Logic laid up (its samples are display-rounded).
 TIES_APART = {("Compressor", "Ratio", 1.45), ("Linear Phase EQ", "Low Cut Q-Factor", 0.305),
@@ -205,7 +205,7 @@ class TiesTest(unittest.TestCase):
         self.assertEqual(apart, TIES_APART)
 
 
-@_goldens.needs("slider-linear-raw", "slider-linear-resave-logic")
+@_goldens.needs("slider-linear-raw", "slider-linear-resave-logic-13-0-1")
 class LinearUnitsTest(unittest.TestCase):
     """Values written between the samples of linear rows (dB and ms rows sampled every few units),
     some at midpoints of unsampled units, one on an unsampled unit: Logic lays each on the unit
@@ -213,8 +213,8 @@ class LinearUnitsTest(unittest.TestCase):
 
     def test_logic_keeps_the_units_the_snap_predicts(self):
         written = _goldens.fact("slider-linear-raw", "written")
-        kept = _goldens.fact("slider-linear-resave-logic", "kept")
-        raw, resaved = _slots("slider-linear-raw"), _slots("slider-linear-resave-logic")
+        kept = _goldens.fact("slider-linear-resave-logic-13-0-1", "kept")
+        raw, resaved = _slots("slider-linear-raw"), _slots("slider-linear-resave-logic-13-0-1")
         self.assertEqual(list(raw), list(written))
         predicted = 0
         for plugin, rows in written.items():

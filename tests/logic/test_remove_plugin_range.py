@@ -22,8 +22,8 @@ from test_transplant_ids import mono_chan, native, ref
 
 LONGEST = "inserts-native-all-logic"                             # Audio 1 holds eight effects, the instruments one each
 TWO_CHAINS = "addplugin-mid-mine"                                # Audio 1 holds slots up to 9, Output 1-2 four
-FIFTEEN = "stockfx-dist-mono-12-4"                               # Audio 1 holds fifteen effects
-MIDI = "instrument-fx-two-midi-two-audio-resave-logic"           # Inst 1: two MIDI effects, the instrument, two audio effects
+FIFTEEN = "stockfx-dist-mono-13-0"                               # Audio 1 holds fifteen effects
+MIDI = "instrument-fx-two-midi-two-audio-resave-logic-13-0-1"           # Inst 1: two MIDI effects, the instrument, two audio effects
 OFF_RULE = "strip-reference-reset-logic"                         # shows three slots where its chains need two
 NO_ARCHIVES = "slider-nbr-hi-ties1-raw"                          # five effects on Output 1-2, an instrument on Inst 1, no archive
 

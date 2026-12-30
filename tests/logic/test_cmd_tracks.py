@@ -13,7 +13,7 @@ from logicxkit.logic.services.arrange.stacks import read_stacks, read_tracks
 THREE = "tracks-three-audio-logic"          # Audio 1, Audio 2, Audio 3, then the Stereo Out row
 # the track named Audio 1 plays through the strip Audio 3, the strips Audio 1 and Audio 2 are free,
 # and the tracks FX 01-03 have no channel
-FIRST_STRIP_FREE = ("addtrack-order-logic", "addtrack-order-logic-12-4")
+FIRST_STRIP_FREE = ("addtrack-order-logic", "addtrack-order-logic-13-0")
 
 
 def rows(bundle) -> list[dict]:

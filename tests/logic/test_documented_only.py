@@ -29,7 +29,7 @@ from logicxkit.logic.services.stream.stream import HEADER
 
 FLAT = "tracks-three-audio-logic"
 PAIRS = {"chains, and a stack in a stack": ("patch-built-loaded-logic", "stack-folder-around-summing-after-logic"),
-         "an unused bus": ("stack-header-reordered-logic", "stack-sub2-resave-logic-12-4"),
+         "an unused bus": ("stack-header-reordered-logic", "stack-sub2-resave-logic-13-0"),
          "moves between stacks": ("stack-folder-logic", "nest-flatten-before-logic"),
          "tracks in reverse": (FLAT, FLAT),
          "a stack only the template has": ("stack-ours", "stack-folder-around-summing-after-logic"),

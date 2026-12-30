@@ -71,14 +71,14 @@ class AlternativesTest(unittest.TestCase):
         self._add("000", "Only here", self.region.start - 2 * BAR)
         rc, text = run("midi", self.project, "--out", self.root / "out", "--transpose", "1=1")
         self.assertEqual(rc, 1, text)
-        self.assertIn("--transpose 1: alternative 001 has no region 'Only here' on 'Inst 1' at bar 1", text)
+        self.assertIn("--transpose 1: alternative 001 has no region 'Only here' on 'Inst 1' at bar 1.00", text)
         self.assertEqual(list((self.root / "out").rglob("ProjectData")), [])
 
     def test_an_alternative_with_two_such_regions_is_refused(self):
         self._add("001", "Inst 1", self.region.start)
         rc, text = run("midi", self.project, "--out", self.root / "out", "--transpose", "1=1")
         self.assertEqual(rc, 1, text)
-        self.assertIn("--transpose 1: alternative 001 has 2 regions 'Inst 1' on 'Inst 1' at bar 3", text)
+        self.assertIn("--transpose 1: alternative 001 has 2 regions 'Inst 1' on 'Inst 1' at bar 3.00", text)
         self.assertEqual(list((self.root / "out").rglob("ProjectData")), [])
 
 

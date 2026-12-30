@@ -18,12 +18,15 @@ CAPABILITIES = (
                "`stockfx-autofilter-sync-off-defaults-13-0-1`), and its Controls views showed what the tables read from "
                "Logic 13.0's saves of the stock effects for Pedalboard, Pitch Correction, ChromaVerb, Tuner and "
                "Multipressor, the Pedalboard and the Tuner at their defaults alone; Remix FX's seven rows and Beat "
-               "Breaker's Repeat 3 do not read a value moved off its default (`stockfx-mfx-spots-13-0`). The "
-               "instruments, MIDI effects and stompboxes have one Logic 12.4 save each and none by Logic 13"),
+               "Breaker's Repeat 3 do not read a value moved off its default (`stockfx-mfx-spots-13-0`). Logic 13.0.1 saved the instruments', "
+               "MIDI effects' and stompboxes' projects again, and every table row decodes from its save as from the source "
+               "but where this tool had written a value between two slider positions and Chord Trigger's Learn, a mode, "
+               "which is saved off (2026-12-28, `instruments-many-*-13-0-1`, `instrument-*-13-0-1`)"),
     Capability(("plugins",), "—", "yes, read-only",
                "Names every slot's plug-in — Logic's own by its slot header, with or without a float block: "
                "its 27 instruments, its nine MIDI effects (marked as such), its effects and Pedalboard's 35 "
-               "stompboxes as pedals, one Logic 12.4 save of each and none by Logic 13 (`instrument-*-logic`, 2026-10-05/06) — "
+               "stompboxes as pedals, from a Logic 12.4 save of each (`instrument-*-logic`, 2026-10-05/06) and Logic 13.0.1's "
+               "saves of them (`instruments-many-*-13-0-1`, `instrument-*-13-0-1`, 2026-12-28) — "
                "and a third-party one by the AU component "
                "identity in its embedded preset, and checks the third-party ones against `auval -a`, "
                "whose scan is kept for a day while the Components folders stay as they are (`--rescan` "
@@ -108,10 +111,10 @@ CAPABILITIES = (
                "each other in turn leave their auxes feeding each other, as Logic 12.4's own two drags "
                "did with no alert (`stack-loop-*`); the write lands and names the routing loop in a "
                "warning, as any write that leaves one does"
-               ". On a Logic 13.0 save (format 2514) `--move` into a folder stack was re-saved by Logic 13.0 with every record as written but a channel's `+80` byte every 13.0 re-save sets (2026-11-12, `stacks-move-ours-resave-13-0-logic`)"
+               ". On a Logic 13.0 save (format 2514) `--move` of a track into a folder stack it was not in was re-saved by Logic 13.0.1 with every record as written but the moved row's cleared `+43` mark (2026-12-28, `stacks-move-in-ours-resave-13-0-1`)"
                ". Also on 2514 (2026-11-13): `--flatten` and `--move-out` came back from Logic 13.0's re-save as written but a row's cleared `+43` mark and the Klopfgeist byte (`stacks-flatten-ours-resave-13-0-logic`, `stacks-move-out-ours-resave-13-0-logic`); `--convert` as written but the new aux row's UUID, an object word (`+63`), the summing header's selected flag and mark, which 13.0 cleared — its own summing headers carry the flag beside a row bit at `+40` (0x40) this writer does not set — and the Klopfgeist byte (`stacks-convert-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("levels",), "CONFIRMED",
-               "read-only until `--fader`, `--pan` or `--to`, which need `--out`",
+               "read-only until `--fader`, `--pan`, `--ride` or `--to`, which need `--out`",
                "Reads fader and pan, the fader in dB to the hundredth, and each channel's mute and "
                "solo, the bits Logic 12.4's own buttons set (`mute-audio-1-logic`, "
                "`solo-audio-2-logic`). `--to OTHER --out DIR` copies fader and pan onto another "
@@ -125,7 +128,10 @@ CAPABILITIES = (
                "2026-10-02). Logic's "
                "fader readout shows its own steps as labelled, but a level between two up to "
                "0.1 dB low (an exact -6.0 shows -6.1), so the listing gives the level as written"
-               ". On a Logic 13.0 save (format 2514) `--fader` and `--pan` were re-saved by Logic 13.0 with every record as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `levels-ours-resave-13-0-logic`)"
+               ". On a Logic 13.0 save (format 2514) `--fader` and `--pan` were re-saved by Logic 13.0 with every record as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `levels-ours-resave-13-0-logic`). A fader written under a Volume lane holds only while the track's automation is off: with the track in Read, Touch or Latch, Logic 13.0.1 saved it at the lane's value (2026-12-28, `levels-lane-read-ours-resave-13-0-1`, `levels-lane-touch-ours-resave-13-0-1`, `levels-lane-latch-ours-resave-13-0-1`, `levels-lane-off-ours-resave-13-0-1`); the listing marks the channel and the run names it. `--ride CHANNEL=DB` turns the Volume lane up or down as a whole, each point's 32-bit value scaled; Logic 13.0.1 kept a turned ride as "
+               "written, every other lane too, and set the stored fader from the lane (2026-12-29, one open, "
+               "`levels-ride-ours-resave-13-0-1`), and kept one in a song of the owner's point for point "
+               "(`mix-01-ride-ours-resave-13-0-1`; its fader was not read on screen). A Volume curve switched off is taken as not playing from the bit Logic set on a ± Volume curve (`automation-d07-curve-off-13-0-1-logic`), not from a fader it left alone"
                ". Also on 2514 (2026-11-13): `--to` another 13.0 save came back as written but the Klopfgeist byte (`levels-to-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("build", "verify", "pst", "donors", "image", "ocr"), "—",
                "never touches a project; `build`/`pst` reach Logic's own library only with "
@@ -147,11 +153,11 @@ CAPABILITIES = (
                "channel's chain identical (2026-09-12). A chain keyed by a channel name puts declared "
                "donors on the Stereo Out with parameters named as measured, each held to its table's range and, "
                "where the plug-in's map measures the slider (Multipressor), put on its grid: ratio 2.5 is written "
-               "2.511, the value Logic's re-save of the example holds (`master-ours-resave-logic`, 2026-09-16). "
+               "2.511, the value Logic's re-save of the example holds (2026-09-16). "
                "Linear Phase EQ's, Adaptive Limiter's and the Limiter's sliders are measured too (2026-10-30): the "
-               "example's Q 0.8 lands on 0.79, the value that re-save holds (`slider-snap-raw-resave-logic`; the lanes "
-               "written by value land where Logic shows them, `slider-lanes-ours`). Logic 13.0.1's saves of those "
-               "three copies hold every value where the earlier saves do (2026-12-23, `master-ours-resave-logic-13-0-1`, "
+               "example's Q 0.8 lands on 0.79, the value Logic's re-save holds; the lanes "
+               "written by value land where Logic shows them (`slider-lanes-ours`). Logic 13.0.1's saves of those "
+               "three copies hold the same values (2026-12-23, `master-ours-resave-logic-13-0-1`, "
                "`slider-snap-raw-resave-logic-13-0-1`, `slider-lanes-ours-13-0-1`). "
                "`--verify` reads a written copy back through Logic's own Controls views "
                "(`tools/driver/controls.py`, macOS, a checkout) and names every row that differs from the "
@@ -200,13 +206,17 @@ CAPABILITIES = (
                "with the three sends, the plug-in, the slots at key 4 on the channel and count records, and every record paired "
                "with the written one (2026-12-23, one open, `send-third-ours-resave-13-0-1`); it re-minted the last three "
                "mixer-order row UUIDs, cleared `+2` 0x14 on the new aux's mixer-order row and set it on the last row's, and "
-               "set the strip's `+81`, the environment's `+63` and the Klopfgeist byte", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               "set the strip's `+81`, the environment's `+63` and the Klopfgeist byte. It opened a third send as `--add` writes it and "
+               "saved it with the three sends and the new aux at 0 dB, read as 0.0 dB in its Mixer (2026-12-30, one open, "
+               "`send-third-level-ours-resave-13-0-1`). The aux strip Logic 13.0.1 made for an output set to an unused bus, every aux "
+               "in use, was read in the inspector's channel strip at 0.0 dB, the level a new aux strip is written at, and "
+               "not saved (2026-12-29, Audio 2 to Bus 3 on `send-two-eq-ours-13-0`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("stack-create",), "CONFIRMED", "yes",
                "A session with no stack patterns on Logic's own first "
                "stack (packaged); Logic re-saved two such stacks with the header, strip and members "
                "as written (2026-09-13). The folder header's parent, colour and object id are "
-               "Logic's own create's, compared record for record with its saves (`stack-sub-*-after`, "
-               "`nest-inner-folder`, `stackid-*`, `gone-*`, 2026-10-04/06); Logic 12.4 re-saved two folder "
+               "Logic's own create's, compared record for record with its saves (`stack-sub-*-after-logic`, "
+               "`nest-inner-folder-logic`, `stackid-*`, `gone-*`, 2026-10-04/06); Logic 12.4 re-saved two folder "
                "stacks written by that rule, at the top level and inside a summing stack, with every row, "
                "stack, strip, parent and table entry as written (`stackid-written-*`, 2026-10-06). `--summing` makes the header an aux track fed from a free "
                "bus and routes each member to it, by UUID and by index word as Logic's own Create "
@@ -332,7 +342,10 @@ CAPABILITIES = (
                "class-6 channel records "
                "carry no routing uuid"
                ". On a Logic 13.0 save (format 2514) `--input` was re-saved by Logic 13.0 with every record as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `route-ours-resave-13-0-logic`)"
-               ". Also on 2514 (2026-11-13): `--output` to a bus, the aux made, came back as written but the aux row's UUID and the Klopfgeist byte (`route-output-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--output` to a bus, the aux made, came back as written but the aux row's UUID "
+               "and the Klopfgeist byte (`route-output-ours-resave-13-0-logic`). A new aux strip is written at 0 dB, as the "
+               "one Logic 13.0.1 made for an output set to an unused bus, every aux in use, was read in the inspector's "
+               "channel strip and not saved (2026-12-29, Audio 2 to Bus 3 on `send-two-eq-ours-13-0`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("arrangement",), "CONFIRMED", "yes, on a copy",
                "Reads matched Logic's display on every project tested; a rename plus a resize "
                "survived Logic's re-save byte for byte (2026-09-06), `--add` reproduces Logic's own "
@@ -373,12 +386,14 @@ CAPABILITIES = (
                ". On a Logic 13.0 save (format 2514) `--set Cycle=on --set 'Count-in=1 Bar'` was re-saved by Logic 13.0 with every record as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets and a bit of a mode record (`+47` of the 80-byte record) (2026-11-13, `modes-ours-resave-13-0-logic`)"
                ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte and a bit of a mode record (`+47` of the 80-byte record) 13.0 sets (`modes-from-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     Capability(("metronome",), "CONFIRMED", "yes, on a copy",
-               "The Metronome and Recording panes: nine boxes, the pre-roll time, the four Klopfgeist "
+               "The Metronome and Recording panes: eight boxes, the pre-roll time, the four Klopfgeist "
                "rows and the four MIDI click rows in the click object, pinned on Logic's saves of one "
                "change apiece (2026-09-08); a copy with six boxes and the pre-roll written, and one "
                "with changed rows copied in, each came up in Logic's "
                "pane as written and re-saved intact. `apply-template` copies them"
                ". On a Logic 13.0 save (format 2514) `--set` was re-saved by Logic 13.0 with every record as written but the Klopfgeist channel's `+80` byte every 13.0 re-save of this twin sets (2026-11-12, `metronome-ours-resave-13-0-logic`)"
-               ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte (`metronome-from-ours-resave-13-0-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
+               ". Also on 2514 (2026-11-13): `--from` a 13.0 save came back as written but the Klopfgeist byte (`metronome-from-ours-resave-13-0-logic`)"
+               ". Automatically colorize takes is not among the boxes: Logic 13.0.1 keeps it in its own settings and left the "
+               "project's bit as it was (2026-12-28, `settings-p05-13-0-1-logic`)", formats=(MEASURED_FORMAT, LOGIC_13_0)),
     *WRITER_ROWS,
 )

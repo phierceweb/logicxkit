@@ -12,7 +12,7 @@ from logicxkit.logic.services.mixer.slot_width import MONO, STEREO
 from logicxkit.utils.data import PACKAGED
 
 MONO_CHAIN = "stockfx-dynamics2-mono"                 # Audio 1, mono: seven of Logic's effects
-TURNED = "addplugin-fuzzwah-mono-logic"               # Logic's save of it with a stereo Fuzz-Wah kept in slot 9
+TURNED = "addplugin-fuzzwah-mono-logic-13-0"               # Logic's save of it with a stereo Fuzz-Wah kept in slot 9
 LIBRARY = ("--library", PACKAGED / "donors")
 
 

@@ -16,8 +16,8 @@ from logicxkit.logic.services.stream.stream import HEADER, project_records
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
 
-BASE, ONE, THREE = "instrument-fx-two-midi-logic", "instrument-fx-two-midi-one-audio-logic", "instrument-fx-three-midi-logic"
-TWO, TWO_RESAVE = "instrument-fx-two-midi-two-audio-fixed-ours", "instrument-fx-two-midi-two-audio-fixed-resave-logic"
+BASE, ONE, THREE = "instrument-fx-two-midi-logic-13-0-1", "instrument-fx-two-midi-one-audio-logic-13-0-1", "instrument-fx-three-midi-logic-13-0-1"
+TWO, TWO_RESAVE = "instrument-fx-two-midi-two-audio-fixed-ours", "instrument-fx-two-midi-two-audio-fixed-resave-logic-13-0-1"
 
 
 def shown(data: bytes) -> set[int]:

@@ -4,15 +4,16 @@ block and words in a save, and the manifest keys of each kind of save."""
 import re
 
 import _goldens
+from _goldens import staged
 from logicxkit.logic._binary import find_blocks, read_block_floats
 from logicxkit.logic._edit import owner_by_label
 from logicxkit.logic.services.mixer.slot_identity import slot_header
 from logicxkit.logic.services.mixer.slot_width import plugin_variant
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 
-PAIRS = tuple((k, k[:-len("-defaults")] + "-spots") for k in sorted(_goldens.manifest())
-              if k.startswith("instrument-params-") and k.endswith("-defaults")
-              and k[:-len("-defaults")] + "-spots" in _goldens.manifest())
+NAMES = _goldens.names()
+PAIRS = tuple((staged(k), staged(k[:-len("-defaults")] + "-spots")) for k in NAMES
+              if k.startswith("instrument-params-") and k.endswith("-defaults") and k[:-len("-defaults")] + "-spots" in NAMES)
 # the float-block plug-ins; a text state (Alchemy) and the chunked states (Sampler) are measured apart
 RUNS = tuple(pair for pair in PAIRS if _goldens.fact(pair[0], "type") is not None and _goldens.fact(pair[0], "state") is None)
 TEXT = tuple(pair for pair in PAIRS if _goldens.fact(pair[0], "state") == "text")
@@ -65,19 +66,19 @@ def _slot_of(data: bytes, label: str, name: str) -> bytes:
     return next(r.raw[HEADER:] for r in project_records(data) if r.tag == b"UCuA" and r.owner == owner and r.key == key)
 
 
-CODED = tuple(k for k in sorted(_goldens.manifest())
+CODED = tuple(staged(k) for k in NAMES
               if (k.startswith("instrument-params-") or k.startswith("effectcheck-")) and re.search(r"-code\d*-base$", k))
 
 
 def _slug_and_prefix(key: str) -> tuple[str, str]:
     prefix = "instrument-params-" if key.startswith("instrument-params-") else "effectcheck-"
-    return re.sub(r"-code\d*-base$", "", key[len(prefix):]), prefix
+    return re.sub(r"-code\d*-base(-13-0-1)?$", "", key[len(prefix):]), prefix
 
 
 def _series_of(key: str) -> str:
     """`code` for the first coded series of a plug-in, `code2` for the later one over the rows
     the table still listed unmapped."""
-    return re.search(r"-(code\d*)-base$", key).group(1)
+    return re.search(r"-(code\d*)-base(-13-0-1)?$", key).group(1)
 
 
 def _unit_scaled(unit: str, shown: str, want: float, word: float) -> bool:
@@ -89,11 +90,11 @@ def _unit_scaled(unit: str, shown: str, want: float, word: float) -> bool:
                for k in factors)
 
 
-ROWS = tuple(k for k in sorted(_goldens.manifest())
+ROWS = tuple(staged(k) for k in NAMES
              if k.startswith("instrument-params-") and k.endswith(("-row00", "-again00", "-single00")))
 
 
 def _series(key: str) -> tuple[str, str]:
     """(plug-in slug, series name) of a one-row base key: `…-<slug>-row00`, `-again00` or `-single00`."""
-    slug, _dash, series = key[len("instrument-params-"):].rpartition("-")
+    slug, _dash, series = key[len("instrument-params-"):].removesuffix("-13-0-1").rpartition("-")
     return slug, series[:-2]

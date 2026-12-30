@@ -18,7 +18,7 @@ from logicxkit.logicx import project_data
 def logics_saves() -> list[str]:
     public = json.loads(_goldens.PUBLIC.read_text())
     return sorted(k for k, e in public.items() if isinstance(e, dict) and str(e.get("path", "")).endswith(".logicx")
-                  and (k.endswith(("-logic", "-12-4")) or (k.endswith("-13-0") and not k.endswith("-ours-13-0"))))
+                  and (k.endswith(("-logic", "-12-4")) or (k.endswith(("-13-0", "-13-0-1")) and "-ours-13-0" not in k)))
 
 
 class ShownMirrorGolden(unittest.TestCase):

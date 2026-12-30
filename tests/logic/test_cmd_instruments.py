@@ -15,7 +15,7 @@ from logicxkit.logic.services.mixer.mixer import channel_formats
 from logicxkit.logic.services.mixer.plugins import project_plugins
 
 CONTROL, SYNTH, KIT, ARP = ("instrument-control-logic", "instrument-es2-logic",
-                            "instrument-drum-kit-designer-logic", "instrument-fx-arpeggiator-logic")
+                            "instrument-drum-kit-designer-logic", "instrument-fx-arpeggiator-logic-13-0-1")
 
 
 @_goldens.needs(CONTROL, SYNTH, KIT, ARP)

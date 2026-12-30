@@ -39,7 +39,7 @@ class TransplantGrowthTest(unittest.TestCase):
 
     def _instrument_dst(self) -> bytes:
         """`Inst 3`'s instrument and three effects on keys 4..7, the reference's place at 9 and no strip there: four
-        slots shown, as Logic lays an instrument with effects out (`instrument-fx-chromaglow-logic`)."""
+        slots shown, as Logic lays an instrument with effects out (`instrument-fx-chromaglow-logic-13-0-1`)."""
         return proj(mono_chan(OWNER, "Inst 3"), *(native(OWNER, 4 + i, i) for i in range(4)),
                     archive(OWNER, 11, 1), archive(OWNER, 12, 2),
                     mono_chan(5, "Audio 5"), native(5, 4, 50), archive(5, 11, 1), archive(5, 12, 2))

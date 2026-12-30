@@ -55,12 +55,12 @@ def land(curve, param: str, value: float, up: bool = False) -> tuple[float, floa
     shares. Beyond the slider, its end. On a linear row, the unit `linear_unit` gives and that
     unit's value, sampled or not (every value Logic wrote on such a row sits on a whole unit, and
     eight values written between the samples came back on the predicted ones,
-    `slider-linear-resave-logic`). On a knob-shaped row, the nearer of the two sampled positions
+    `slider-linear-resave-logic-13-0-1`). On a knob-shaped row, the nearer of the two sampled positions
     around it; a value midway between them goes to the lower, or to the upper where ``up`` (the
     row's `tie` in its map). The taper decides there, not the two values: of sixteen rows measured
     at four midpoints each, six went up every time, six down and four either way
     (`slider-midpoints-resave-logic`, `slider-ties1..3-resave-logic`); the twenty-three rows sharing an
-    up row's curve went up too (`slider-siblings-resave-logic`). On two more rows the map's samples
+    up row's curve went up too (`slider-siblings-resave-logic-13-0-1`). On two more rows the map's samples
     are display-rounded (Noise Gate Release, the Multipressor's band 1 compression ratio), so a
     value midway between them is not the slider's midpoint.
     In a gap between a knob row's samples, the curve's value at the nearest unit along
@@ -119,9 +119,9 @@ def _f32(x: float) -> float:
 def linear_unit(curve, value: float) -> float:
     """The unit a linear row's slider lands ``value`` on: Logic's own arithmetic in single
     precision — (value - bottom) / step, rounded half up — within the slider. It decides every
-    measured midpoint: six on four plug-ins (`snap-raw-resave-logic`, `slider-snap-raw-resave-logic`:
+    measured midpoint: six on four plug-ins (`snap-raw-resave-logic-13-0`, `slider-snap-raw-resave-logic-13-0-1`:
     a Noise Gate hold 205 as 210, a Linear Phase EQ gain 1.55 as 1.5, a Limiter output level -0.15 as
-    -0.1) and eight between a row's samples (`slider-linear-resave-logic`: a Compressor knee 0.85 as 0.9)."""
+    -0.1) and eight between a row's samples (`slider-linear-resave-logic-13-0-1`: a Compressor knee 0.85 as 0.9)."""
     (u0, v0), (u1, v1) = curve[0], curve[-1]
     step = _f32((v1 - v0) / (u1 - u0))
     unit = math.floor(_f32(_f32(_f32(value) - v0) / step) + 0.5) + u0

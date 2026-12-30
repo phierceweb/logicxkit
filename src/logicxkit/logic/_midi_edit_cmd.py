@@ -150,7 +150,7 @@ def matched(data: bytes, count: int | None, resolved: list[tuple[Edit, MidiRegio
             has = f"{len(hits)} regions" if hits else "no region"
             named = f"--{e.flag} {e.number}" if e.flag else f"region {e.number}"      # a transform names it by number alone
             raise CommandError(f"{named}: alternative {alternative} has {has} {r.name!r} on {r.track!r} "
-                               f"at bar {r.start_bar:g}")
+                               f"at bar {meter(data).bar(r.start):.2f}")
         out.append((e, hits[0]))
     return out
 

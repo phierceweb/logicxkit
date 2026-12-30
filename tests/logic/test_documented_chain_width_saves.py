@@ -13,8 +13,8 @@ from logicxkit.logicx import project_data
 
 # Logic's saves of the mono Audio 1 with this tool's stereo Fuzz-Wah or Rotor Cabinet after its mono chain, the
 # channel reading stereo
-WIDENED = ("addplugin-fuzzwah-mono-logic", "addplugin-fuzzwah-mono-logic-12-4", "addplugin-fuzzwah-mono-logic-13-0",
-           "monochain-fuzzwah-added-ours-resave-13-0-logic", "monochain-fuzzwah-to-rotor-ours-resave-13-0-logic")
+WIDENED = ("addplugin-fuzzwah-mono-logic-13-0", "monochain-fuzzwah-added-ours-resave-13-0-logic",
+           "monochain-fuzzwah-to-rotor-ours-resave-13-0-logic")
 LEFT_MONO = "addplugin-fuzzwah-mono-mine"              # a stereo Fuzz-Wah after the mono chain, the channel left mono
 
 

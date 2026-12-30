@@ -14,8 +14,8 @@ from _audio import tone
 from _audio_files import THREE
 from _cli import wrapped
 from _files_cases import TRACKS
-from _takes import bundle_with_takes
-from _takes_cases import Folders
+from _takes import bundle_with_takes, holding
+from _takes_cases import BESIDE, LOOPED, MUTED, NOT_AUDIO, Folders
 from _tree import tree
 
 from logicxkit.logic._edit import first_project_data
@@ -26,7 +26,7 @@ from logicxkit.logic.services.regions.take_folders import read_take_folders
 from logicxkit.logic.services.stream.registry import GNOS_TAG
 from logicxkit.logic.services.stream.stream import HEADER, project_records
 
-CASES, SEED = 70, 13
+CASES, ODD_CASES, SEED = 70, 30, 13
 DOC = Path(__file__).resolve().parents[2] / "docs/commands.md"
 SENTENCES = (
     "`takes --flatten` writes a copy with the take folders flattened, or `--plan` says what it would do: the regions of the lane that "
@@ -38,10 +38,9 @@ SENTENCES = (
     "A recorded take is named `Take N`, counted from the last take up.",
     "A folder is refused, and no copy written, when no single lane is marked as playing or that lane is empty, when a take is not audio "
     "or carries flex markers or automation of its own, and when the folder is muted or looped.")
-MUTED, LOOPED = (0x01, 0), (0x10, 0x02)
 KINDS = ("nothing to flatten", "a comp", "a take", "a recorded take", "a recorded take under a comp", "two on a track", "one track of several",
          "a file left with no use", "an import refused", "an import made", "no lane plays", "an empty lane plays", "not audio", "muted", "looped", "flex markers", "automation of its own", "on a take that does not play",
-         "selected", "the folder the song names")
+         "selected", "the folder the song names", BESIDE)
 
 
 class SentencesTest(unittest.TestCase):
@@ -54,31 +53,6 @@ class SentencesTest(unittest.TestCase):
 
 @_goldens.needs("tracks-three-audio-logic", THREE)
 class FlattenRuleTest(Folders):
-    def dealt(self, rng: random.Random) -> list[dict]:
-        folders = self.folders(rng)
-        if len(folders) > 1 and rng.random() < 0.5:
-            folders[1]["track"] = folders[0]["track"]
-        free = set(self.regions) - {p[:2] for f in folders for lane in f["lanes"] for p in lane}
-        whole = [pairs for slot in sorted({slot for slot, _piece in free}) if len(pairs := sorted(p for p in free if p[0] == slot)) == 3]
-        if folders and len(free) > 3 and whole and rng.random() < 0.8:              # a take that is a whole file
-            folders[0]["lanes"].append([(*pair, 960 * k) for k, pair in enumerate(rng.choice(whole))])
-        for f in folders:
-            n = len(f["lanes"])
-            f["comps"] = tuple(k for k in range(1, n + 1) if rng.random() < 0.4)
-            f["placing_bits"] = rng.choice((*((0x10, 0), (0, 0)) * 7, MUTED, LOOPED))
-            if any(f["lanes"]) and rng.random() < 0.8:
-                f["plays"] = rng.choice([k for k in range(1, n + 1) if f["lanes"][k - 1]])
-            f["selected"], f["current"] = rng.random() < 0.5, f is folders[-1] and rng.random() < 0.6
-            takes = [(k, pair[:2]) for k, lane in enumerate(f["lanes"], 1) for pair in lane]
-            if takes and rng.random() < 0.15:
-                lane, pair = rng.choice(takes)
-                f["own"] = {pair: rng.choice(("flex", "automation"))}
-                f["own_lane"] = lane
-            played = f["lanes"][f["plays"] - 1] if f["plays"] <= n else []
-            if played and rng.random() < 0.6:                      # a recorded take: its region has the folder's name
-                f["name"] = self.regions[max(played, key=lambda p: p[2])[:2]].name
-        return folders
-
     def refused(self, f: dict) -> bool:
         return (f["plays"] > len(f["lanes"]) or not f["lanes"][f["plays"] - 1] or f["placing_bits"] in (MUTED, LOOPED)
                 or f["kind"] != AUDIO_ENTRY and any(f["lanes"]) or bool(f.get("own")))
@@ -118,14 +92,15 @@ class FlattenRuleTest(Folders):
         for records in (was, now):
             header, g = records[song_container(records, arrange_run(records)).start].raw, next(r.raw for r in records if r.tag == GNOS_TAG)
             named.append((struct.unpack_from("<I", header, len(header) - 107)[0], struct.unpack_from("<I", g, HEADER + 232)[0]))
+        self.assertEqual(set(holding(first_project_data(copy))), {f["track"] for f in folders if f not in chosen})
         self.assertEqual(named[1], tuple(0 if any(f["current"] for f in chosen) else slot for slot in named[0]))
         self.assertTrue(not any(f["current"] for f in folders if f not in chosen) or set(named[1]) <= slots)
 
     def test_every_generated_folder(self):
         rng, seen = random.Random(SEED), Counter()
         wav = tone(self.root / "new.wav")
-        for n in range(CASES):
-            folders = self.dealt(rng)
+        for n in range(CASES + ODD_CASES):
+            folders = self.dealt(rng, n >= CASES)
             bundle = bundle_with_takes(self.save, self.root / f"case-{n}/Song.logicx",
                                        *({k: v for k, v in f.items() if k != "own_lane"} for f in folders))
             track = rng.choice((None, None, *TRACKS[:1], *(f["track"] for f in folders * 2)))
@@ -145,7 +120,10 @@ class FlattenRuleTest(Folders):
                              "muted": any(f["placing_bits"] == MUTED for f in chosen), "looped": any(f["placing_bits"] == LOOPED for f in chosen),
                              "flex markers": any("flex" in f.get("own", {}).values() for f in chosen),
                              "automation of its own": any("automation" in f.get("own", {}).values() for f in chosen),
-                             "on a take that does not play": any(f.get("own_lane", f["plays"]) != f["plays"] for f in chosen)})
+                             "on a take that does not play": any(f.get("own_lane", f["plays"]) != f["plays"] for f in chosen),
+                             BESIDE: (beside := self.one_not_audio(chosen, self.refused))})
+                if beside:
+                    self.assertIn(" holds takes that are not audio, ", text)
                 if not ok:
                     continue
                 copy = out / "Song.logicx"
@@ -161,7 +139,8 @@ class FlattenRuleTest(Folders):
                 self.assertEqual(after["takes"]["take_folders"], [f for f in before["takes"]["take_folders"] if track not in (None, f["track"])])
                 used = {r["file"]["name"] for r in after["regions"]["audio"]} | {
                     r["file"]["name"] for f in after["takes"]["take_folders"] for lane in f["lanes"] for r in lane["regions"]}
-                used |= {self.regions[slot, piece].file.name for f in folders if f not in chosen for lane in f["lanes"] for slot, piece, _ticks in lane}
+                used |= {self.regions[p[:2]].file.name for f in folders if f not in chosen and f["kind"] == AUDIO_ENTRY for lane in f["lanes"]
+                         for p in lane if f.get("own", {}).get(p[:2]) != NOT_AUDIO}
                 self.assertEqual({f["name"] for f in after["files"]["files"]}, {f["name"] for f in before["files"]["files"]})
                 self.assertEqual({f["name"] for f in after["files"]["files"] if f["state"] != "unplayed"}, used)
                 self.marks(bundle, copy, folders, chosen)
@@ -178,6 +157,7 @@ class FlattenRuleTest(Folders):
                 recorded = [f for f in chosen if any(": Take " in name for name in self.names(f)) and f["plays"] not in f["comps"]]
                 seen.update({"a recorded take": bool(recorded), "a recorded take under a comp": any(max(f["comps"], default=0) > f["plays"] for f in recorded)})
         self.assertEqual([k for k in KINDS if not seen[k]], [], f"kinds with no case: {dict(seen)}")
+        self.assertGreaterEqual(seen[BESIDE], 4)
 
 
 if __name__ == "__main__":

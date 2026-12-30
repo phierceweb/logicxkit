@@ -19,7 +19,7 @@ from .services.arrange.trackname import objects_named
 from .services.midi.midi import MidiRegion, read_midi
 from .services.midi.midi_write import add_note, add_region
 from .services.project.project import project_metadata
-from .services.song.signature import meter
+from .services.song.signature import Meter, meter
 from .services.midi.smf import meter_map, tempo_map, unexportable, write_smf
 from .services.arrange.project_copy import find_project
 
@@ -27,7 +27,7 @@ from .services.arrange.project_copy import find_project
 def _describe(e, drum_map: str | None = None) -> str:
     if e.kind == "note":
         named = f"  {stroke(drum_map, e.pitch) or '-'}" if drum_map else ""
-        return f"note {e.pitch:3d} vel {e.velocity:3d} len {e.length:5d}{named}"
+        return f"note {e.pitch:3d} vel {e.velocity:3d} len {e.length:5d}{'  (muted)' if e.muted else ''}{named}"
     if e.kind == "controller":
         return f"cc {e.number:3d} = {e.value}"
     if e.kind == "program":
@@ -41,12 +41,12 @@ def _event(e, drum_map: str | None) -> dict:
     return {**vars(e), "stroke": stroke(drum_map, e.pitch)} if drum_map and e.kind == "note" else vars(e)
 
 
-def _print(numbered: list[tuple[int, MidiRegion]], drum_map: str | None) -> None:
+def _print(numbered: list[tuple[int, MidiRegion]], m: Meter, drum_map: str | None) -> None:
     for n, r in numbered:
         loop = "  (loop)" if r.loop else ""
-        print(f"  {n:3d}  {r.track or '-':16s} {r.name!r:20s} bar {r.start_bar:6.2f}  {events_count(r)}{loop}")
+        print(f"  {n:3d}  {r.track or '-':16s} {r.name!r:20s} bar {m.bar(r.start):6.2f}  {events_count(r)}{loop}")
         for e in r.events:
-            print(f"      bar {e.bar:7.3f}  ch {e.channel:2d}  {_describe(e, drum_map)}")
+            print(f"      bar {m.bar(e.tick):7.3f}  ch {e.channel:2d}  {_describe(e, drum_map)}")
 
 
 def events_count(r: MidiRegion) -> str:
@@ -164,7 +164,7 @@ def cmd_midi(args) -> int:
                            "played": [_event(e, args.drum_map) for e in r.played]} for n, r in numbered], indent=1))
     else:
         print(f"{project.name}: {len(regions)} MIDI region(s)")
-        _print(numbered, args.drum_map)
+        _print(numbered, meter(data), args.drum_map)
     if args.export:
         out = Path(args.export)
         out.write_bytes(smf)

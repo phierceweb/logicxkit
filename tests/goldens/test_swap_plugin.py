@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 import _goldens
+from logicxkit.logic._capabilities import formats
 from logicxkit.logic._swap_plugin_cmd import cmd_swap_plugin, matching_slots
 from logicxkit.logic._edit import owner_by_label
 from logicxkit.logic.services.mixer.channel_alloc import is_mixer_record
@@ -19,6 +20,7 @@ from logicxkit.logic.services.mixer.slots import archive_index, property_key_bas
 from logicxkit.logic.services.mixer.smart_controls import mapping_slots
 from logicxkit.logic.services.stream.keyflags import flag_words
 from logicxkit.logic.services.stream.stream import HEADER, project_records
+from logicxkit.logic.services.stream.validate import writing_formats
 from logicxkit.logic.services.translate.translate import load_maps, map_for, read_settings
 from logicxkit.logicx import project_data
 from logicxkit.utils.data import PACKAGED
@@ -63,7 +65,7 @@ def _swap(key: str, source: str, target: str, out: str | None, **more):
     for k, v in more.items():
         setattr(args, k, v)
     text = io.StringIO()
-    with contextlib.redirect_stdout(text):
+    with contextlib.redirect_stdout(text), writing_formats(formats("swap-plugin")):
         code = cmd_swap_plugin(args)
     return code, text.getvalue()
 
@@ -149,7 +151,7 @@ class LogicShowedTest(unittest.TestCase):
         self.assertEqual(_slots(_goldens.path("swap-ours")), _slots(_goldens.path("swap-resave-logic")))
 
 
-@_goldens.needs("sonible-mono", "swap-packaged-ours", "swap-packaged-resave-logic")
+@_goldens.needs("sonible-mono", "swap-packaged-ours", "swap-packaged-resave-logic-13-0")
 class PackagedDonorsTest(unittest.TestCase):
     """The same swap with the package's donors only (2026-09-25): what a fresh install writes,
     and what Logic showed and kept of it."""
@@ -161,7 +163,7 @@ class PackagedDonorsTest(unittest.TestCase):
             code, out = _swap("sonible-mono", "Soni/smC2", "Compressor", tmp)
             self.assertEqual(code, 0, out)
             fresh = project_data(next(Path(tmp).glob("*.logicx")))
-        staged, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic"))
+        staged, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic-13-0"))
         self.assertEqual((property_key_base(staged), property_key_base(logic), property_key_base(fresh)), (13, 12, 12))
         self.assertEqual(_keyless(fresh), _keyless(staged))
         self.assertEqual(_mappings(fresh), _mappings(project_data(_goldens.path("sonible-mono"))))
@@ -172,8 +174,8 @@ class PackagedDonorsTest(unittest.TestCase):
 
     def test_logic_showed_the_written_values_and_kept_them_with_the_donors_own_auto_release(self):
         import re
-        ours, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic"))
-        shown = _goldens.entry("swap-packaged-resave-logic")["facts"]["shown"]
+        ours, logic = (project_data(_goldens.path(k)) for k in ("swap-packaged-ours", "swap-packaged-resave-logic-13-0"))
+        shown = _goldens.entry("swap-packaged-resave-logic-13-0")["facts"]["shown"]
         for channel in ("Audio 1", "Audio 2"):
             for data in (ours, logic):
                 _r, payload = next((r, p) for r, p in slot_payloads(data) if r.channel == channel and r.name == "Compressor")
@@ -182,7 +184,7 @@ class PackagedDonorsTest(unittest.TestCase):
                     with self.subTest(channel=channel, name=name):
                         self.assertAlmostEqual(float(re.match(r"[-+]?\d+(?:\.\d+)?", shown[channel][name]).group()), values[vocab], places=3)
             self.assertEqual(shown[channel]["Auto Release"], "1")            # the packaged #default donor's, where Drum Mix's read 0
-        self.assertEqual(_slots(_goldens.path("swap-packaged-ours")), _slots(_goldens.path("swap-packaged-resave-logic")))
+        self.assertEqual(_slots(_goldens.path("swap-packaged-ours")), _slots(_goldens.path("swap-packaged-resave-logic-13-0")))
 
 
 @_goldens.needs("snap-ours")
@@ -202,12 +204,12 @@ class RefusedSwapTest(unittest.TestCase):
             self.assertIn("the same plug-in", out)
             self.assertEqual(list(Path(tmp).iterdir()), [])
 
-    @_goldens.needs("instrument-studio-bass-logic")
+    @_goldens.needs("instrument-studio-bass-logic-13-0-1")
     def test_an_id_several_plug_ins_share_is_refused(self):
         for source, named in (("InWr", "5 plug-ins (Studio Bass, Studio Horns, Studio Piano, Studio Strings, Vintage Mellotron)"),
                               ("147", "2 plug-ins (Echo, Tape Delay)")):
             with self.subTest(source), tempfile.TemporaryDirectory() as tmp:
-                code, out = _swap("instrument-studio-bass-logic", source, "Studio Piano", tmp, no_translate=True)
+                code, out = _swap("instrument-studio-bass-logic-13-0-1", source, "Studio Piano", tmp, no_translate=True)
                 self.assertEqual(code, 1, out)
                 self.assertIn(f"--from {source} names {named}; name the one to replace", out)
                 self.assertEqual(list(Path(tmp).iterdir()), [])
@@ -220,8 +222,8 @@ class RefusedSwapTest(unittest.TestCase):
             self.assertNotIn("; --translate", out)
 
 
-@_goldens.needs("inserts-native-logic", "instrument-fx-io-logic", "instrument-quick-sampler-logic", "addtrack-order-mine",
-                "auto-lanes-resave-logic")
+@_goldens.needs("inserts-native-logic", "instrument-fx-io-logic-13-0-1", "instrument-quick-sampler-logic-13-0-1", "addtrack-order-mine",
+                "auto-lanes-resave-logic-13-0")
 class PlanAsWrittenTest(unittest.TestCase):
     """A plan leaves a slot as it is wherever the write would: an instrument into an effect slot,
     an effect into an instrument channel's slot 1; it swaps what the write swaps on an input with a
@@ -232,11 +234,11 @@ class PlanAsWrittenTest(unittest.TestCase):
         import shutil
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "two.logicx"
-            shutil.copytree(_goldens.path("auto-lanes-resave-logic"), project)
+            shutil.copytree(_goldens.path("auto-lanes-resave-logic-13-0"), project)
             shutil.copytree(project / "Alternatives" / "000", project / "Alternatives" / "001")
             for plan in (True, False):
                 with self.subTest(plan=plan):
-                    code, out = _swap("auto-lanes-resave-logic", "Compressor", "Noise Gate", None if plan else str(Path(tmp) / "out"),
+                    code, out = _swap("auto-lanes-resave-logic-13-0", "Compressor", "Noise Gate", None if plan else str(Path(tmp) / "out"),
                                       no_translate=True, project=str(project))
                     self.assertEqual(code, 0, out)
                     self.assertIn("000: Audio 2", out)
@@ -277,13 +279,13 @@ class PlanAsWrittenTest(unittest.TestCase):
     def test_the_plan_and_the_write_refuse_the_same_slots(self):
         from logicxkit.logic.services.mixer.donors import harvest_donors
         with tempfile.TemporaryDirectory() as library:
-            harvest_donors(project_data(_goldens.path("instrument-quick-sampler-logic")), Path(library))
+            harvest_donors(project_data(_goldens.path("instrument-quick-sampler-logic-13-0-1")), Path(library))
             for key, source, target, lib, why in (
                     ("inserts-native-logic", "Compressor", "Quick Sampler", library,
                      "an instrument goes into an instrument channel's slot 1, not into an audio effect slot"),
-                    ("instrument-fx-io-logic", "I/O", "Quick Sampler", library,
+                    ("instrument-fx-io-logic-13-0-1", "I/O", "Quick Sampler", library,
                      "an instrument goes into slot 1 of an instrument channel, not slot 2"),
-                    ("instrument-quick-sampler-logic", "Quick Sampler", "Compressor", str(PACKAGED / "donors"),
+                    ("instrument-quick-sampler-logic-13-0-1", "Quick Sampler", "Compressor", str(PACKAGED / "donors"),
                      "slot 1 of an instrument channel is its instrument")):
                 for plan in (True, False):
                     with self.subTest(key, plan=plan), tempfile.TemporaryDirectory() as tmp:

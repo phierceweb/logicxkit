@@ -114,7 +114,7 @@ def _in_order(key: str) -> bool:
     return owners == sorted(set(owners))
 
 
-@_goldens.needs("addtrack-order-mine", "addtrack-order-logic", "addtrack-fresh-mine", "addtrack-fresh-logic")
+@_goldens.needs("addtrack-order-mine", "addtrack-order-logic", "addtrack-fresh-mine", "addtrack-fresh-logic-13-0")
 class LogicKeptTheChainsTest(unittest.TestCase):
     def test_out_of_owner_order_every_plug_in_went(self):
         self.assertFalse(_in_order("addtrack-order-mine"))
@@ -124,8 +124,8 @@ class LogicKeptTheChainsTest(unittest.TestCase):
 
     def test_in_owner_order_ten_fresh_channels_kept_every_one(self):
         self.assertTrue(_in_order("addtrack-fresh-mine"))
-        self.assertEqual(_slots("addtrack-fresh-mine"), _slots("addtrack-fresh-logic"))
-        self.assertEqual(_slots("addtrack-fresh-logic"), _goldens.fact("addtrack-fresh-logic", "plugin_slots"))
+        self.assertEqual(_slots("addtrack-fresh-mine"), _slots("addtrack-fresh-logic-13-0"))
+        self.assertEqual(_slots("addtrack-fresh-logic-13-0"), _goldens.fact("addtrack-fresh-logic-13-0", "plugin_slots"))
 
 
 if __name__ == "__main__":

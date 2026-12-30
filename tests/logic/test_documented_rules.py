@@ -54,7 +54,7 @@ LEAST_SHOWN, MOST_SHOWN, LEAST_BASE = 2, 15, 2
 DONORS = "inserts-native-all-logic"
 GENERATED = {"tracks-two-audio-logic": ("Audio 1", "Audio 2"), "tracks-instrument-logic": ("Audio 1", "Inst 1"),
              "tracks-two-audio-13-0-logic": ("Audio 1", "Audio 2"), "tracks-instrument-13-0-logic": ("Audio 1", "Inst 1")}
-FIFTEEN, MIDI, OFF_RULE = "stockfx-dist-mono-12-4", "instrument-fx-two-midi-two-audio-resave-logic", "strip-reference-reset-logic"
+FIFTEEN, MIDI, OFF_RULE = "stockfx-dist-mono-13-0", "instrument-fx-two-midi-two-audio-resave-logic-13-0-1", "strip-reference-reset-logic"
 SHOWING_MORE = "addtrack-order-logic"                  # Logic 12: nine slots shown, no chain
 
 
